@@ -1,0 +1,1037 @@
+{
+  "users": [
+    {
+      "email": "vendor@kulaba.test",
+      "name": "სტუდია „ნათელი სანთელი“",
+      "role": "vendor",
+      "passwordHash": "$2b$10$9Soe5E6RpDnbTpnRBzVFFeQQaNXhRRtTJxjip3iuGcVHmw0pQQJs6",
+      "favorites": [],
+      "isDemo": true,
+      "_id": "6b201dd42a5485f6baac2d94",
+      "createdAt": "2026-12-14T16:48:20.282Z"
+    },
+    {
+      "email": "ana@kulaba.test",
+      "name": "ანა და დათო",
+      "role": "couple",
+      "passwordHash": "$2b$10$9Soe5E6RpDnbTpnRBzVFFeQQaNXhRRtTJxjip3iuGcVHmw0pQQJs6",
+      "favorites": [],
+      "isDemo": true,
+      "_id": "6b201dd46b2aed5692ff319e",
+      "createdAt": "2026-12-14T16:48:20.287Z"
+    },
+    {
+      "email": "mari@kulaba.test",
+      "name": "მარი და ლუკა",
+      "role": "couple",
+      "passwordHash": "$2b$10$9Soe5E6RpDnbTpnRBzVFFeQQaNXhRRtTJxjip3iuGcVHmw0pQQJs6",
+      "favorites": [],
+      "isDemo": true,
+      "_id": "6b201dd4732d2cadbb9df19f",
+      "createdAt": "2026-12-14T16:48:20.289Z"
+    },
+    {
+      "email": "tamar@kulaba.test",
+      "name": "თამარ და ნიკა",
+      "role": "couple",
+      "passwordHash": "$2b$10$9Soe5E6RpDnbTpnRBzVFFeQQaNXhRRtTJxjip3iuGcVHmw0pQQJs6",
+      "favorites": [],
+      "isDemo": true,
+      "_id": "6b201dd43d4bf61c604c2284",
+      "createdAt": "2026-12-14T16:48:20.291Z"
+    },
+    {
+      "email": "couple@kulaba.test",
+      "name": "ნინო და გიორგი",
+      "role": "couple",
+      "passwordHash": "$2b$10$9Soe5E6RpDnbTpnRBzVFFeQQaNXhRRtTJxjip3iuGcVHmw0pQQJs6",
+      "favorites": [
+        "6b201dd4bd8a45a02ca88235",
+        "6b201dd4fa85479cb946e370",
+        "6b201dd43c63d0245118ff09"
+      ],
+      "isDemo": true,
+      "_id": "6b201dd476bb17341905cfa4",
+      "createdAt": "2026-12-14T16:48:20.341Z"
+    }
+  ],
+  "categories": [
+    {
+      "slug": "restaurants",
+      "icon": "🍷",
+      "name": {
+        "ka": "რესტორნები და მარნები",
+        "en": "Restaurants & halls",
+        "ru": "Рестораны и залы"
+      },
+      "order": 0,
+      "_id": "6b201cf08d9a6ad14d019423",
+      "createdAt": "2026-12-14T16:44:32.813Z"
+    },
+    {
+      "slug": "salons",
+      "icon": "💄",
+      "name": {
+        "ka": "სილამაზის სალონები",
+        "en": "Beauty salons",
+        "ru": "Салоны красоты"
+      },
+      "order": 1,
+      "_id": "6b201cf0ca1f7791182b5a9c",
+      "createdAt": "2026-12-14T16:44:32.816Z"
+    },
+    {
+      "slug": "flowers",
+      "icon": "💐",
+      "name": {
+        "ka": "ყვავილების მაღაზიები",
+        "en": "Flower shops",
+        "ru": "Цветочные магазины"
+      },
+      "order": 2,
+      "_id": "6b201cf0a037b640416741bf",
+      "createdAt": "2026-12-14T16:44:32.818Z"
+    },
+    {
+      "slug": "candles",
+      "icon": "🕯️",
+      "name": {
+        "ka": "ხელნაკეთი სანთლები",
+        "en": "Handmade candles",
+        "ru": "Свечи ручной работы"
+      },
+      "order": 3,
+      "_id": "6b201cf03d2a4803221c6967",
+      "createdAt": "2026-12-14T16:44:32.820Z"
+    },
+    {
+      "slug": "crowns",
+      "icon": "👑",
+      "name": {
+        "ka": "ხელნაკეთი გვირგვინები",
+        "en": "Handmade crowns",
+        "ru": "Венцы ручной работы"
+      },
+      "order": 4,
+      "_id": "6b201cf0091bb401edfd08f0",
+      "createdAt": "2026-12-14T16:44:32.822Z"
+    },
+    {
+      "slug": "photographers",
+      "icon": "📷",
+      "name": {
+        "ka": "ფოტოგრაფები",
+        "en": "Photographers",
+        "ru": "Фотографы"
+      },
+      "order": 5,
+      "_id": "6b201cf0532f4c627f4eb798",
+      "createdAt": "2026-12-14T16:44:32.824Z"
+    },
+    {
+      "slug": "videographers",
+      "icon": "🎥",
+      "name": {
+        "ka": "ვიდეოგრაფები",
+        "en": "Videographers",
+        "ru": "Видеографы"
+      },
+      "order": 6,
+      "_id": "6b201cf08056a38e82672ff3",
+      "createdAt": "2026-12-14T16:44:32.826Z"
+    },
+    {
+      "slug": "civil-venues",
+      "icon": "📜",
+      "name": {
+        "ka": "ხელმოწერის ადგილები",
+        "en": "Civil ceremony venues",
+        "ru": "Места регистрации"
+      },
+      "order": 7,
+      "_id": "6b201cf0e447cd19f95f5082",
+      "createdAt": "2026-12-14T16:44:32.827Z"
+    },
+    {
+      "slug": "photo-locations",
+      "icon": "🏞️",
+      "name": {
+        "ka": "ფოტოსესიის ლოკაციები",
+        "en": "Photo-shoot locations",
+        "ru": "Локации для фотосессии"
+      },
+      "order": 8,
+      "_id": "6b201cf0145dddf82c44d0bc",
+      "createdAt": "2026-12-14T16:44:32.830Z"
+    },
+    {
+      "slug": "music",
+      "icon": "🎻",
+      "name": {
+        "ka": "მუსიკა და ანსამბლები",
+        "en": "Music & bands",
+        "ru": "Музыка и ансамбли"
+      },
+      "order": 9,
+      "_id": "6b201cf08c603e403def5d52",
+      "createdAt": "2026-12-14T16:44:32.832Z"
+    },
+    {
+      "slug": "attire",
+      "icon": "👗",
+      "name": {
+        "ka": "კაბები და კოსტიუმები",
+        "en": "Dresses & suits",
+        "ru": "Платья и костюмы"
+      },
+      "order": 10,
+      "_id": "6b201cf012a5593db383f216",
+      "createdAt": "2026-12-14T16:44:32.834Z"
+    },
+    {
+      "slug": "cakes",
+      "icon": "🎂",
+      "name": {
+        "ka": "ტორტები",
+        "en": "Cakes",
+        "ru": "Торты"
+      },
+      "order": 11,
+      "_id": "6b201cf00db4b4d9ef7d1c49",
+      "createdAt": "2026-12-14T16:44:32.837Z"
+    },
+    {
+      "slug": "decor",
+      "icon": "✨",
+      "name": {
+        "ka": "დეკორი",
+        "en": "Decor",
+        "ru": "Декор"
+      },
+      "order": 12,
+      "_id": "6b201cf05abadb090df26c77",
+      "createdAt": "2026-12-14T16:44:32.839Z"
+    }
+  ],
+  "vendors": [
+    {
+      "name": "მარანი „ძველი ვაზი“ (დემო)",
+      "category": "restaurants",
+      "city": "kakheti",
+      "priceFrom": 60,
+      "capacity": 300,
+      "description": {
+        "ka": "ღია ეზო ვენახის ხედით, ქართული სამზარეულო და საკუთარი ღვინო.",
+        "en": "Open courtyard with vineyard views, Georgian cuisine and house wine.",
+        "ru": "Открытый двор с видом на виноградник, грузинская кухня и домашнее вино."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 5,
+      "ratingCount": 1,
+      "isDemo": true,
+      "_id": "6b201dd4bd8a45a02ca88235",
+      "createdAt": "2026-12-14T16:48:20.248Z"
+    },
+    {
+      "name": "რესტორანი „მტკვრის ნაპირი“ (დემო)",
+      "category": "restaurants",
+      "city": "tbilisi",
+      "priceFrom": 80,
+      "capacity": 450,
+      "description": {
+        "ka": "ორი დარბაზი და ტერასა მდინარის ხედით. ცოცხალი მუსიკის სცენა.",
+        "en": "Two halls and a riverside terrace. Stage for live music.",
+        "ru": "Два зала и терраса у реки. Сцена для живой музыки."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 4.5,
+      "ratingCount": 2,
+      "isDemo": true,
+      "_id": "6b201dd44b030e2834655420",
+      "createdAt": "2026-12-14T16:48:20.252Z"
+    },
+    {
+      "name": "ზღვისპირა დარბაზი „ტალღა“ (დემო)",
+      "category": "restaurants",
+      "city": "batumi",
+      "priceFrom": 70,
+      "capacity": 250,
+      "description": {
+        "ka": "ქორწილი ზღვის პირას, მზის ჩასვლის ფოტოებით.",
+        "en": "A seaside wedding with sunset photos.",
+        "ru": "Свадьба у моря с фото на закате."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 4.666666666666667,
+      "ratingCount": 3,
+      "isDemo": true,
+      "_id": "6b201dd44de5921030af81ef",
+      "createdAt": "2026-12-14T16:48:20.254Z"
+    },
+    {
+      "name": "სალონი „ნათელა“ (დემო)",
+      "category": "salons",
+      "city": "tbilisi",
+      "priceFrom": 150,
+      "description": {
+        "ka": "პატარძლის თმა და მაკიაჟი, საცდელი ვიზიტით.",
+        "en": "Bridal hair and makeup, with a trial session.",
+        "ru": "Свадебная причёска и макияж, с пробным визитом."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 5,
+      "ratingCount": 1,
+      "isDemo": true,
+      "_id": "6b201dd4fafc036b35dee732",
+      "createdAt": "2026-12-14T16:48:20.256Z"
+    },
+    {
+      "name": "ყვავილები „იასამანი“ (დემო)",
+      "category": "flowers",
+      "city": "tbilisi",
+      "priceFrom": 90,
+      "description": {
+        "ka": "პატარძლის თაიგულები, სუფრის კომპოზიციები და თაღები.",
+        "en": "Bridal bouquets, table arrangements and arches.",
+        "ru": "Букеты невесты, композиции на стол и арки."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 4.5,
+      "ratingCount": 2,
+      "isDemo": true,
+      "_id": "6b201dd45920703978669ff4",
+      "createdAt": "2026-12-14T16:48:20.258Z"
+    },
+    {
+      "name": "ხელნაკეთი სანთლები „ცვილი“ (დემო)",
+      "category": "candles",
+      "city": "mtskheta",
+      "priceFrom": 35,
+      "description": {
+        "ka": "ჯვრისწერის სანთლები ბუნებრივი ცვილისგან, ხელით მორთული.",
+        "en": "Ceremony candles of natural beeswax, hand-decorated.",
+        "ru": "Венчальные свечи из натурального воска, ручная роспись."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 4.666666666666667,
+      "ratingCount": 3,
+      "isDemo": true,
+      "_id": "6b201dd43fb84137e55961b8",
+      "createdAt": "2026-12-14T16:48:20.260Z"
+    },
+    {
+      "name": "გვირგვინები „ოქროს ძაფი“ (დემო)",
+      "category": "crowns",
+      "city": "tbilisi",
+      "priceFrom": 120,
+      "description": {
+        "ka": "ჯვრისწერის გვირგვინები მინანქრით და ქართული ორნამენტით.",
+        "en": "Wedding crowns with enamel and Georgian ornament.",
+        "ru": "Венчальные венцы с эмалью и грузинским орнаментом."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 5,
+      "ratingCount": 1,
+      "isDemo": true,
+      "_id": "6b201dd4fa85479cb946e370",
+      "createdAt": "2026-12-14T16:48:20.262Z"
+    },
+    {
+      "name": "ფოტოგრაფი ლევან კ. (დემო)",
+      "category": "photographers",
+      "city": "tbilisi",
+      "priceFrom": 600,
+      "description": {
+        "ka": "რეპორტაჟული ფოტოგრაფია მთელი დღის განმავლობაში.",
+        "en": "Full-day documentary wedding photography.",
+        "ru": "Репортажная съёмка на весь день."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 4.5,
+      "ratingCount": 2,
+      "isDemo": true,
+      "_id": "6b201dd43c63d0245118ff09",
+      "createdAt": "2026-12-14T16:48:20.264Z"
+    },
+    {
+      "name": "ფოტოსტუდია „კადრი“ (დემო)",
+      "category": "photographers",
+      "city": "kutaisi",
+      "priceFrom": 450,
+      "description": {
+        "ka": "ფოტოსესია ქუთაისსა და იმერეთში.",
+        "en": "Photo sessions in Kutaisi and Imereti.",
+        "ru": "Фотосессии в Кутаиси и Имерети."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 0,
+      "ratingCount": 0,
+      "isDemo": true,
+      "_id": "6b201dd4863eac1e79e11f63",
+      "createdAt": "2026-12-14T16:48:20.266Z"
+    },
+    {
+      "name": "ვიდეოსტუდია „კინო ქორწილი“ (დემო)",
+      "category": "videographers",
+      "city": "tbilisi",
+      "priceFrom": 800,
+      "description": {
+        "ka": "მოკლე ფილმი და სრული ვიდეო, დრონით.",
+        "en": "Short film and full video, with drone.",
+        "ru": "Короткий фильм и полное видео, с дроном."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 0,
+      "ratingCount": 0,
+      "isDemo": true,
+      "_id": "6b201dd448323ed636546ca2",
+      "createdAt": "2026-12-14T16:48:20.268Z"
+    },
+    {
+      "name": "ხელმოწერის ადგილი „ძველი ქალაქი“ (დემო)",
+      "category": "civil-venues",
+      "city": "tbilisi",
+      "priceFrom": 100,
+      "capacity": 40,
+      "description": {
+        "ka": "ლამაზი ეზო ხელმოწერის ცერემონიისთვის.",
+        "en": "A charming courtyard for the civil ceremony.",
+        "ru": "Уютный двор для церемонии регистрации."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 0,
+      "ratingCount": 0,
+      "isDemo": true,
+      "_id": "6b201dd4454651f60aa7de99",
+      "createdAt": "2026-12-14T16:48:20.270Z"
+    },
+    {
+      "name": "ლოკაცია „ჩაის პლანტაცია“ (დემო)",
+      "category": "photo-locations",
+      "city": "batumi",
+      "priceFrom": 50,
+      "description": {
+        "ka": "მწვანე ფერდობები ფოტოსესიისთვის.",
+        "en": "Green hillsides for your photo shoot.",
+        "ru": "Зелёные склоны для фотосессии."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 0,
+      "ratingCount": 0,
+      "isDemo": true,
+      "_id": "6b201dd43b4d4c7462fff225",
+      "createdAt": "2026-12-14T16:48:20.272Z"
+    },
+    {
+      "name": "ანსამბლი „ჩონგური“ (დემო)",
+      "category": "music",
+      "city": "tbilisi",
+      "priceFrom": 900,
+      "description": {
+        "ka": "ქართული ხალხური სიმღერები და ცეკვა.",
+        "en": "Georgian folk songs and dance.",
+        "ru": "Грузинские народные песни и танцы."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 0,
+      "ratingCount": 0,
+      "isDemo": true,
+      "_id": "6b201dd4337ebe537c514d11",
+      "createdAt": "2026-12-14T16:48:20.274Z"
+    },
+    {
+      "name": "სახელოსნო „თეთრი კაბა“ (დემო)",
+      "category": "attire",
+      "city": "tbilisi",
+      "priceFrom": 700,
+      "description": {
+        "ka": "საქორწილო კაბები და ჩოხები შეკვეთით.",
+        "en": "Made-to-order wedding dresses and chokhas.",
+        "ru": "Свадебные платья и чохи на заказ."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 0,
+      "ratingCount": 0,
+      "isDemo": true,
+      "_id": "6b201dd42039381b482f2575",
+      "createdAt": "2026-12-14T16:48:20.276Z"
+    },
+    {
+      "name": "საკონდიტრო „ნუში“ (დემო)",
+      "category": "cakes",
+      "city": "rustavi",
+      "priceFrom": 200,
+      "description": {
+        "ka": "მრავალსართულიანი ტორტები და დესერტის მაგიდა.",
+        "en": "Tiered cakes and dessert tables.",
+        "ru": "Многоярусные торты и сладкий стол."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 0,
+      "ratingCount": 0,
+      "isDemo": true,
+      "_id": "6b201dd4945e40c79496db5e",
+      "createdAt": "2026-12-14T16:48:20.278Z"
+    },
+    {
+      "name": "დეკორი „სუფრა“ (დემო)",
+      "category": "decor",
+      "city": "tbilisi",
+      "priceFrom": 400,
+      "description": {
+        "ka": "დარბაზის მორთვა, განათება და ქსოვილები.",
+        "en": "Hall decoration, lighting and textiles.",
+        "ru": "Оформление зала, свет и текстиль."
+      },
+      "phone": "+995 500 00 00 00",
+      "whatsapp": "+995 500 00 00 00",
+      "viber": "+995 500 00 00 00",
+      "address": "თბილისი (დემო მისამართი)",
+      "photos": [],
+      "status": "approved",
+      "ratingAvg": 0,
+      "ratingCount": 0,
+      "isDemo": true,
+      "_id": "6b201dd4ac828bed77c51906",
+      "createdAt": "2026-12-14T16:48:20.280Z"
+    },
+    {
+      "owner": "6b201dd42a5485f6baac2d94",
+      "name": "სტუდია „ნათელი სანთელი“ (დემო)",
+      "category": "candles",
+      "city": "tbilisi",
+      "priceFrom": 40,
+      "description": {
+        "ka": "ხელნაკეთი სანთლები ჯვრისწერისა და სუფრისთვის.",
+        "en": "Handmade candles for the ceremony and the table.",
+        "ru": "Свечи ручной работы для венчания и стола."
+      },
+      "phone": "+995 555 00 00 01",
+      "whatsapp": "+995 555 00 00 01",
+      "photos": [],
+      "status": "pending",
+      "ratingAvg": 0,
+      "ratingCount": 0,
+      "isDemo": false,
+      "updatedAt": "2026-12-14T16:48:20.284Z",
+      "_id": "6b201dd4c6e4a99fc837c3f7",
+      "createdAt": "2026-12-14T16:48:20.285Z"
+    }
+  ],
+  "reviews": [
+    {
+      "vendor": "6b201dd4bd8a45a02ca88235",
+      "user": "6b201dd46b2aed5692ff319e",
+      "userName": "ანა და დათო",
+      "rating": 5,
+      "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
+      "hidden": false,
+      "_id": "6b201dd427bd57476aa8d554",
+      "createdAt": "2026-12-14T16:48:20.293Z"
+    },
+    {
+      "vendor": "6b201dd44b030e2834655420",
+      "user": "6b201dd46b2aed5692ff319e",
+      "userName": "ანა და დათო",
+      "rating": 4,
+      "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
+      "hidden": false,
+      "_id": "6b201dd4c1519987b81a4e19",
+      "createdAt": "2026-12-14T16:48:20.297Z"
+    },
+    {
+      "vendor": "6b201dd44b030e2834655420",
+      "user": "6b201dd4732d2cadbb9df19f",
+      "userName": "მარი და ლუკა",
+      "rating": 5,
+      "text": "გირჩევთ ყველას. პროფესიონალები.",
+      "hidden": false,
+      "_id": "6b201dd4b8b2804c4e1bfc62",
+      "createdAt": "2026-12-14T16:48:20.299Z"
+    },
+    {
+      "vendor": "6b201dd44de5921030af81ef",
+      "user": "6b201dd46b2aed5692ff319e",
+      "userName": "ანა და დათო",
+      "rating": 5,
+      "text": "გირჩევთ ყველას. პროფესიონალები.",
+      "hidden": false,
+      "_id": "6b201dd41d415dbb114e906e",
+      "createdAt": "2026-12-14T16:48:20.304Z"
+    },
+    {
+      "vendor": "6b201dd44de5921030af81ef",
+      "user": "6b201dd4732d2cadbb9df19f",
+      "userName": "მარი და ლუკა",
+      "rating": 5,
+      "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
+      "hidden": false,
+      "_id": "6b201dd42f8b5a869e1bd634",
+      "createdAt": "2026-12-14T16:48:20.306Z"
+    },
+    {
+      "vendor": "6b201dd44de5921030af81ef",
+      "user": "6b201dd43d4bf61c604c2284",
+      "userName": "თამარ და ნიკა",
+      "rating": 4,
+      "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
+      "hidden": false,
+      "_id": "6b201dd4c955a754d4f93e7b",
+      "createdAt": "2026-12-14T16:48:20.308Z"
+    },
+    {
+      "vendor": "6b201dd4fafc036b35dee732",
+      "user": "6b201dd46b2aed5692ff319e",
+      "userName": "ანა და დათო",
+      "rating": 5,
+      "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
+      "hidden": false,
+      "_id": "6b201dd4a3cea3d87b550722",
+      "createdAt": "2026-12-14T16:48:20.312Z"
+    },
+    {
+      "vendor": "6b201dd45920703978669ff4",
+      "user": "6b201dd46b2aed5692ff319e",
+      "userName": "ანა და დათო",
+      "rating": 4,
+      "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
+      "hidden": false,
+      "_id": "6b201dd47b49bd4b9599b8b2",
+      "createdAt": "2026-12-14T16:48:20.316Z"
+    },
+    {
+      "vendor": "6b201dd45920703978669ff4",
+      "user": "6b201dd4732d2cadbb9df19f",
+      "userName": "მარი და ლუკა",
+      "rating": 5,
+      "text": "გირჩევთ ყველას. პროფესიონალები.",
+      "hidden": false,
+      "_id": "6b201dd4a77a404d04a5c48a",
+      "createdAt": "2026-12-14T16:48:20.318Z"
+    },
+    {
+      "vendor": "6b201dd43fb84137e55961b8",
+      "user": "6b201dd46b2aed5692ff319e",
+      "userName": "ანა და დათო",
+      "rating": 5,
+      "text": "გირჩევთ ყველას. პროფესიონალები.",
+      "hidden": false,
+      "_id": "6b201dd4695f50e92794f90a",
+      "createdAt": "2026-12-14T16:48:20.322Z"
+    },
+    {
+      "vendor": "6b201dd43fb84137e55961b8",
+      "user": "6b201dd4732d2cadbb9df19f",
+      "userName": "მარი და ლუკა",
+      "rating": 5,
+      "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
+      "hidden": false,
+      "_id": "6b201dd4612c6846c7eebbbe",
+      "createdAt": "2026-12-14T16:48:20.324Z"
+    },
+    {
+      "vendor": "6b201dd43fb84137e55961b8",
+      "user": "6b201dd43d4bf61c604c2284",
+      "userName": "თამარ და ნიკა",
+      "rating": 4,
+      "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
+      "hidden": false,
+      "_id": "6b201dd45fb0fd47700a8287",
+      "createdAt": "2026-12-14T16:48:20.326Z"
+    },
+    {
+      "vendor": "6b201dd4fa85479cb946e370",
+      "user": "6b201dd46b2aed5692ff319e",
+      "userName": "ანა და დათო",
+      "rating": 5,
+      "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
+      "hidden": false,
+      "_id": "6b201dd405ba7bbf855fce5c",
+      "createdAt": "2026-12-14T16:48:20.330Z"
+    },
+    {
+      "vendor": "6b201dd43c63d0245118ff09",
+      "user": "6b201dd46b2aed5692ff319e",
+      "userName": "ანა და დათო",
+      "rating": 4,
+      "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
+      "hidden": false,
+      "_id": "6b201dd46305fa5ab91e3f34",
+      "createdAt": "2026-12-14T16:48:20.335Z"
+    },
+    {
+      "vendor": "6b201dd43c63d0245118ff09",
+      "user": "6b201dd4732d2cadbb9df19f",
+      "userName": "მარი და ლუკა",
+      "rating": 5,
+      "text": "გირჩევთ ყველას. პროფესიონალები.",
+      "hidden": false,
+      "_id": "6b201dd495ddf4efda57697d",
+      "createdAt": "2026-12-14T16:48:20.337Z"
+    }
+  ],
+  "weddings": [
+    {
+      "owner": "6b201dd476bb17341905cfa4",
+      "partner1": "ნინო",
+      "partner2": "გიორგი",
+      "date": "2027-06-12T08:00:00.000Z",
+      "rsvpDeadline": "2027-05-20T19:59:59.000Z",
+      "template": "georgian",
+      "welcomeText": "სიყვარულით გეპატიჟებით ჩვენი ცხოვრების ყველაზე მნიშვნელოვან დღეს. თქვენი იქ ყოფნა ჩვენთვის უდიდესი საჩუქარია.",
+      "schedule": [
+        {
+          "time": "15:00",
+          "title": "ჯვრისწერა",
+          "place": "სამების საკათედრო ტაძარი",
+          "mapUrl": "https://maps.google.com/?q=Sameba+Cathedral+Tbilisi"
+        },
+        {
+          "time": "19:00",
+          "title": "ქორწილი",
+          "place": "რესტორანი „მტკვრის ნაპირი“ (დემო)",
+          "mapUrl": "https://maps.google.com/?q=Tbilisi"
+        }
+      ],
+      "kulabaEnabled": true,
+      "iban": "GE29TB0000000000000001",
+      "bankName": "TBC Bank",
+      "accountHolder": "ნინო ბერიძე",
+      "plan": "free",
+      "planRequest": {
+        "plan": "p100",
+        "requestedAt": "2026-12-14T16:48:20.345Z"
+      },
+      "checklist": [
+        {
+          "_id": "6b201dd496b045f370f72658",
+          "title": "ბიუჯეტის განსაზღვრა",
+          "monthsBefore": 12,
+          "done": true
+        },
+        {
+          "_id": "6b201dd42a873de7ac6b0fc8",
+          "title": "სტუმრების სავარაუდო სიის შედგენა",
+          "monthsBefore": 12,
+          "done": true
+        },
+        {
+          "_id": "6b201dd4bd53d1d435c4a197",
+          "title": "რესტორნის / მარნის დაჯავშნა",
+          "monthsBefore": 10,
+          "done": true
+        },
+        {
+          "_id": "6b201dd41e9a1479ed0c96e5",
+          "title": "ეკლესიისა და მღვდლის შეთანხმება ჯვრისწერისთვის",
+          "monthsBefore": 10,
+          "done": true
+        },
+        {
+          "_id": "6b201dd48800d34a5191ee25",
+          "title": "ფოტოგრაფისა და ვიდეოგრაფის დაჯავშნა",
+          "monthsBefore": 9,
+          "done": true
+        },
+        {
+          "_id": "6b201dd40c8c7253b4bf3899",
+          "title": "მუსიკის / ანსამბლის შერჩევა",
+          "monthsBefore": 8,
+          "done": true
+        },
+        {
+          "_id": "6b201dd40f15d0c299e76cda",
+          "title": "კაბისა და კოსტიუმის შერჩევა",
+          "monthsBefore": 6,
+          "done": true
+        },
+        {
+          "_id": "6b201dd421ca8f168e1445a3",
+          "title": "მეჯვარეების არჩევა",
+          "monthsBefore": 6,
+          "done": false
+        },
+        {
+          "_id": "6b201dd4710db1bb840bf97c",
+          "title": "იუსტიციის სახლში ხელმოწერის დაჯავშნა",
+          "monthsBefore": 5,
+          "done": false
+        },
+        {
+          "_id": "6b201dd435135d878f008038",
+          "title": "გვირგვინებისა და სანთლების შეკვეთა",
+          "monthsBefore": 4,
+          "done": false
+        },
+        {
+          "_id": "6b201dd4cde42ee7a97b2cc1",
+          "title": "ბეჭდების შეძენა",
+          "monthsBefore": 4,
+          "done": false
+        },
+        {
+          "_id": "6b201dd48c2e13ef98e6f90d",
+          "title": "მოსაწვევების გაგზავნა",
+          "monthsBefore": 3,
+          "done": false
+        },
+        {
+          "_id": "6b201dd410b837e8e172ba4b",
+          "title": "თამადის შერჩევა",
+          "monthsBefore": 3,
+          "done": false
+        },
+        {
+          "_id": "6b201dd443bddcd902fe0090",
+          "title": "ყვავილებისა და დეკორის შეთანხმება",
+          "monthsBefore": 2,
+          "done": false
+        },
+        {
+          "_id": "6b201dd4a41a2520620d8a97",
+          "title": "ტორტის შეკვეთა",
+          "monthsBefore": 2,
+          "done": false
+        },
+        {
+          "_id": "6b201dd439e307068a5f8f01",
+          "title": "მენიუს დამტკიცება რესტორანთან",
+          "monthsBefore": 1,
+          "done": false
+        },
+        {
+          "_id": "6b201dd4403de9a36ecbb24a",
+          "title": "თმისა და მაკიაჟის საცდელი ვიზიტი",
+          "monthsBefore": 1,
+          "done": false
+        },
+        {
+          "_id": "6b201dd4fd523bfe4952b8ff",
+          "title": "სტუმრების საბოლოო რაოდენობის შეტყობინება რესტორნისთვის",
+          "monthsBefore": 0,
+          "done": false
+        },
+        {
+          "_id": "6b201dd460c8ceeb9a5c41ce",
+          "title": "სუფრის განლაგების დაგეგმვა",
+          "monthsBefore": 0,
+          "done": false
+        }
+      ],
+      "budget": [
+        {
+          "_id": "6b201dd428c8eee030ed5374",
+          "title": "რესტორანი",
+          "planned": 12000,
+          "spent": 4000
+        },
+        {
+          "_id": "6b201dd4d2659d19ac3db42c",
+          "title": "ფოტო და ვიდეო",
+          "planned": 2500,
+          "spent": 1000
+        },
+        {
+          "_id": "6b201dd44c74f53200e1a09d",
+          "title": "მუსიკა",
+          "planned": 1800,
+          "spent": 0
+        },
+        {
+          "_id": "6b201dd4cbce520535f7d295",
+          "title": "კაბა და კოსტიუმი",
+          "planned": 3000,
+          "spent": 1200
+        },
+        {
+          "_id": "6b201dd4cd72cc61a5bb64d7",
+          "title": "ყვავილები და დეკორი",
+          "planned": 1500,
+          "spent": 0
+        },
+        {
+          "_id": "6b201dd484d73c1e11a2c486",
+          "title": "ბეჭდები",
+          "planned": 1200,
+          "spent": 1200
+        }
+      ],
+      "_id": "6b201dd43ab0ac0766fd9e1a",
+      "createdAt": "2026-12-14T16:48:20.346Z"
+    }
+  ],
+  "invitations": [
+    {
+      "wedding": "6b201dd43ab0ac0766fd9e1a",
+      "token": "demo-beridze",
+      "guestName": "ბერიძეების ოჯახი",
+      "maxPeople": 4,
+      "status": "yes",
+      "attending": 4,
+      "message": "აუცილებლად მოვალთ! 🥂",
+      "respondedAt": "2026-12-14T16:48:20.347Z",
+      "giftAmount": 200,
+      "giftMessage": "ბედნიერებას გისურვებთ!",
+      "giftAt": "2026-12-14T16:48:20.347Z",
+      "_id": "6b201dd42f137f443e6dc6b8",
+      "createdAt": "2026-12-14T16:48:20.348Z"
+    },
+    {
+      "wedding": "6b201dd43ab0ac0766fd9e1a",
+      "token": "demo-kapanadze",
+      "guestName": "ლევან და ეკა კაპანაძე",
+      "maxPeople": 2,
+      "status": "yes",
+      "attending": 2,
+      "message": "გილოცავთ!",
+      "respondedAt": "2026-12-14T16:48:20.350Z",
+      "giftAmount": 150,
+      "giftAt": "2026-12-14T16:48:20.350Z",
+      "_id": "6b201dd486d4b6633361bff7",
+      "createdAt": "2026-12-14T16:48:20.350Z"
+    },
+    {
+      "wedding": "6b201dd43ab0ac0766fd9e1a",
+      "token": "demo-giorgadze",
+      "guestName": "ბებია ლამარა",
+      "maxPeople": 1,
+      "status": "yes",
+      "attending": 1,
+      "message": "ჩემო საყვარლებო, ვერ მოვითმენ!",
+      "respondedAt": "2026-12-14T16:48:20.352Z",
+      "_id": "6b201dd4f8a7e76a58da8e01",
+      "createdAt": "2026-12-14T16:48:20.352Z"
+    },
+    {
+      "wedding": "6b201dd43ab0ac0766fd9e1a",
+      "token": "demo-chikvaidze",
+      "guestName": "სანდრო ჩიქვაიძე",
+      "maxPeople": 2,
+      "status": "no",
+      "attending": 0,
+      "message": "სამწუხაროდ, საზღვარგარეთ ვიქნები. გილოცავთ!",
+      "respondedAt": "2026-12-14T16:48:20.354Z",
+      "giftAmount": 100,
+      "giftMessage": "ვიზეიმებთ როცა ჩამოვალ!",
+      "giftAt": "2026-12-14T16:48:20.354Z",
+      "_id": "6b201dd4d616e6c5afc68fc6",
+      "createdAt": "2026-12-14T16:48:20.355Z"
+    },
+    {
+      "wedding": "6b201dd43ab0ac0766fd9e1a",
+      "token": "demo-tsiklauri",
+      "guestName": "წიკლაურების ოჯახი",
+      "maxPeople": 5,
+      "status": "pending",
+      "attending": 0,
+      "_id": "6b201dd4fea005689f5b5352",
+      "createdAt": "2026-12-14T16:48:20.357Z"
+    },
+    {
+      "wedding": "6b201dd43ab0ac0766fd9e1a",
+      "token": "demo-mamaladze",
+      "guestName": "ქეთი მამალაძე",
+      "maxPeople": 2,
+      "status": "pending",
+      "attending": 0,
+      "_id": "6b201dd4930e3eba75eb4f24",
+      "createdAt": "2026-12-14T16:48:20.359Z"
+    },
+    {
+      "wedding": "6b201dd43ab0ac0766fd9e1a",
+      "token": "demo-jgerenaia",
+      "guestName": "დათო ჯღერენაია",
+      "maxPeople": 1,
+      "status": "yes",
+      "attending": 1,
+      "respondedAt": "2026-12-14T16:48:20.361Z",
+      "_id": "6b201dd4635c430a284a1035",
+      "createdAt": "2026-12-14T16:48:20.361Z"
+    },
+    {
+      "wedding": "6b201dd43ab0ac0766fd9e1a",
+      "token": "demo-kiknadze",
+      "guestName": "კიკნაძეების ოჯახი",
+      "maxPeople": 3,
+      "status": "pending",
+      "attending": 0,
+      "_id": "6b201dd41ec231e3cabfd2f8",
+      "createdAt": "2026-12-14T16:48:20.363Z"
+    }
+  ]
+}
