@@ -13,7 +13,7 @@ import { LOCALE_COOKIE, isLocale } from "@/lib/i18n";
 export type FormState = { error?: string; ok?: boolean; message?: string } | undefined;
 
 // Mock accounts from scripts/seed.ts; used by the "demo sign-in" buttons.
-const DEMO_ACCOUNTS = { host: "host@zeimi.test", vendor: "vendor@zeimi.test" } as const;
+const DEMO_ACCOUNTS = { host: "host@gvewvie.test", vendor: "vendor@gvewvie.test" } as const;
 
 function safeNext(next: unknown, fallback: string) {
   return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : fallback;

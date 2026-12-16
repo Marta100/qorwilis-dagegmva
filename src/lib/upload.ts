@@ -36,7 +36,7 @@ export async function saveImage(file: File, folder: string): Promise<string> {
   const c = cloudinary();
   if (c) {
     const timestamp = Math.floor(Date.now() / 1000);
-    const fullFolder = `zeimi/${folder}`;
+    const fullFolder = `gvewvie/${folder}`;
     const signature = createHash("sha1").update(`folder=${fullFolder}&timestamp=${timestamp}${c.secret}`).digest("hex");
     const form = new FormData();
     form.append("file", file);

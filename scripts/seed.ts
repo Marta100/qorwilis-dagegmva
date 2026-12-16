@@ -2,7 +2,7 @@
  * npm run seed → rebuilds data/data.json from scratch with Georgian mock data, and draws the mock
  * cover images in public/mock/. Everything you added while testing is replaced.
  *
- * Mock accounts end in @zeimi.test and use DEMO_PASSWORD below (test values only).
+ * Mock accounts end in @gvewvie.test and use DEMO_PASSWORD below (test values only).
  * There is no admin user in the file: admin signs in with ADMIN_EMAIL / ADMIN_PASSWORD from the environment.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -187,9 +187,9 @@ async function main() {
     users.push(u);
     return u;
   };
-  const host = user(1, "host@zeimi.test", "ნინო ბერიძე", "host");
-  const vendorUser = user(2, "vendor@zeimi.test", "სტუდია „ნათელი სანთელი“", "vendor");
-  const reviewers = [user(3, "ana@zeimi.test", "ანა და დათო", "host"), user(4, "mari@zeimi.test", "მარი და ლუკა", "host"), user(5, "tamar@zeimi.test", "თამარ ჯაფარიძე", "host")];
+  const host = user(1, "host@gvewvie.test", "ნინო ბერიძე", "host");
+  const vendorUser = user(2, "vendor@gvewvie.test", "სტუდია „ნათელი სანთელი“", "vendor");
+  const reviewers = [user(3, "ana@gvewvie.test", "ანა და დათო", "host"), user(4, "mari@gvewvie.test", "მარი და ლუკა", "host"), user(5, "tamar@gvewvie.test", "თამარ ჯაფარიძე", "host")];
 
   // Vendors with mock cover + gallery
   const vendors: VendorDoc[] = VENDORS.map((v, i) => {

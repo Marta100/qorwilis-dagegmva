@@ -1,6 +1,6 @@
 # Event planning & marketplace platform: MVP spec (v2)
 
-Working name: **"Zeimi" (ზეიმი, "celebration")** (set in `src/lib/config.ts`). It's a Zola-style platform for Georgian weddings, birthdays and other celebrations.
+Working name: **"გვეწვიე"** ("come visit us"; Latin spelling "gvewvie" in technical names) (set in `src/lib/config.ts`). It's a Zola-style platform for Georgian weddings, birthdays and other celebrations.
 
 ## Stack and data
 - Next.js 16 (App Router) + TypeScript + Tailwind + shadcn/ui, ready for Vercel.

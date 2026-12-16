@@ -52,7 +52,7 @@ export default async function AdminPage() {
   const catName = (slug: string) => pick(categories.find((x) => x.slug === slug)?.name, locale) || slug;
   const cityName = (id: string) => pick(CITIES.find((c) => c.id === id)?.name, locale) || id;
   const requests = events.filter((e) => e.planRequest).sort((x, y) => y.planRequest!.requestedAt.localeCompare(x.planRequest!.requestedAt));
-  const ref = (id: string) => `ZM-${id.slice(-6).toUpperCase()}`;
+  const ref = (id: string) => `GV-${id.slice(-6).toUpperCase()}`;
 
   return (
     <div className="mx-auto max-w-6xl space-y-12 px-4 py-10">

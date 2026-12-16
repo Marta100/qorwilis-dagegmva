@@ -1,7 +1,7 @@
 // Central app configuration. Change the brand name, plans and categories here.
 export const BRAND = {
-  name: "Zeimi",
-  domain: "zeimi.ge",
+  name: "გვეწვიე",
+  domain: "gvewvie.ge",
 };
 
 export type Locale = "ka" | "en" | "ru";
@@ -88,6 +88,6 @@ export const DEFAULT_CATEGORIES: { slug: string; icon: string; name: L10n }[] = 
 // Where hosts and vendors pay for paid plans (manual bank transfer in the MVP).
 export const PLATFORM_BANK = {
   iban: process.env.PLATFORM_IBAN || "GE00TB0000000000000000",
-  holder: process.env.PLATFORM_ACCOUNT_HOLDER || "Zeimi LLC",
+  holder: process.env.PLATFORM_ACCOUNT_HOLDER || "Gvewvie LLC",
   bank: process.env.PLATFORM_BANK_NAME || "TBC Bank",
 };

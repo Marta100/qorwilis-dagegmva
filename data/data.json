@@ -2,10 +2,10 @@
   "users": [
     {
       "_id": "0000000000000000000000a1",
-      "email": "host@zeimi.test",
+      "email": "host@gvewvie.test",
       "name": "ნინო ბერიძე",
       "role": "host",
-      "passwordHash": "$2b$10$bZo7aG1B.GNPSCAiuyXSN.5S.2yJr0sBwXAbUco.MjKOs.FrD7CBe",
+      "passwordHash": "$2b$10$XbWSAkmnTO9kEusBtWKKXO.KgYpVNgHujYeW.WRvgGXTjpNfQtwce",
       "providers": [
         "password"
       ],
@@ -15,59 +15,59 @@
         "0000000000000000000000bd"
       ],
       "isDemo": true,
-      "createdAt": "2026-10-17T20:28:57.340Z"
+      "createdAt": "2026-10-17T20:30:46.042Z"
     },
     {
       "_id": "0000000000000000000000a2",
-      "email": "vendor@zeimi.test",
+      "email": "vendor@gvewvie.test",
       "name": "სტუდია „ნათელი სანთელი“",
       "role": "vendor",
-      "passwordHash": "$2b$10$bZo7aG1B.GNPSCAiuyXSN.5S.2yJr0sBwXAbUco.MjKOs.FrD7CBe",
+      "passwordHash": "$2b$10$XbWSAkmnTO9kEusBtWKKXO.KgYpVNgHujYeW.WRvgGXTjpNfQtwce",
       "providers": [
         "password"
       ],
       "favorites": [],
       "isDemo": true,
-      "createdAt": "2026-10-17T20:28:57.340Z"
+      "createdAt": "2026-10-17T20:30:46.042Z"
     },
     {
       "_id": "0000000000000000000000a3",
-      "email": "ana@zeimi.test",
+      "email": "ana@gvewvie.test",
       "name": "ანა და დათო",
       "role": "host",
-      "passwordHash": "$2b$10$bZo7aG1B.GNPSCAiuyXSN.5S.2yJr0sBwXAbUco.MjKOs.FrD7CBe",
+      "passwordHash": "$2b$10$XbWSAkmnTO9kEusBtWKKXO.KgYpVNgHujYeW.WRvgGXTjpNfQtwce",
       "providers": [
         "password"
       ],
       "favorites": [],
       "isDemo": true,
-      "createdAt": "2026-10-17T20:28:57.340Z"
+      "createdAt": "2026-10-17T20:30:46.042Z"
     },
     {
       "_id": "0000000000000000000000a4",
-      "email": "mari@zeimi.test",
+      "email": "mari@gvewvie.test",
       "name": "მარი და ლუკა",
       "role": "host",
-      "passwordHash": "$2b$10$bZo7aG1B.GNPSCAiuyXSN.5S.2yJr0sBwXAbUco.MjKOs.FrD7CBe",
+      "passwordHash": "$2b$10$XbWSAkmnTO9kEusBtWKKXO.KgYpVNgHujYeW.WRvgGXTjpNfQtwce",
       "providers": [
         "password"
       ],
       "favorites": [],
       "isDemo": true,
-      "createdAt": "2026-10-17T20:28:57.340Z"
+      "createdAt": "2026-10-17T20:30:46.042Z"
     },
     {
       "_id": "0000000000000000000000a5",
-      "email": "tamar@zeimi.test",
+      "email": "tamar@gvewvie.test",
       "name": "თამარ ჯაფარიძე",
       "role": "host",
-      "passwordHash": "$2b$10$bZo7aG1B.GNPSCAiuyXSN.5S.2yJr0sBwXAbUco.MjKOs.FrD7CBe",
+      "passwordHash": "$2b$10$XbWSAkmnTO9kEusBtWKKXO.KgYpVNgHujYeW.WRvgGXTjpNfQtwce",
       "providers": [
         "password"
       ],
       "favorites": [],
       "isDemo": true,
-      "createdAt": "2026-10-17T20:28:57.340Z"
+      "createdAt": "2026-10-17T20:30:46.042Z"
     }
   ],
   "categories": [
@@ -81,7 +81,7 @@
         "ru": "Рестораны и залы"
       },
       "order": 0,
-      "createdAt": "2026-09-17T20:28:57.339Z"
+      "createdAt": "2026-09-17T20:30:46.041Z"
     },
     {
       "_id": "000000000000000000000ca2",
@@ -93,7 +93,7 @@
         "ru": "Детские развлекательные центры"
       },
       "order": 1,
-      "createdAt": "2026-09-17T20:28:57.340Z"
+      "createdAt": "2026-09-17T20:30:46.042Z"
     },
     {
       "_id": "000000000000000000000ca3",
@@ -105,7 +105,7 @@
         "ru": "Цветы и декор"
       },
       "order": 2,
-      "createdAt": "2026-09-17T20:28:57.340Z"
+      "createdAt": "2026-09-17T20:30:46.042Z"
     },
     {
       "_id": "000000000000000000000ca4",
@@ -117,7 +117,7 @@
         "ru": "Свечи ручной работы и свадебные аксессуары"
       },
       "order": 3,
-      "createdAt": "2026-09-17T20:28:57.340Z"
+      "createdAt": "2026-09-17T20:30:46.042Z"
     },
     {
       "_id": "000000000000000000000ca5",
@@ -129,7 +129,7 @@
         "ru": "Свадебные салоны"
       },
       "order": 4,
-      "createdAt": "2026-09-17T20:28:57.340Z"
+      "createdAt": "2026-09-17T20:30:46.042Z"
     },
     {
       "_id": "000000000000000000000ca6",
@@ -141,7 +141,7 @@
         "ru": "Салоны красоты"
       },
       "order": 5,
-      "createdAt": "2026-09-17T20:28:57.340Z"
+      "createdAt": "2026-09-17T20:30:46.042Z"
     },
     {
       "_id": "000000000000000000000ca7",
@@ -153,7 +153,7 @@
         "ru": "Фото и видео"
       },
       "order": 6,
-      "createdAt": "2026-09-17T20:28:57.340Z"
+      "createdAt": "2026-09-17T20:30:46.042Z"
     }
   ],
   "vendors": [
@@ -204,7 +204,7 @@
       "ratingAvg": 5,
       "ratingCount": 1,
       "isDemo": true,
-      "createdAt": "2026-09-27T20:28:57.341Z"
+      "createdAt": "2026-09-27T20:30:46.044Z"
     },
     {
       "_id": "0000000000000000000000b2",
@@ -253,7 +253,7 @@
       "ratingAvg": 4.5,
       "ratingCount": 2,
       "isDemo": true,
-      "createdAt": "2026-09-28T20:28:57.342Z"
+      "createdAt": "2026-09-28T20:30:46.045Z"
     },
     {
       "_id": "0000000000000000000000b3",
@@ -298,7 +298,7 @@
       "ratingAvg": 4.666666666666667,
       "ratingCount": 3,
       "isDemo": true,
-      "createdAt": "2026-09-29T20:28:57.343Z"
+      "createdAt": "2026-09-29T20:30:46.047Z"
     },
     {
       "_id": "0000000000000000000000b4",
@@ -351,7 +351,7 @@
       "ratingAvg": 5,
       "ratingCount": 1,
       "isDemo": true,
-      "createdAt": "2026-09-30T20:28:57.344Z"
+      "createdAt": "2026-09-30T20:30:46.048Z"
     },
     {
       "_id": "0000000000000000000000b5",
@@ -400,7 +400,7 @@
       "ratingAvg": 4.5,
       "ratingCount": 2,
       "isDemo": true,
-      "createdAt": "2026-10-01T20:28:57.345Z"
+      "createdAt": "2026-10-01T20:30:46.049Z"
     },
     {
       "_id": "0000000000000000000000b6",
@@ -449,7 +449,7 @@
       "ratingAvg": 4.666666666666667,
       "ratingCount": 3,
       "isDemo": true,
-      "createdAt": "2026-10-02T20:28:57.347Z"
+      "createdAt": "2026-10-02T20:30:46.050Z"
     },
     {
       "_id": "0000000000000000000000b7",
@@ -497,7 +497,7 @@
       "ratingAvg": 5,
       "ratingCount": 1,
       "isDemo": true,
-      "createdAt": "2026-10-03T20:28:57.348Z"
+      "createdAt": "2026-10-03T20:30:46.051Z"
     },
     {
       "_id": "0000000000000000000000b8",
@@ -545,7 +545,7 @@
       "ratingAvg": 4.5,
       "ratingCount": 2,
       "isDemo": true,
-      "createdAt": "2026-10-04T20:28:57.349Z"
+      "createdAt": "2026-10-04T20:30:46.052Z"
     },
     {
       "_id": "0000000000000000000000b9",
@@ -593,7 +593,7 @@
       "ratingAvg": 4.666666666666667,
       "ratingCount": 3,
       "isDemo": true,
-      "createdAt": "2026-10-05T20:28:57.350Z"
+      "createdAt": "2026-10-05T20:30:46.053Z"
     },
     {
       "_id": "0000000000000000000000ba",
@@ -641,7 +641,7 @@
       "ratingAvg": 5,
       "ratingCount": 1,
       "isDemo": true,
-      "createdAt": "2026-10-06T20:28:57.352Z"
+      "createdAt": "2026-10-06T20:30:46.054Z"
     },
     {
       "_id": "0000000000000000000000bb",
@@ -685,7 +685,7 @@
       "ratingAvg": 4.5,
       "ratingCount": 2,
       "isDemo": true,
-      "createdAt": "2026-10-07T20:28:57.353Z"
+      "createdAt": "2026-10-07T20:30:46.055Z"
     },
     {
       "_id": "0000000000000000000000bc",
@@ -733,7 +733,7 @@
       "ratingAvg": 4.666666666666667,
       "ratingCount": 3,
       "isDemo": true,
-      "createdAt": "2026-10-08T20:28:57.354Z"
+      "createdAt": "2026-10-08T20:30:46.056Z"
     },
     {
       "_id": "0000000000000000000000bd",
@@ -777,7 +777,7 @@
       "ratingAvg": 5,
       "ratingCount": 1,
       "isDemo": true,
-      "createdAt": "2026-10-09T20:28:57.355Z"
+      "createdAt": "2026-10-09T20:30:46.057Z"
     },
     {
       "_id": "0000000000000000000000be",
@@ -825,7 +825,7 @@
       "ratingAvg": 4.5,
       "ratingCount": 2,
       "isDemo": true,
-      "createdAt": "2026-10-10T20:28:57.356Z"
+      "createdAt": "2026-10-10T20:30:46.058Z"
     },
     {
       "_id": "0000000000000000000000bf",
@@ -869,7 +869,7 @@
       "ratingAvg": 4.666666666666667,
       "ratingCount": 3,
       "isDemo": true,
-      "createdAt": "2026-10-11T20:28:57.357Z"
+      "createdAt": "2026-10-11T20:30:46.059Z"
     },
     {
       "_id": "000000000000000000000b10",
@@ -923,7 +923,7 @@
       "ratingAvg": 5,
       "ratingCount": 1,
       "isDemo": true,
-      "createdAt": "2026-10-12T20:28:57.358Z"
+      "createdAt": "2026-10-12T20:30:46.060Z"
     },
     {
       "_id": "000000000000000000000b11",
@@ -977,7 +977,7 @@
       "ratingAvg": 4.5,
       "ratingCount": 2,
       "isDemo": true,
-      "createdAt": "2026-10-13T20:28:57.360Z"
+      "createdAt": "2026-10-13T20:30:46.063Z"
     },
     {
       "_id": "000000000000000000000b12",
@@ -1031,7 +1031,7 @@
       "ratingAvg": 4.666666666666667,
       "ratingCount": 3,
       "isDemo": true,
-      "createdAt": "2026-10-14T20:28:57.361Z"
+      "createdAt": "2026-10-14T20:30:46.064Z"
     },
     {
       "_id": "000000000000000000000b63",
@@ -1067,8 +1067,8 @@
       "ratingAvg": 0,
       "ratingCount": 0,
       "isDemo": false,
-      "createdAt": "2026-12-14T20:28:57.362Z",
-      "updatedAt": "2026-12-15T20:28:57.362Z"
+      "createdAt": "2026-12-14T20:30:46.065Z",
+      "updatedAt": "2026-12-15T20:30:46.065Z"
     }
   ],
   "reviews": [
@@ -1080,7 +1080,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-16T20:28:57.362Z"
+      "createdAt": "2026-11-16T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000c2",
@@ -1090,7 +1090,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-17T20:28:57.362Z"
+      "createdAt": "2026-11-17T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000c3",
@@ -1100,7 +1100,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-17T20:28:57.362Z"
+      "createdAt": "2026-11-17T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000c4",
@@ -1110,7 +1110,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-18T20:28:57.362Z"
+      "createdAt": "2026-11-18T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000c5",
@@ -1120,7 +1120,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-18T20:28:57.362Z"
+      "createdAt": "2026-11-18T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000c6",
@@ -1130,7 +1130,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-18T20:28:57.362Z"
+      "createdAt": "2026-11-18T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000c7",
@@ -1140,7 +1140,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-19T20:28:57.362Z"
+      "createdAt": "2026-11-19T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000c8",
@@ -1150,7 +1150,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-20T20:28:57.362Z"
+      "createdAt": "2026-11-20T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000c9",
@@ -1160,7 +1160,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-20T20:28:57.362Z"
+      "createdAt": "2026-11-20T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000ca",
@@ -1170,7 +1170,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-21T20:28:57.362Z"
+      "createdAt": "2026-11-21T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000cb",
@@ -1180,7 +1180,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-21T20:28:57.362Z"
+      "createdAt": "2026-11-21T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000cc",
@@ -1190,7 +1190,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-21T20:28:57.362Z"
+      "createdAt": "2026-11-21T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000cd",
@@ -1200,7 +1200,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-22T20:28:57.362Z"
+      "createdAt": "2026-11-22T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000ce",
@@ -1210,7 +1210,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-23T20:28:57.362Z"
+      "createdAt": "2026-11-23T20:30:46.065Z"
     },
     {
       "_id": "0000000000000000000000cf",
@@ -1220,7 +1220,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-23T20:28:57.362Z"
+      "createdAt": "2026-11-23T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c10",
@@ -1230,7 +1230,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-24T20:28:57.362Z"
+      "createdAt": "2026-11-24T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c11",
@@ -1240,7 +1240,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-24T20:28:57.362Z"
+      "createdAt": "2026-11-24T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c12",
@@ -1250,7 +1250,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-24T20:28:57.362Z"
+      "createdAt": "2026-11-24T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c13",
@@ -1260,7 +1260,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-25T20:28:57.362Z"
+      "createdAt": "2026-11-25T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c14",
@@ -1270,7 +1270,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-26T20:28:57.362Z"
+      "createdAt": "2026-11-26T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c15",
@@ -1280,7 +1280,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-26T20:28:57.362Z"
+      "createdAt": "2026-11-26T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c16",
@@ -1290,7 +1290,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-27T20:28:57.362Z"
+      "createdAt": "2026-11-27T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c17",
@@ -1300,7 +1300,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-27T20:28:57.362Z"
+      "createdAt": "2026-11-27T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c18",
@@ -1310,7 +1310,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-27T20:28:57.362Z"
+      "createdAt": "2026-11-27T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c19",
@@ -1320,7 +1320,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-28T20:28:57.362Z"
+      "createdAt": "2026-11-28T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c1a",
@@ -1330,7 +1330,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-29T20:28:57.362Z"
+      "createdAt": "2026-11-29T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c1b",
@@ -1340,7 +1340,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-29T20:28:57.362Z"
+      "createdAt": "2026-11-29T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c1c",
@@ -1350,7 +1350,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-30T20:28:57.362Z"
+      "createdAt": "2026-11-30T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c1d",
@@ -1360,7 +1360,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-30T20:28:57.362Z"
+      "createdAt": "2026-11-30T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c1e",
@@ -1370,7 +1370,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-30T20:28:57.362Z"
+      "createdAt": "2026-11-30T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c1f",
@@ -1380,7 +1380,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-12-01T20:28:57.362Z"
+      "createdAt": "2026-12-01T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c20",
@@ -1390,7 +1390,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-12-02T20:28:57.362Z"
+      "createdAt": "2026-12-02T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c21",
@@ -1400,7 +1400,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-12-02T20:28:57.362Z"
+      "createdAt": "2026-12-02T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c22",
@@ -1410,7 +1410,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-12-03T20:28:57.362Z"
+      "createdAt": "2026-12-03T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c23",
@@ -1420,7 +1420,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-12-03T20:28:57.362Z"
+      "createdAt": "2026-12-03T20:30:46.065Z"
     },
     {
       "_id": "000000000000000000000c24",
@@ -1430,7 +1430,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-12-03T20:28:57.362Z"
+      "createdAt": "2026-12-03T20:30:46.065Z"
     }
   ],
   "events": [
@@ -1616,9 +1616,9 @@
           "done": false
         }
       ],
-      "summaryToken": "eglRRE041RTuwoGw",
+      "summaryToken": "uS8kDljWaOPJWWWR",
       "isDemo": true,
-      "createdAt": "2026-11-06T20:28:57.363Z"
+      "createdAt": "2026-11-06T20:30:46.066Z"
     },
     {
       "_id": "6c0000000000000000000002",
@@ -1743,9 +1743,9 @@
           "done": false
         }
       ],
-      "summaryToken": "3IJn_wIQnrqzYeDj",
+      "summaryToken": "gX8g6ibM6UxQMXiF",
       "isDemo": true,
-      "createdAt": "2026-12-04T20:28:57.363Z"
+      "createdAt": "2026-12-04T20:30:46.066Z"
     },
     {
       "_id": "6c0000000000000000000003",
@@ -1877,16 +1877,16 @@
           "done": false
         }
       ],
-      "summaryToken": "c1YhZHtkMOFW6MB2",
+      "summaryToken": "kgUCKPFGW8pSqaDf",
       "isDemo": true,
-      "createdAt": "2026-12-08T20:28:57.364Z"
+      "createdAt": "2026-12-08T20:30:46.067Z"
     }
   ],
   "rsvps": [
     {
       "_id": "000000000000000000000091",
       "event": "6c0000000000000000000001",
-      "deviceId": "448b3794da2ac9a3ff48e4a3be215d63",
+      "deviceId": "a899aa5c3f6e20a5e0a40864a61b3bdf",
       "name": "ლევან კაპანაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -1902,12 +1902,12 @@
       ],
       "note": "გილოცავთ! ❤️",
       "source": "guest",
-      "createdAt": "2026-11-26T17:28:57.364Z"
+      "createdAt": "2026-11-26T17:30:46.067Z"
     },
     {
       "_id": "000000000000000000000092",
       "event": "6c0000000000000000000001",
-      "deviceId": "9426824486b67e23e4c96ce3a98c30bd",
+      "deviceId": "f6ad9de2ad52fc684fa660fe72a013f8",
       "name": "თამარ გელაშვილი",
       "ageGroup": "adult",
       "status": "yes",
@@ -1918,24 +1918,24 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-11-27T18:28:57.364Z"
+      "createdAt": "2026-11-27T18:30:46.067Z"
     },
     {
       "_id": "000000000000000000000093",
       "event": "6c0000000000000000000001",
-      "deviceId": "abaa40299da7cb0954b52aaee42ecc93",
+      "deviceId": "c4422cb2159a3e646ebc6ce0d9185ddd",
       "name": "ლამარა ბერიძე",
       "ageGroup": "adult",
       "status": "yes",
       "members": [],
       "note": "ჩემო საყვარლებო, ვერ მოვითმენ!",
       "source": "guest",
-      "createdAt": "2026-11-28T19:28:57.364Z"
+      "createdAt": "2026-11-28T19:30:46.067Z"
     },
     {
       "_id": "000000000000000000000094",
       "event": "6c0000000000000000000001",
-      "deviceId": "8803f8a729167904b7f0547c0bf700e0",
+      "deviceId": "091af701c09ced5b34e45e96cf84731e",
       "name": "გიორგი წიკლაური",
       "ageGroup": "adult",
       "status": "maybe",
@@ -1947,24 +1947,24 @@
       ],
       "note": "საზღვარგარეთ ვარ, ვცდილობ ჩამოსვლას",
       "source": "guest",
-      "createdAt": "2026-11-29T20:28:57.364Z"
+      "createdAt": "2026-11-29T20:30:46.067Z"
     },
     {
       "_id": "000000000000000000000095",
       "event": "6c0000000000000000000001",
-      "deviceId": "b911efcf66a202dbf94d8c1df86305c1",
+      "deviceId": "4eca95d25f16736ad68c935e8fefecd1",
       "name": "სანდრო ჩიქვაიძე",
       "ageGroup": "adult",
       "status": "no",
       "members": [],
       "note": "სამწუხაროდ, საზღვარგარეთ ვიქნები. გილოცავთ!",
       "source": "guest",
-      "createdAt": "2026-11-30T21:28:57.364Z"
+      "createdAt": "2026-11-30T21:30:46.067Z"
     },
     {
       "_id": "000000000000000000000096",
       "event": "6c0000000000000000000001",
-      "deviceId": "1c8358c5b09480f6d6b3fefd52aadc4c",
+      "deviceId": "673cf7c3ee9d2a74a2b6cd7cc3c82aa2",
       "name": "მარიამ ჯღერენაია",
       "ageGroup": "adult",
       "status": "yes",
@@ -1983,18 +1983,18 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-01T22:28:57.364Z"
+      "createdAt": "2026-12-01T22:30:46.067Z"
     },
     {
       "_id": "000000000000000000000097",
       "event": "6c0000000000000000000001",
-      "deviceId": "119b435261e5b2cd7e0e595a6c036879",
+      "deviceId": "5542148e041b0a3c63ecf644c72c715c",
       "name": "ქეთევან მამალაძე",
       "ageGroup": "adult",
       "status": "yes",
       "members": [],
       "source": "guest",
-      "createdAt": "2026-12-02T23:28:57.364Z"
+      "createdAt": "2026-12-02T23:30:46.067Z"
     },
     {
       "_id": "000000000000000000000098",
@@ -2009,23 +2009,23 @@
         }
       ],
       "source": "host",
-      "createdAt": "2026-12-04T00:28:57.364Z"
+      "createdAt": "2026-12-04T00:30:46.067Z"
     },
     {
       "_id": "000000000000000000000099",
       "event": "6c0000000000000000000001",
-      "deviceId": "7eef5db0e3397011a0735b47e123894c",
+      "deviceId": "7af73bbd376ee692051d0e08c3f044f4",
       "name": "ანა ლომიძე",
       "ageGroup": "adult",
       "status": "maybe",
       "members": [],
       "source": "guest",
-      "createdAt": "2026-12-05T01:28:57.364Z"
+      "createdAt": "2026-12-05T01:30:46.067Z"
     },
     {
       "_id": "00000000000000000000009a",
       "event": "6c0000000000000000000001",
-      "deviceId": "ce8c34f96dc4a892c4f03d7dec24d6df",
+      "deviceId": "4cf8fb48aa266bcfb2217ef2742cf514",
       "name": "ირაკლი ხარაიშვილი",
       "ageGroup": "adult",
       "status": "yes",
@@ -2040,12 +2040,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-06T02:28:57.364Z"
+      "createdAt": "2026-12-06T02:30:46.067Z"
     },
     {
       "_id": "00000000000000000000009b",
       "event": "6c0000000000000000000002",
-      "deviceId": "51e0936b778c52a6418f7911283acbc9",
+      "deviceId": "8ab55a40c1d7bc5fa4454d21d46d60e6",
       "name": "ნათია გოგოლაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -2060,12 +2060,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-02T17:28:57.364Z"
+      "createdAt": "2026-12-02T17:30:46.067Z"
     },
     {
       "_id": "00000000000000000000009c",
       "event": "6c0000000000000000000002",
-      "deviceId": "e33ad6ed3e198668c995b9c9c135ca67",
+      "deviceId": "0408f2c2fbebfb10ef9c20b7e2f236be",
       "name": "თეონა მაისურაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -2076,12 +2076,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-03T18:28:57.364Z"
+      "createdAt": "2026-12-03T18:30:46.067Z"
     },
     {
       "_id": "00000000000000000000009d",
       "event": "6c0000000000000000000002",
-      "deviceId": "04cfc0eb1688424b7df7db82e1c0d054",
+      "deviceId": "d2c1bf003c0b60ee51727f1d7d0ba2fa",
       "name": "ხატია ბაქრაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -2097,12 +2097,12 @@
       ],
       "note": "ლიზი პირველად მოდის, ცოტა მორცხვია 🙂",
       "source": "guest",
-      "createdAt": "2026-12-04T19:28:57.364Z"
+      "createdAt": "2026-12-04T19:30:46.067Z"
     },
     {
       "_id": "00000000000000000000009e",
       "event": "6c0000000000000000000002",
-      "deviceId": "ff03070001e2f7266d74e74ca40df2d1",
+      "deviceId": "247c1e3ec9fdc813a88c5c2266b571d5",
       "name": "ეკა დოლიძე",
       "ageGroup": "adult",
       "status": "maybe",
@@ -2113,12 +2113,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-05T20:28:57.364Z"
+      "createdAt": "2026-12-05T20:30:46.067Z"
     },
     {
       "_id": "00000000000000000000009f",
       "event": "6c0000000000000000000002",
-      "deviceId": "48e5d375289235d1c01ab54a0f7d868c",
+      "deviceId": "055f4479ae994350ac4f01cee5c42875",
       "name": "ნინო ცერცვაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -2137,24 +2137,24 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-06T21:28:57.364Z"
+      "createdAt": "2026-12-06T21:30:46.067Z"
     },
     {
       "_id": "000000000000000000000910",
       "event": "6c0000000000000000000002",
-      "deviceId": "f4eff4c6e62775e5dd0d5bcac849a670",
+      "deviceId": "16576566065f0bbb28562a57000b6299",
       "name": "სალომე აბაშიძე",
       "ageGroup": "adult",
       "status": "no",
       "members": [],
       "note": "ბოდიში, იმ დღეს ბაბუასთან ვართ სოფელში",
       "source": "guest",
-      "createdAt": "2026-12-07T22:28:57.364Z"
+      "createdAt": "2026-12-07T22:30:46.067Z"
     },
     {
       "_id": "000000000000000000000911",
       "event": "6c0000000000000000000002",
-      "deviceId": "f8473350e99b620180285a5fb1e771b8",
+      "deviceId": "266775a0e39db17a98c63de399d0e073",
       "name": "თინათინ ქავთარაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -2165,12 +2165,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-08T23:28:57.364Z"
+      "createdAt": "2026-12-08T23:30:46.067Z"
     },
     {
       "_id": "000000000000000000000912",
       "event": "6c0000000000000000000002",
-      "deviceId": "8d616947f4b06e7783d564a79f4053a2",
+      "deviceId": "662a0c72e3bf0e826ccf8720dc3058b2",
       "name": "მაკა რევაზიშვილი",
       "ageGroup": "adult",
       "status": "yes",
@@ -2185,12 +2185,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-10T00:28:57.364Z"
+      "createdAt": "2026-12-10T00:30:46.067Z"
     },
     {
       "_id": "000000000000000000000913",
       "event": "6c0000000000000000000002",
-      "deviceId": "fc6534fe85a4d4025a6c0f8fa1c2dc5d",
+      "deviceId": "f3d273d28e2a5d46c7e2d120557e7255",
       "name": "ლელა ფირცხალავა",
       "ageGroup": "adult",
       "status": "yes",
@@ -2205,12 +2205,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-11T01:28:57.364Z"
+      "createdAt": "2026-12-11T01:30:46.067Z"
     },
     {
       "_id": "000000000000000000000914",
       "event": "6c0000000000000000000002",
-      "deviceId": "49049affe168a20378741baa204aaf8b",
+      "deviceId": "8f3c6b96582edc122da47e71768d584f",
       "name": "ქეთი სულაბერიძე",
       "ageGroup": "adult",
       "status": "maybe",
@@ -2221,7 +2221,7 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-12T02:28:57.364Z"
+      "createdAt": "2026-12-12T02:30:46.067Z"
     },
     {
       "_id": "000000000000000000000915",
@@ -2236,12 +2236,12 @@
         }
       ],
       "source": "host",
-      "createdAt": "2026-12-12T17:28:57.364Z"
+      "createdAt": "2026-12-12T17:30:46.067Z"
     },
     {
       "_id": "000000000000000000000916",
       "event": "6c0000000000000000000002",
-      "deviceId": "e867e4408eae227e74a90cffa7860225",
+      "deviceId": "a6acb96dc599d281ce150fc680dc5abc",
       "name": "ია გაბუნია",
       "ageGroup": "adult",
       "status": "yes",
@@ -2260,12 +2260,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-13T18:28:57.364Z"
+      "createdAt": "2026-12-13T18:30:46.067Z"
     },
     {
       "_id": "000000000000000000000917",
       "event": "6c0000000000000000000003",
-      "deviceId": "5023e1ec678e54b4c811c99f2e0ada9f",
+      "deviceId": "94b471dabfb87680915aef82ade4b7b0",
       "name": "დავით მჭედლიძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -2277,47 +2277,47 @@
       ],
       "note": "მე და ჩემი მეუღლე ვიქნებით",
       "source": "guest",
-      "createdAt": "2026-12-09T17:28:57.364Z"
+      "createdAt": "2026-12-09T17:30:46.067Z"
     },
     {
       "_id": "000000000000000000000918",
       "event": "6c0000000000000000000003",
-      "deviceId": "ca58a0868d3d83542f7a019ec23c904b",
+      "deviceId": "140c4b414f10e0af79d49591aa15b780",
       "name": "ელენე ხუციშვილი",
       "ageGroup": "adult",
       "status": "yes",
       "members": [],
       "source": "guest",
-      "createdAt": "2026-12-10T18:28:57.364Z"
+      "createdAt": "2026-12-10T18:30:46.067Z"
     },
     {
       "_id": "000000000000000000000919",
       "event": "6c0000000000000000000003",
-      "deviceId": "32304d3da0d530fbb0e371d2802963a3",
+      "deviceId": "1d9fa5d8c3fa3239473f369a2e7e2bb5",
       "name": "Anna Schmidt",
       "ageGroup": "adult",
       "status": "yes",
       "members": [],
       "note": "Looking forward to it!",
       "source": "guest",
-      "createdAt": "2026-12-11T19:28:57.364Z"
+      "createdAt": "2026-12-11T19:30:46.067Z"
     },
     {
       "_id": "00000000000000000000091a",
       "event": "6c0000000000000000000003",
-      "deviceId": "abd72ba234dbdecfc3e16e278b277ee0",
+      "deviceId": "c5d90981911738d3a16397bd090b1bb9",
       "name": "გიორგი ტაბიძე",
       "ageGroup": "adult",
       "status": "maybe",
       "members": [],
       "note": "იმ დღეს მივლინებიდან ვბრუნდები",
       "source": "guest",
-      "createdAt": "2026-12-12T20:28:57.364Z"
+      "createdAt": "2026-12-12T20:30:46.067Z"
     },
     {
       "_id": "00000000000000000000091b",
       "event": "6c0000000000000000000003",
-      "deviceId": "f9f72baa7f2b5a2f9c1a7fa8f7d2cdba",
+      "deviceId": "3d979bc10243a86ec1b25f25464a119f",
       "name": "მარიამ ჩხეიძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -2328,46 +2328,46 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-13T21:28:57.365Z"
+      "createdAt": "2026-12-13T21:30:46.067Z"
     },
     {
       "_id": "00000000000000000000091c",
       "event": "6c0000000000000000000003",
-      "deviceId": "eecc2a23d495cbc8e8fcba3477ead6ab",
+      "deviceId": "58e7f2e0ca7ffe4c9cb001a8bd34be7b",
       "name": "Алексей Иванов",
       "ageGroup": "adult",
       "status": "yes",
       "members": [],
       "source": "guest",
-      "createdAt": "2026-12-14T22:28:57.365Z"
+      "createdAt": "2026-12-14T22:30:46.067Z"
     },
     {
       "_id": "00000000000000000000091d",
       "event": "6c0000000000000000000003",
-      "deviceId": "1b4c5995a5516df0571e4f4ade6079b2",
+      "deviceId": "356fb82683a2d3694a8cd0b49214994c",
       "name": "ნინო კვარაცხელია",
       "ageGroup": "adult",
       "status": "no",
       "members": [],
       "note": "შვებულებაში ვიქნები, კარგად გაერთეთ!",
       "source": "guest",
-      "createdAt": "2026-12-15T23:28:57.365Z"
+      "createdAt": "2026-12-15T23:30:46.067Z"
     },
     {
       "_id": "00000000000000000000091e",
       "event": "6c0000000000000000000003",
-      "deviceId": "83c1c505cd712be013ea3d09a8785351",
+      "deviceId": "c35ad8dd7a517d0b0ecc6b8c9cb026ae",
       "name": "ლუკა ბერიძე",
       "ageGroup": "adult",
       "status": "yes",
       "members": [],
       "source": "guest",
-      "createdAt": "2026-12-17T00:28:57.365Z"
+      "createdAt": "2026-12-17T00:30:46.067Z"
     },
     {
       "_id": "00000000000000000000091f",
       "event": "6c0000000000000000000003",
-      "deviceId": "bdbe07d071822cf74322b5db7d4b7ba4",
+      "deviceId": "c2e6a61ad43eff4a46e0059afc4e8a1f",
       "name": "თამთა ნოზაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -2378,30 +2378,30 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-18T01:28:57.365Z"
+      "createdAt": "2026-12-18T01:30:46.067Z"
     },
     {
       "_id": "000000000000000000000920",
       "event": "6c0000000000000000000003",
-      "deviceId": "0b9b6ee5df92a8093a723d7175482cfd",
+      "deviceId": "595db8cbd176406169db0b374c360e79",
       "name": "ზვიად გოგიჩაიშვილი",
       "ageGroup": "adult",
       "status": "maybe",
       "members": [],
       "source": "guest",
-      "createdAt": "2026-12-19T02:28:57.365Z"
+      "createdAt": "2026-12-19T02:30:46.067Z"
     },
     {
       "_id": "000000000000000000000921",
       "event": "6c0000000000000000000003",
-      "deviceId": "5f9c4ac6cfd16a3838a68fa9badcf0f3",
+      "deviceId": "48ecebc0dbc1d10ea914751ecc1926a8",
       "name": "ქეთევან ლორთქიფანიძე",
       "ageGroup": "adult",
       "status": "yes",
       "members": [],
       "note": "ვეგეტარიანული მენიუ თუ იქნება, კარგი იქნება",
       "source": "guest",
-      "createdAt": "2026-12-19T17:28:57.365Z"
+      "createdAt": "2026-12-19T17:30:46.067Z"
     },
     {
       "_id": "000000000000000000000922",
@@ -2411,7 +2411,7 @@
       "status": "yes",
       "members": [],
       "source": "host",
-      "createdAt": "2026-12-20T18:28:57.365Z"
+      "createdAt": "2026-12-20T18:30:46.067Z"
     }
   ],
   "photos": [
@@ -2420,28 +2420,28 @@
       "event": "6c0000000000000000000001",
       "url": "/mock/album-1.svg",
       "uploaderName": "თამარ",
-      "createdAt": "2026-12-15T08:28:57.366Z"
+      "createdAt": "2026-12-15T08:30:46.068Z"
     },
     {
       "_id": "000000000000000000000072",
       "event": "6c0000000000000000000001",
       "url": "/mock/album-2.svg",
       "uploaderName": "ლევანი",
-      "createdAt": "2026-12-15T09:28:57.366Z"
+      "createdAt": "2026-12-15T09:30:46.068Z"
     },
     {
       "_id": "000000000000000000000073",
       "event": "6c0000000000000000000001",
       "url": "/mock/album-3.svg",
       "uploaderName": "მარიამი",
-      "createdAt": "2026-12-15T10:28:57.367Z"
+      "createdAt": "2026-12-15T10:30:46.068Z"
     },
     {
       "_id": "000000000000000000000074",
       "event": "6c0000000000000000000001",
       "url": "/mock/album-4.svg",
       "uploaderName": "ანა",
-      "createdAt": "2026-12-15T11:28:57.367Z"
+      "createdAt": "2026-12-15T11:30:46.069Z"
     }
   ]
 }

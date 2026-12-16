@@ -11,7 +11,7 @@ export default async function PlanPage({ params }: PageProps<"/dashboard/[eventI
   const { event } = await loadHostEvent(eventId);
   const [{ t }, { countedAll }] = await Promise.all([getI18n(), loadGuests(eventId)]);
   const limit = PLANS[event.plan].limit;
-  const ref = `ZM-${eventId.slice(-6).toUpperCase()}`;
+  const ref = `GV-${eventId.slice(-6).toUpperCase()}`;
   const req = event.planRequest;
 
   return (

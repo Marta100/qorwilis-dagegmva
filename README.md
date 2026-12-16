@@ -1,4 +1,4 @@
-# Zeimi — event planning & marketplace for Georgia
+# გვეწვიე (Gvewvie) — event planning & marketplace for Georgia
 
 Weddings, birthdays, christenings and other celebrations: invitations with smart RSVP, guest list,
 package calculator, a printable summary for the venue manager, a gift fund and a vendor marketplace.
@@ -19,7 +19,7 @@ Open http://localhost:3000 and use **დემო მასპინძელი
 `npm run seed` rewrites `data/data.json` and draws mock images into `public/mock/`:
 18 vendors in 7 categories (including bridal dress shops), a host with three events (a wedding and a corporate party on the 100-guest plan, and a
 child's birthday on the free plan, already at its 30-guest limit), 34 RSVPs with family members,
-reviews and album photos. Mock accounts end in `@zeimi.test`; their password is `DEMO_PASSWORD` in
+reviews and album photos. Mock accounts end in `@gvewvie.test`; their password is `DEMO_PASSWORD` in
 [scripts/seed.ts](scripts/seed.ts). The admin signs in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from the environment.
 
 ## Data
