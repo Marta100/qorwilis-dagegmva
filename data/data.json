@@ -2,10 +2,10 @@
   "users": [
     {
       "_id": "0000000000000000000000a1",
-      "email": "host@kulaba.test",
+      "email": "host@zeimi.test",
       "name": "ნინო ბერიძე",
       "role": "host",
-      "passwordHash": "$2b$10$kiQ2baLs.HxUyoTB6V0suuyEphxRCvr2NLXicqyinMP2V/nvR2IAO",
+      "passwordHash": "$2b$10$bZo7aG1B.GNPSCAiuyXSN.5S.2yJr0sBwXAbUco.MjKOs.FrD7CBe",
       "providers": [
         "password"
       ],
@@ -15,59 +15,59 @@
         "0000000000000000000000bd"
       ],
       "isDemo": true,
-      "createdAt": "2026-10-17T20:16:29.074Z"
+      "createdAt": "2026-10-17T20:28:57.340Z"
     },
     {
       "_id": "0000000000000000000000a2",
-      "email": "vendor@kulaba.test",
+      "email": "vendor@zeimi.test",
       "name": "სტუდია „ნათელი სანთელი“",
       "role": "vendor",
-      "passwordHash": "$2b$10$kiQ2baLs.HxUyoTB6V0suuyEphxRCvr2NLXicqyinMP2V/nvR2IAO",
+      "passwordHash": "$2b$10$bZo7aG1B.GNPSCAiuyXSN.5S.2yJr0sBwXAbUco.MjKOs.FrD7CBe",
       "providers": [
         "password"
       ],
       "favorites": [],
       "isDemo": true,
-      "createdAt": "2026-10-17T20:16:29.074Z"
+      "createdAt": "2026-10-17T20:28:57.340Z"
     },
     {
       "_id": "0000000000000000000000a3",
-      "email": "ana@kulaba.test",
+      "email": "ana@zeimi.test",
       "name": "ანა და დათო",
       "role": "host",
-      "passwordHash": "$2b$10$kiQ2baLs.HxUyoTB6V0suuyEphxRCvr2NLXicqyinMP2V/nvR2IAO",
+      "passwordHash": "$2b$10$bZo7aG1B.GNPSCAiuyXSN.5S.2yJr0sBwXAbUco.MjKOs.FrD7CBe",
       "providers": [
         "password"
       ],
       "favorites": [],
       "isDemo": true,
-      "createdAt": "2026-10-17T20:16:29.074Z"
+      "createdAt": "2026-10-17T20:28:57.340Z"
     },
     {
       "_id": "0000000000000000000000a4",
-      "email": "mari@kulaba.test",
+      "email": "mari@zeimi.test",
       "name": "მარი და ლუკა",
       "role": "host",
-      "passwordHash": "$2b$10$kiQ2baLs.HxUyoTB6V0suuyEphxRCvr2NLXicqyinMP2V/nvR2IAO",
+      "passwordHash": "$2b$10$bZo7aG1B.GNPSCAiuyXSN.5S.2yJr0sBwXAbUco.MjKOs.FrD7CBe",
       "providers": [
         "password"
       ],
       "favorites": [],
       "isDemo": true,
-      "createdAt": "2026-10-17T20:16:29.075Z"
+      "createdAt": "2026-10-17T20:28:57.340Z"
     },
     {
       "_id": "0000000000000000000000a5",
-      "email": "tamar@kulaba.test",
+      "email": "tamar@zeimi.test",
       "name": "თამარ ჯაფარიძე",
       "role": "host",
-      "passwordHash": "$2b$10$kiQ2baLs.HxUyoTB6V0suuyEphxRCvr2NLXicqyinMP2V/nvR2IAO",
+      "passwordHash": "$2b$10$bZo7aG1B.GNPSCAiuyXSN.5S.2yJr0sBwXAbUco.MjKOs.FrD7CBe",
       "providers": [
         "password"
       ],
       "favorites": [],
       "isDemo": true,
-      "createdAt": "2026-10-17T20:16:29.075Z"
+      "createdAt": "2026-10-17T20:28:57.340Z"
     }
   ],
   "categories": [
@@ -81,7 +81,7 @@
         "ru": "Рестораны и залы"
       },
       "order": 0,
-      "createdAt": "2026-09-17T20:16:29.073Z"
+      "createdAt": "2026-09-17T20:28:57.339Z"
     },
     {
       "_id": "000000000000000000000ca2",
@@ -93,7 +93,7 @@
         "ru": "Детские развлекательные центры"
       },
       "order": 1,
-      "createdAt": "2026-09-17T20:16:29.074Z"
+      "createdAt": "2026-09-17T20:28:57.340Z"
     },
     {
       "_id": "000000000000000000000ca3",
@@ -105,7 +105,7 @@
         "ru": "Цветы и декор"
       },
       "order": 2,
-      "createdAt": "2026-09-17T20:16:29.074Z"
+      "createdAt": "2026-09-17T20:28:57.340Z"
     },
     {
       "_id": "000000000000000000000ca4",
@@ -117,10 +117,22 @@
         "ru": "Свечи ручной работы и свадебные аксессуары"
       },
       "order": 3,
-      "createdAt": "2026-09-17T20:16:29.074Z"
+      "createdAt": "2026-09-17T20:28:57.340Z"
     },
     {
       "_id": "000000000000000000000ca5",
+      "slug": "bridal",
+      "icon": "👰",
+      "name": {
+        "ka": "საქორწილო კაბების მაღაზიები",
+        "en": "Bridal & wedding dress shops",
+        "ru": "Свадебные салоны"
+      },
+      "order": 4,
+      "createdAt": "2026-09-17T20:28:57.340Z"
+    },
+    {
+      "_id": "000000000000000000000ca6",
       "slug": "beauty",
       "icon": "💄",
       "name": {
@@ -128,11 +140,11 @@
         "en": "Beauty salons",
         "ru": "Салоны красоты"
       },
-      "order": 4,
-      "createdAt": "2026-09-17T20:16:29.074Z"
+      "order": 5,
+      "createdAt": "2026-09-17T20:28:57.340Z"
     },
     {
-      "_id": "000000000000000000000ca6",
+      "_id": "000000000000000000000ca7",
       "slug": "photo",
       "icon": "📷",
       "name": {
@@ -140,8 +152,8 @@
         "en": "Photo & video",
         "ru": "Фото и видео"
       },
-      "order": 5,
-      "createdAt": "2026-09-17T20:16:29.074Z"
+      "order": 6,
+      "createdAt": "2026-09-17T20:28:57.340Z"
     }
   ],
   "vendors": [
@@ -192,7 +204,7 @@
       "ratingAvg": 5,
       "ratingCount": 1,
       "isDemo": true,
-      "createdAt": "2026-09-27T20:16:29.076Z"
+      "createdAt": "2026-09-27T20:28:57.341Z"
     },
     {
       "_id": "0000000000000000000000b2",
@@ -241,7 +253,7 @@
       "ratingAvg": 4.5,
       "ratingCount": 2,
       "isDemo": true,
-      "createdAt": "2026-09-28T20:16:29.078Z"
+      "createdAt": "2026-09-28T20:28:57.342Z"
     },
     {
       "_id": "0000000000000000000000b3",
@@ -286,7 +298,7 @@
       "ratingAvg": 4.666666666666667,
       "ratingCount": 3,
       "isDemo": true,
-      "createdAt": "2026-09-29T20:16:29.079Z"
+      "createdAt": "2026-09-29T20:28:57.343Z"
     },
     {
       "_id": "0000000000000000000000b4",
@@ -339,7 +351,7 @@
       "ratingAvg": 5,
       "ratingCount": 1,
       "isDemo": true,
-      "createdAt": "2026-09-30T20:16:29.080Z"
+      "createdAt": "2026-09-30T20:28:57.344Z"
     },
     {
       "_id": "0000000000000000000000b5",
@@ -388,7 +400,7 @@
       "ratingAvg": 4.5,
       "ratingCount": 2,
       "isDemo": true,
-      "createdAt": "2026-10-01T20:16:29.081Z"
+      "createdAt": "2026-10-01T20:28:57.345Z"
     },
     {
       "_id": "0000000000000000000000b6",
@@ -437,7 +449,7 @@
       "ratingAvg": 4.666666666666667,
       "ratingCount": 3,
       "isDemo": true,
-      "createdAt": "2026-10-02T20:16:29.082Z"
+      "createdAt": "2026-10-02T20:28:57.347Z"
     },
     {
       "_id": "0000000000000000000000b7",
@@ -485,7 +497,7 @@
       "ratingAvg": 5,
       "ratingCount": 1,
       "isDemo": true,
-      "createdAt": "2026-10-03T20:16:29.083Z"
+      "createdAt": "2026-10-03T20:28:57.348Z"
     },
     {
       "_id": "0000000000000000000000b8",
@@ -533,7 +545,7 @@
       "ratingAvg": 4.5,
       "ratingCount": 2,
       "isDemo": true,
-      "createdAt": "2026-10-04T20:16:29.084Z"
+      "createdAt": "2026-10-04T20:28:57.349Z"
     },
     {
       "_id": "0000000000000000000000b9",
@@ -581,7 +593,7 @@
       "ratingAvg": 4.666666666666667,
       "ratingCount": 3,
       "isDemo": true,
-      "createdAt": "2026-10-05T20:16:29.085Z"
+      "createdAt": "2026-10-05T20:28:57.350Z"
     },
     {
       "_id": "0000000000000000000000ba",
@@ -629,7 +641,7 @@
       "ratingAvg": 5,
       "ratingCount": 1,
       "isDemo": true,
-      "createdAt": "2026-10-06T20:16:29.086Z"
+      "createdAt": "2026-10-06T20:28:57.352Z"
     },
     {
       "_id": "0000000000000000000000bb",
@@ -673,7 +685,7 @@
       "ratingAvg": 4.5,
       "ratingCount": 2,
       "isDemo": true,
-      "createdAt": "2026-10-07T20:16:29.087Z"
+      "createdAt": "2026-10-07T20:28:57.353Z"
     },
     {
       "_id": "0000000000000000000000bc",
@@ -721,7 +733,7 @@
       "ratingAvg": 4.666666666666667,
       "ratingCount": 3,
       "isDemo": true,
-      "createdAt": "2026-10-08T20:16:29.088Z"
+      "createdAt": "2026-10-08T20:28:57.354Z"
     },
     {
       "_id": "0000000000000000000000bd",
@@ -765,7 +777,7 @@
       "ratingAvg": 5,
       "ratingCount": 1,
       "isDemo": true,
-      "createdAt": "2026-10-09T20:16:29.089Z"
+      "createdAt": "2026-10-09T20:28:57.355Z"
     },
     {
       "_id": "0000000000000000000000be",
@@ -813,7 +825,7 @@
       "ratingAvg": 4.5,
       "ratingCount": 2,
       "isDemo": true,
-      "createdAt": "2026-10-10T20:16:29.090Z"
+      "createdAt": "2026-10-10T20:28:57.356Z"
     },
     {
       "_id": "0000000000000000000000bf",
@@ -854,10 +866,172 @@
       "viber": "+995 555 12 34 56",
       "status": "approved",
       "featured": false,
-      "ratingAvg": 0,
-      "ratingCount": 0,
+      "ratingAvg": 4.666666666666667,
+      "ratingCount": 3,
       "isDemo": true,
-      "createdAt": "2026-10-11T20:16:29.091Z"
+      "createdAt": "2026-10-11T20:28:57.357Z"
+    },
+    {
+      "_id": "000000000000000000000b10",
+      "name": "საქორწილო სალონი „თეთრი ია“",
+      "category": "bridal",
+      "city": "tbilisi",
+      "priceFrom": 900,
+      "priceTo": 6500,
+      "short": {
+        "ka": "იტალიური და ესპანური საქორწილო კაბები, ზომაზე მორგებით.",
+        "en": "Italian and Spanish wedding dresses, tailored to fit.",
+        "ru": "Итальянские и испанские свадебные платья с подгонкой по фигуре."
+      },
+      "description": {
+        "ka": "200-ზე მეტი კაბა ახალი 2027 წლის კოლექციიდან. პირადი სტილისტი, ორი მორგება ფასში შედის, ფატა და აქსესუარები ადგილზე.",
+        "en": "Over 200 dresses from the new 2027 collection. Personal stylist, two fittings included, veils and accessories in store.",
+        "ru": "Более 200 платьев из новой коллекции 2027. Личный стилист, две примерки включены, фата и аксессуары на месте."
+      },
+      "coverUrl": "/mock/vendor-16-0.svg",
+      "photos": [
+        "/mock/vendor-16-1.svg",
+        "/mock/vendor-16-2.svg",
+        "/mock/vendor-16-3.svg",
+        "/mock/vendor-16-4.svg"
+      ],
+      "services": [
+        {
+          "name": "კაბის ქირა (კოლექცია „ია“)",
+          "price": 900
+        },
+        {
+          "name": "ახალი კაბა (კოლექცია „ოქროს ხაზი“)",
+          "price": 3800
+        },
+        {
+          "name": "ინდივიდუალური შეკერვა",
+          "price": 6500
+        },
+        {
+          "name": "ფატა",
+          "price": 250
+        }
+      ],
+      "address": "თბილისი, აბაშიძის ქ. 34",
+      "mapUrl": "https://maps.google.com/?q=%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%2C%20%E1%83%90%E1%83%91%E1%83%90%E1%83%A8%E1%83%98%E1%83%AB%E1%83%98%E1%83%A1%20%E1%83%A5.%2034",
+      "phone": "+995 555 12 34 56",
+      "whatsapp": "+995 555 12 34 56",
+      "viber": "+995 555 12 34 56",
+      "status": "approved",
+      "featured": true,
+      "ratingAvg": 5,
+      "ratingCount": 1,
+      "isDemo": true,
+      "createdAt": "2026-10-12T20:28:57.358Z"
+    },
+    {
+      "_id": "000000000000000000000b11",
+      "name": "ბუტიკი „ფატა“",
+      "category": "bridal",
+      "city": "batumi",
+      "priceFrom": 600,
+      "priceTo": 3200,
+      "short": {
+        "ka": "მსუბუქი კაბები ზღვისპირა ქორწილისთვის და მეჯვარეების კაბები.",
+        "en": "Light dresses for seaside weddings and dresses for bridesmaids.",
+        "ru": "Лёгкие платья для свадьбы у моря и платья для подружек."
+      },
+      "description": {
+        "ka": "ბოჰო და მინიმალისტური სტილი, კაბები 34-დან 52 ზომამდე. მეჯვარეებისთვის ერთნაირი ფერის კომპლექტები.",
+        "en": "Boho and minimalist styles, sizes 34 to 52. Matching sets for bridesmaids.",
+        "ru": "Стиль бохо и минимализм, размеры 34–52. Комплекты одного цвета для подружек."
+      },
+      "coverUrl": "/mock/vendor-17-0.svg",
+      "photos": [
+        "/mock/vendor-17-1.svg",
+        "/mock/vendor-17-2.svg",
+        "/mock/vendor-17-3.svg",
+        "/mock/vendor-17-4.svg"
+      ],
+      "services": [
+        {
+          "name": "კაბის ქირა",
+          "price": 600
+        },
+        {
+          "name": "კაბის შეძენა",
+          "price": 2400
+        },
+        {
+          "name": "მეჯვარის კაბა",
+          "price": 220
+        },
+        {
+          "name": "ფეხსაცმელი",
+          "price": 180
+        }
+      ],
+      "address": "ბათუმი, ჭავჭავაძის ქ. 51",
+      "mapUrl": "https://maps.google.com/?q=%E1%83%91%E1%83%90%E1%83%97%E1%83%A3%E1%83%9B%E1%83%98%2C%20%E1%83%AD%E1%83%90%E1%83%95%E1%83%AD%E1%83%90%E1%83%95%E1%83%90%E1%83%AB%E1%83%98%E1%83%A1%20%E1%83%A5.%2051",
+      "phone": "+995 555 12 34 56",
+      "whatsapp": "+995 555 12 34 56",
+      "viber": "+995 555 12 34 56",
+      "status": "approved",
+      "featured": false,
+      "ratingAvg": 4.5,
+      "ratingCount": 2,
+      "isDemo": true,
+      "createdAt": "2026-10-13T20:28:57.360Z"
+    },
+    {
+      "_id": "000000000000000000000b12",
+      "name": "ატელიე „ნინო მოდა“",
+      "category": "bridal",
+      "city": "kutaisi",
+      "priceFrom": 450,
+      "priceTo": 2800,
+      "short": {
+        "ka": "ქართული ჩოხა-კაბები და საქორწილო კაბები ინდივიდუალური შეკვეთით.",
+        "en": "Georgian traditional dresses and wedding dresses made to order.",
+        "ru": "Грузинские национальные и свадебные платья на заказ."
+      },
+      "description": {
+        "ka": "ვკერავთ ტრადიციულ ქართულ კაბებს და თანამედროვე საქორწილო კაბებს. შეკერვა 4-6 კვირაში, სამი მორგება.",
+        "en": "We sew traditional Georgian dresses and modern wedding dresses. Ready in 4-6 weeks, three fittings.",
+        "ru": "Шьём традиционные грузинские и современные свадебные платья. Готово за 4–6 недель, три примерки."
+      },
+      "coverUrl": "/mock/vendor-18-0.svg",
+      "photos": [
+        "/mock/vendor-18-1.svg",
+        "/mock/vendor-18-2.svg",
+        "/mock/vendor-18-3.svg",
+        "/mock/vendor-18-4.svg"
+      ],
+      "services": [
+        {
+          "name": "ქართული კაბა (ქირა)",
+          "price": 450
+        },
+        {
+          "name": "ქართული კაბა (შეკერვა)",
+          "price": 1600
+        },
+        {
+          "name": "საქორწილო კაბის შეკერვა",
+          "price": 2800
+        },
+        {
+          "name": "კაბის მორგება / შეკეთება",
+          "price": 120
+        }
+      ],
+      "address": "ქუთაისი, ნინოშვილის ქ. 8",
+      "mapUrl": "https://maps.google.com/?q=%E1%83%A5%E1%83%A3%E1%83%97%E1%83%90%E1%83%98%E1%83%A1%E1%83%98%2C%20%E1%83%9C%E1%83%98%E1%83%9C%E1%83%9D%E1%83%A8%E1%83%95%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%20%E1%83%A5.%208",
+      "phone": "+995 555 12 34 56",
+      "whatsapp": "+995 555 12 34 56",
+      "viber": "+995 555 12 34 56",
+      "status": "approved",
+      "featured": false,
+      "ratingAvg": 4.666666666666667,
+      "ratingCount": 3,
+      "isDemo": true,
+      "createdAt": "2026-10-14T20:28:57.361Z"
     },
     {
       "_id": "000000000000000000000b63",
@@ -893,8 +1067,8 @@
       "ratingAvg": 0,
       "ratingCount": 0,
       "isDemo": false,
-      "createdAt": "2026-12-14T20:16:29.091Z",
-      "updatedAt": "2026-12-15T20:16:29.091Z"
+      "createdAt": "2026-12-14T20:28:57.362Z",
+      "updatedAt": "2026-12-15T20:28:57.362Z"
     }
   ],
   "reviews": [
@@ -906,7 +1080,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-16T20:16:29.091Z"
+      "createdAt": "2026-11-16T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000c2",
@@ -916,7 +1090,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-17T20:16:29.092Z"
+      "createdAt": "2026-11-17T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000c3",
@@ -926,7 +1100,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-17T20:16:29.092Z"
+      "createdAt": "2026-11-17T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000c4",
@@ -936,7 +1110,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-18T20:16:29.092Z"
+      "createdAt": "2026-11-18T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000c5",
@@ -946,7 +1120,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-18T20:16:29.092Z"
+      "createdAt": "2026-11-18T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000c6",
@@ -956,7 +1130,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-18T20:16:29.092Z"
+      "createdAt": "2026-11-18T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000c7",
@@ -966,7 +1140,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-19T20:16:29.092Z"
+      "createdAt": "2026-11-19T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000c8",
@@ -976,7 +1150,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-20T20:16:29.092Z"
+      "createdAt": "2026-11-20T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000c9",
@@ -986,7 +1160,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-20T20:16:29.092Z"
+      "createdAt": "2026-11-20T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000ca",
@@ -996,7 +1170,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-21T20:16:29.092Z"
+      "createdAt": "2026-11-21T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000cb",
@@ -1006,7 +1180,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-21T20:16:29.092Z"
+      "createdAt": "2026-11-21T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000cc",
@@ -1016,7 +1190,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-21T20:16:29.092Z"
+      "createdAt": "2026-11-21T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000cd",
@@ -1026,7 +1200,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-22T20:16:29.092Z"
+      "createdAt": "2026-11-22T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000ce",
@@ -1036,7 +1210,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-23T20:16:29.092Z"
+      "createdAt": "2026-11-23T20:28:57.362Z"
     },
     {
       "_id": "0000000000000000000000cf",
@@ -1046,7 +1220,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-23T20:16:29.092Z"
+      "createdAt": "2026-11-23T20:28:57.362Z"
     },
     {
       "_id": "000000000000000000000c10",
@@ -1056,7 +1230,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-24T20:16:29.092Z"
+      "createdAt": "2026-11-24T20:28:57.362Z"
     },
     {
       "_id": "000000000000000000000c11",
@@ -1066,7 +1240,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-24T20:16:29.092Z"
+      "createdAt": "2026-11-24T20:28:57.362Z"
     },
     {
       "_id": "000000000000000000000c12",
@@ -1076,7 +1250,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-24T20:16:29.092Z"
+      "createdAt": "2026-11-24T20:28:57.362Z"
     },
     {
       "_id": "000000000000000000000c13",
@@ -1086,7 +1260,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-25T20:16:29.092Z"
+      "createdAt": "2026-11-25T20:28:57.362Z"
     },
     {
       "_id": "000000000000000000000c14",
@@ -1096,7 +1270,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-26T20:16:29.092Z"
+      "createdAt": "2026-11-26T20:28:57.362Z"
     },
     {
       "_id": "000000000000000000000c15",
@@ -1106,7 +1280,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-26T20:16:29.092Z"
+      "createdAt": "2026-11-26T20:28:57.362Z"
     },
     {
       "_id": "000000000000000000000c16",
@@ -1116,7 +1290,7 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-27T20:16:29.092Z"
+      "createdAt": "2026-11-27T20:28:57.362Z"
     },
     {
       "_id": "000000000000000000000c17",
@@ -1126,7 +1300,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-27T20:16:29.092Z"
+      "createdAt": "2026-11-27T20:28:57.362Z"
     },
     {
       "_id": "000000000000000000000c18",
@@ -1136,7 +1310,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-27T20:16:29.092Z"
+      "createdAt": "2026-11-27T20:28:57.362Z"
     },
     {
       "_id": "000000000000000000000c19",
@@ -1146,7 +1320,7 @@
       "rating": 5,
       "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
       "hidden": false,
-      "createdAt": "2026-11-28T20:16:29.092Z"
+      "createdAt": "2026-11-28T20:28:57.362Z"
     },
     {
       "_id": "000000000000000000000c1a",
@@ -1156,7 +1330,7 @@
       "rating": 4,
       "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
       "hidden": false,
-      "createdAt": "2026-11-29T20:16:29.092Z"
+      "createdAt": "2026-11-29T20:28:57.362Z"
     },
     {
       "_id": "000000000000000000000c1b",
@@ -1166,7 +1340,97 @@
       "rating": 5,
       "text": "გირჩევთ ყველას. პროფესიონალები.",
       "hidden": false,
-      "createdAt": "2026-11-29T20:16:29.092Z"
+      "createdAt": "2026-11-29T20:28:57.362Z"
+    },
+    {
+      "_id": "000000000000000000000c1c",
+      "vendor": "0000000000000000000000bf",
+      "user": "0000000000000000000000a3",
+      "userName": "ანა და დათო",
+      "rating": 5,
+      "text": "გირჩევთ ყველას. პროფესიონალები.",
+      "hidden": false,
+      "createdAt": "2026-11-30T20:28:57.362Z"
+    },
+    {
+      "_id": "000000000000000000000c1d",
+      "vendor": "0000000000000000000000bf",
+      "user": "0000000000000000000000a4",
+      "userName": "მარი და ლუკა",
+      "rating": 5,
+      "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
+      "hidden": false,
+      "createdAt": "2026-11-30T20:28:57.362Z"
+    },
+    {
+      "_id": "000000000000000000000c1e",
+      "vendor": "0000000000000000000000bf",
+      "user": "0000000000000000000000a5",
+      "userName": "თამარ ჯაფარიძე",
+      "rating": 4,
+      "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
+      "hidden": false,
+      "createdAt": "2026-11-30T20:28:57.362Z"
+    },
+    {
+      "_id": "000000000000000000000c1f",
+      "vendor": "000000000000000000000b10",
+      "user": "0000000000000000000000a3",
+      "userName": "ანა და დათო",
+      "rating": 5,
+      "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
+      "hidden": false,
+      "createdAt": "2026-12-01T20:28:57.362Z"
+    },
+    {
+      "_id": "000000000000000000000c20",
+      "vendor": "000000000000000000000b11",
+      "user": "0000000000000000000000a3",
+      "userName": "ანა და დათო",
+      "rating": 4,
+      "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
+      "hidden": false,
+      "createdAt": "2026-12-02T20:28:57.362Z"
+    },
+    {
+      "_id": "000000000000000000000c21",
+      "vendor": "000000000000000000000b11",
+      "user": "0000000000000000000000a4",
+      "userName": "მარი და ლუკა",
+      "rating": 5,
+      "text": "გირჩევთ ყველას. პროფესიონალები.",
+      "hidden": false,
+      "createdAt": "2026-12-02T20:28:57.362Z"
+    },
+    {
+      "_id": "000000000000000000000c22",
+      "vendor": "000000000000000000000b12",
+      "user": "0000000000000000000000a3",
+      "userName": "ანა და დათო",
+      "rating": 5,
+      "text": "გირჩევთ ყველას. პროფესიონალები.",
+      "hidden": false,
+      "createdAt": "2026-12-03T20:28:57.362Z"
+    },
+    {
+      "_id": "000000000000000000000c23",
+      "vendor": "000000000000000000000b12",
+      "user": "0000000000000000000000a4",
+      "userName": "მარი და ლუკა",
+      "rating": 5,
+      "text": "ყველაფერი იყო საოცარი, სტუმრები აღფრთოვანებულები იყვნენ!",
+      "hidden": false,
+      "createdAt": "2026-12-03T20:28:57.362Z"
+    },
+    {
+      "_id": "000000000000000000000c24",
+      "vendor": "000000000000000000000b12",
+      "user": "0000000000000000000000a5",
+      "userName": "თამარ ჯაფარიძე",
+      "rating": 4,
+      "text": "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ.",
+      "hidden": false,
+      "createdAt": "2026-12-03T20:28:57.362Z"
     }
   ],
   "events": [
@@ -1352,9 +1616,9 @@
           "done": false
         }
       ],
-      "summaryToken": "5JcWv4qxoVDgh908",
+      "summaryToken": "eglRRE041RTuwoGw",
       "isDemo": true,
-      "createdAt": "2026-11-06T20:16:29.093Z"
+      "createdAt": "2026-11-06T20:28:57.363Z"
     },
     {
       "_id": "6c0000000000000000000002",
@@ -1479,16 +1743,150 @@
           "done": false
         }
       ],
-      "summaryToken": "GzGnfgsEUs3ga30z",
+      "summaryToken": "3IJn_wIQnrqzYeDj",
       "isDemo": true,
-      "createdAt": "2026-12-04T20:16:29.093Z"
+      "createdAt": "2026-12-04T20:28:57.363Z"
+    },
+    {
+      "_id": "6c0000000000000000000003",
+      "owner": "0000000000000000000000a1",
+      "type": "corporate",
+      "title": "„თბილისი ტექის“ საახალწლო წვეულება",
+      "hosts": "„თბილისი ტექის“ გუნდი",
+      "date": "2026-12-26T19:30:00+04:00",
+      "locationName": "რესტორანი „მტკვრის ნაპირი“",
+      "address": "თბილისი, აღმაშენებლის გამზ. 140",
+      "mapUrl": "https://maps.google.com/?q=Tbilisi",
+      "coverUrl": "/mock/event-corporate.svg",
+      "message": "ძვირფასო კოლეგებო! მადლობა წარმატებული წლისთვის. გეპატიჟებით საახალწლო წვეულებაზე — შეგიძლიათ მოიყვანოთ მეუღლე ან პარტნიორი.",
+      "timeline": [
+        {
+          "time": "19:30",
+          "title": "მისასალმებელი კოქტეილი",
+          "place": "ტერასა"
+        },
+        {
+          "time": "20:15",
+          "title": "დირექტორის სიტყვა და დაჯილდოება",
+          "place": "დიდი დარბაზი"
+        },
+        {
+          "time": "21:00",
+          "title": "ვახშამი და ცოცხალი მუსიკა"
+        },
+        {
+          "time": "23:00",
+          "title": "DJ და ცეკვა"
+        }
+      ],
+      "template": "classic",
+      "rsvpDeadline": "2026-12-22T23:59:59+04:00",
+      "gift": {
+        "enabled": false,
+        "bank": "tbc",
+        "iban": "",
+        "holder": ""
+      },
+      "package": {
+        "basePrice": 0,
+        "includedAdults": 15,
+        "includedKids": 0,
+        "extraAdult": 85,
+        "extraKid": 35,
+        "includeMaybe": true,
+        "babiesFree": true
+      },
+      "plan": "p100",
+      "selectedVendors": [
+        "0000000000000000000000b2",
+        "0000000000000000000000bf"
+      ],
+      "budget": [
+        {
+          "_id": "0000000000000000000002f1",
+          "title": "რესტორანი / კეიტერინგი",
+          "planned": 1700,
+          "spent": 850
+        },
+        {
+          "_id": "0000000000000000000002f2",
+          "title": "წამყვანი და მუსიკა",
+          "planned": 900,
+          "spent": 0
+        },
+        {
+          "_id": "0000000000000000000002f3",
+          "title": "დეკორი და ბრენდინგი",
+          "planned": 600,
+          "spent": 600
+        },
+        {
+          "_id": "0000000000000000000002f4",
+          "title": "ტრანსპორტი",
+          "planned": 300,
+          "spent": 0
+        },
+        {
+          "_id": "0000000000000000000002f5",
+          "title": "საჩუქრები და დაჯილდოება",
+          "planned": 500,
+          "spent": 0
+        }
+      ],
+      "checklist": [
+        {
+          "_id": "0000000000000000000003f1",
+          "title": "ბიუჯეტის დამტკიცება ხელმძღვანელობასთან",
+          "monthsBefore": 3,
+          "done": true
+        },
+        {
+          "_id": "0000000000000000000003f2",
+          "title": "რესტორნის / დარბაზის დაჯავშნა",
+          "monthsBefore": 2,
+          "done": true
+        },
+        {
+          "_id": "0000000000000000000003f3",
+          "title": "წამყვანისა და მუსიკის შერჩევა",
+          "monthsBefore": 2,
+          "done": true
+        },
+        {
+          "_id": "0000000000000000000003f4",
+          "title": "მოსაწვევის ბმულის გაგზავნა თანამშრომლებისთვის",
+          "monthsBefore": 1,
+          "done": true
+        },
+        {
+          "_id": "0000000000000000000003f5",
+          "title": "ტრანსპორტის ორგანიზება",
+          "monthsBefore": 1,
+          "done": false
+        },
+        {
+          "_id": "0000000000000000000003f6",
+          "title": "დაჯილდოებისა და სიტყვების გეგმა",
+          "monthsBefore": 1,
+          "done": false
+        },
+        {
+          "_id": "0000000000000000000003f7",
+          "title": "ზუსტი რაოდენობის შეტყობინება რესტორნისთვის",
+          "monthsBefore": 0,
+          "done": false
+        }
+      ],
+      "summaryToken": "c1YhZHtkMOFW6MB2",
+      "isDemo": true,
+      "createdAt": "2026-12-08T20:28:57.364Z"
     }
   ],
   "rsvps": [
     {
       "_id": "000000000000000000000091",
       "event": "6c0000000000000000000001",
-      "deviceId": "d9205cb85c11a1ae6780f2183e544286",
+      "deviceId": "448b3794da2ac9a3ff48e4a3be215d63",
       "name": "ლევან კაპანაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -1504,12 +1902,12 @@
       ],
       "note": "გილოცავთ! ❤️",
       "source": "guest",
-      "createdAt": "2026-11-26T17:16:29.093Z"
+      "createdAt": "2026-11-26T17:28:57.364Z"
     },
     {
       "_id": "000000000000000000000092",
       "event": "6c0000000000000000000001",
-      "deviceId": "333ebdfaf9b395e1bf3ce0c5b5d7ae3c",
+      "deviceId": "9426824486b67e23e4c96ce3a98c30bd",
       "name": "თამარ გელაშვილი",
       "ageGroup": "adult",
       "status": "yes",
@@ -1520,24 +1918,24 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-11-27T18:16:29.093Z"
+      "createdAt": "2026-11-27T18:28:57.364Z"
     },
     {
       "_id": "000000000000000000000093",
       "event": "6c0000000000000000000001",
-      "deviceId": "22e6b6665c2f2f9fb9d4a53208a29c5c",
+      "deviceId": "abaa40299da7cb0954b52aaee42ecc93",
       "name": "ლამარა ბერიძე",
       "ageGroup": "adult",
       "status": "yes",
       "members": [],
       "note": "ჩემო საყვარლებო, ვერ მოვითმენ!",
       "source": "guest",
-      "createdAt": "2026-11-28T19:16:29.093Z"
+      "createdAt": "2026-11-28T19:28:57.364Z"
     },
     {
       "_id": "000000000000000000000094",
       "event": "6c0000000000000000000001",
-      "deviceId": "ad2110d56f64224fd003a1b80b201ef5",
+      "deviceId": "8803f8a729167904b7f0547c0bf700e0",
       "name": "გიორგი წიკლაური",
       "ageGroup": "adult",
       "status": "maybe",
@@ -1549,24 +1947,24 @@
       ],
       "note": "საზღვარგარეთ ვარ, ვცდილობ ჩამოსვლას",
       "source": "guest",
-      "createdAt": "2026-11-29T20:16:29.093Z"
+      "createdAt": "2026-11-29T20:28:57.364Z"
     },
     {
       "_id": "000000000000000000000095",
       "event": "6c0000000000000000000001",
-      "deviceId": "a64e535af53a9d15bca54f81030e6338",
+      "deviceId": "b911efcf66a202dbf94d8c1df86305c1",
       "name": "სანდრო ჩიქვაიძე",
       "ageGroup": "adult",
       "status": "no",
       "members": [],
       "note": "სამწუხაროდ, საზღვარგარეთ ვიქნები. გილოცავთ!",
       "source": "guest",
-      "createdAt": "2026-11-30T21:16:29.093Z"
+      "createdAt": "2026-11-30T21:28:57.364Z"
     },
     {
       "_id": "000000000000000000000096",
       "event": "6c0000000000000000000001",
-      "deviceId": "aa3a86e26f54d422fe34420e17530194",
+      "deviceId": "1c8358c5b09480f6d6b3fefd52aadc4c",
       "name": "მარიამ ჯღერენაია",
       "ageGroup": "adult",
       "status": "yes",
@@ -1585,18 +1983,18 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-01T22:16:29.093Z"
+      "createdAt": "2026-12-01T22:28:57.364Z"
     },
     {
       "_id": "000000000000000000000097",
       "event": "6c0000000000000000000001",
-      "deviceId": "41ca405eb20dacc66ef78bce988c60a0",
+      "deviceId": "119b435261e5b2cd7e0e595a6c036879",
       "name": "ქეთევან მამალაძე",
       "ageGroup": "adult",
       "status": "yes",
       "members": [],
       "source": "guest",
-      "createdAt": "2026-12-02T23:16:29.093Z"
+      "createdAt": "2026-12-02T23:28:57.364Z"
     },
     {
       "_id": "000000000000000000000098",
@@ -1611,23 +2009,23 @@
         }
       ],
       "source": "host",
-      "createdAt": "2026-12-04T00:16:29.093Z"
+      "createdAt": "2026-12-04T00:28:57.364Z"
     },
     {
       "_id": "000000000000000000000099",
       "event": "6c0000000000000000000001",
-      "deviceId": "bfb5c50f76b19a06bc07d4534c2b2027",
+      "deviceId": "7eef5db0e3397011a0735b47e123894c",
       "name": "ანა ლომიძე",
       "ageGroup": "adult",
       "status": "maybe",
       "members": [],
       "source": "guest",
-      "createdAt": "2026-12-05T01:16:29.093Z"
+      "createdAt": "2026-12-05T01:28:57.364Z"
     },
     {
       "_id": "00000000000000000000009a",
       "event": "6c0000000000000000000001",
-      "deviceId": "0ece5cde179f47b110041a5cf67d2278",
+      "deviceId": "ce8c34f96dc4a892c4f03d7dec24d6df",
       "name": "ირაკლი ხარაიშვილი",
       "ageGroup": "adult",
       "status": "yes",
@@ -1642,12 +2040,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-06T02:16:29.093Z"
+      "createdAt": "2026-12-06T02:28:57.364Z"
     },
     {
       "_id": "00000000000000000000009b",
       "event": "6c0000000000000000000002",
-      "deviceId": "334bad2d879b7ab995c0ebb7ee38ad5c",
+      "deviceId": "51e0936b778c52a6418f7911283acbc9",
       "name": "ნათია გოგოლაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -1662,12 +2060,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-02T17:16:29.093Z"
+      "createdAt": "2026-12-02T17:28:57.364Z"
     },
     {
       "_id": "00000000000000000000009c",
       "event": "6c0000000000000000000002",
-      "deviceId": "b9fa4d0f447eb08d9a3b820881b3261e",
+      "deviceId": "e33ad6ed3e198668c995b9c9c135ca67",
       "name": "თეონა მაისურაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -1678,12 +2076,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-03T18:16:29.093Z"
+      "createdAt": "2026-12-03T18:28:57.364Z"
     },
     {
       "_id": "00000000000000000000009d",
       "event": "6c0000000000000000000002",
-      "deviceId": "140ff807fab9d559d75ef2a94ebf1d8a",
+      "deviceId": "04cfc0eb1688424b7df7db82e1c0d054",
       "name": "ხატია ბაქრაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -1699,12 +2097,12 @@
       ],
       "note": "ლიზი პირველად მოდის, ცოტა მორცხვია 🙂",
       "source": "guest",
-      "createdAt": "2026-12-04T19:16:29.093Z"
+      "createdAt": "2026-12-04T19:28:57.364Z"
     },
     {
       "_id": "00000000000000000000009e",
       "event": "6c0000000000000000000002",
-      "deviceId": "1e51a0fca0f1207fee712e4490bf1476",
+      "deviceId": "ff03070001e2f7266d74e74ca40df2d1",
       "name": "ეკა დოლიძე",
       "ageGroup": "adult",
       "status": "maybe",
@@ -1715,12 +2113,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-05T20:16:29.093Z"
+      "createdAt": "2026-12-05T20:28:57.364Z"
     },
     {
       "_id": "00000000000000000000009f",
       "event": "6c0000000000000000000002",
-      "deviceId": "6db5239c2241713a8dbb8c3e996a5caf",
+      "deviceId": "48e5d375289235d1c01ab54a0f7d868c",
       "name": "ნინო ცერცვაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -1739,24 +2137,24 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-06T21:16:29.093Z"
+      "createdAt": "2026-12-06T21:28:57.364Z"
     },
     {
       "_id": "000000000000000000000910",
       "event": "6c0000000000000000000002",
-      "deviceId": "98ea1e0b14b557ee5b1d8d42dcdb1964",
+      "deviceId": "f4eff4c6e62775e5dd0d5bcac849a670",
       "name": "სალომე აბაშიძე",
       "ageGroup": "adult",
       "status": "no",
       "members": [],
       "note": "ბოდიში, იმ დღეს ბაბუასთან ვართ სოფელში",
       "source": "guest",
-      "createdAt": "2026-12-07T22:16:29.093Z"
+      "createdAt": "2026-12-07T22:28:57.364Z"
     },
     {
       "_id": "000000000000000000000911",
       "event": "6c0000000000000000000002",
-      "deviceId": "02d77cb15b5097e07a46186652441b7a",
+      "deviceId": "f8473350e99b620180285a5fb1e771b8",
       "name": "თინათინ ქავთარაძე",
       "ageGroup": "adult",
       "status": "yes",
@@ -1767,12 +2165,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-08T23:16:29.094Z"
+      "createdAt": "2026-12-08T23:28:57.364Z"
     },
     {
       "_id": "000000000000000000000912",
       "event": "6c0000000000000000000002",
-      "deviceId": "65b5411c38fe7350cee1a309f4010fb6",
+      "deviceId": "8d616947f4b06e7783d564a79f4053a2",
       "name": "მაკა რევაზიშვილი",
       "ageGroup": "adult",
       "status": "yes",
@@ -1787,12 +2185,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-10T00:16:29.094Z"
+      "createdAt": "2026-12-10T00:28:57.364Z"
     },
     {
       "_id": "000000000000000000000913",
       "event": "6c0000000000000000000002",
-      "deviceId": "5f3a870276f357671980a125da7e1b69",
+      "deviceId": "fc6534fe85a4d4025a6c0f8fa1c2dc5d",
       "name": "ლელა ფირცხალავა",
       "ageGroup": "adult",
       "status": "yes",
@@ -1807,12 +2205,12 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-11T01:16:29.094Z"
+      "createdAt": "2026-12-11T01:28:57.364Z"
     },
     {
       "_id": "000000000000000000000914",
       "event": "6c0000000000000000000002",
-      "deviceId": "fe6f6d7f8d180c077661cee8556d1d3a",
+      "deviceId": "49049affe168a20378741baa204aaf8b",
       "name": "ქეთი სულაბერიძე",
       "ageGroup": "adult",
       "status": "maybe",
@@ -1823,7 +2221,7 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-12T02:16:29.094Z"
+      "createdAt": "2026-12-12T02:28:57.364Z"
     },
     {
       "_id": "000000000000000000000915",
@@ -1838,12 +2236,12 @@
         }
       ],
       "source": "host",
-      "createdAt": "2026-12-12T17:16:29.094Z"
+      "createdAt": "2026-12-12T17:28:57.364Z"
     },
     {
       "_id": "000000000000000000000916",
       "event": "6c0000000000000000000002",
-      "deviceId": "0c974c5119672aef876d89ef0bfdf44e",
+      "deviceId": "e867e4408eae227e74a90cffa7860225",
       "name": "ია გაბუნია",
       "ageGroup": "adult",
       "status": "yes",
@@ -1862,7 +2260,158 @@
         }
       ],
       "source": "guest",
-      "createdAt": "2026-12-13T18:16:29.094Z"
+      "createdAt": "2026-12-13T18:28:57.364Z"
+    },
+    {
+      "_id": "000000000000000000000917",
+      "event": "6c0000000000000000000003",
+      "deviceId": "5023e1ec678e54b4c811c99f2e0ada9f",
+      "name": "დავით მჭედლიძე",
+      "ageGroup": "adult",
+      "status": "yes",
+      "members": [
+        {
+          "name": "ნატო მჭედლიძე",
+          "ageGroup": "adult"
+        }
+      ],
+      "note": "მე და ჩემი მეუღლე ვიქნებით",
+      "source": "guest",
+      "createdAt": "2026-12-09T17:28:57.364Z"
+    },
+    {
+      "_id": "000000000000000000000918",
+      "event": "6c0000000000000000000003",
+      "deviceId": "ca58a0868d3d83542f7a019ec23c904b",
+      "name": "ელენე ხუციშვილი",
+      "ageGroup": "adult",
+      "status": "yes",
+      "members": [],
+      "source": "guest",
+      "createdAt": "2026-12-10T18:28:57.364Z"
+    },
+    {
+      "_id": "000000000000000000000919",
+      "event": "6c0000000000000000000003",
+      "deviceId": "32304d3da0d530fbb0e371d2802963a3",
+      "name": "Anna Schmidt",
+      "ageGroup": "adult",
+      "status": "yes",
+      "members": [],
+      "note": "Looking forward to it!",
+      "source": "guest",
+      "createdAt": "2026-12-11T19:28:57.364Z"
+    },
+    {
+      "_id": "00000000000000000000091a",
+      "event": "6c0000000000000000000003",
+      "deviceId": "abd72ba234dbdecfc3e16e278b277ee0",
+      "name": "გიორგი ტაბიძე",
+      "ageGroup": "adult",
+      "status": "maybe",
+      "members": [],
+      "note": "იმ დღეს მივლინებიდან ვბრუნდები",
+      "source": "guest",
+      "createdAt": "2026-12-12T20:28:57.364Z"
+    },
+    {
+      "_id": "00000000000000000000091b",
+      "event": "6c0000000000000000000003",
+      "deviceId": "f9f72baa7f2b5a2f9c1a7fa8f7d2cdba",
+      "name": "მარიამ ჩხეიძე",
+      "ageGroup": "adult",
+      "status": "yes",
+      "members": [
+        {
+          "name": "ლაშა ჩხეიძე",
+          "ageGroup": "adult"
+        }
+      ],
+      "source": "guest",
+      "createdAt": "2026-12-13T21:28:57.365Z"
+    },
+    {
+      "_id": "00000000000000000000091c",
+      "event": "6c0000000000000000000003",
+      "deviceId": "eecc2a23d495cbc8e8fcba3477ead6ab",
+      "name": "Алексей Иванов",
+      "ageGroup": "adult",
+      "status": "yes",
+      "members": [],
+      "source": "guest",
+      "createdAt": "2026-12-14T22:28:57.365Z"
+    },
+    {
+      "_id": "00000000000000000000091d",
+      "event": "6c0000000000000000000003",
+      "deviceId": "1b4c5995a5516df0571e4f4ade6079b2",
+      "name": "ნინო კვარაცხელია",
+      "ageGroup": "adult",
+      "status": "no",
+      "members": [],
+      "note": "შვებულებაში ვიქნები, კარგად გაერთეთ!",
+      "source": "guest",
+      "createdAt": "2026-12-15T23:28:57.365Z"
+    },
+    {
+      "_id": "00000000000000000000091e",
+      "event": "6c0000000000000000000003",
+      "deviceId": "83c1c505cd712be013ea3d09a8785351",
+      "name": "ლუკა ბერიძე",
+      "ageGroup": "adult",
+      "status": "yes",
+      "members": [],
+      "source": "guest",
+      "createdAt": "2026-12-17T00:28:57.365Z"
+    },
+    {
+      "_id": "00000000000000000000091f",
+      "event": "6c0000000000000000000003",
+      "deviceId": "bdbe07d071822cf74322b5db7d4b7ba4",
+      "name": "თამთა ნოზაძე",
+      "ageGroup": "adult",
+      "status": "yes",
+      "members": [
+        {
+          "name": "ირაკლი ნოზაძე",
+          "ageGroup": "adult"
+        }
+      ],
+      "source": "guest",
+      "createdAt": "2026-12-18T01:28:57.365Z"
+    },
+    {
+      "_id": "000000000000000000000920",
+      "event": "6c0000000000000000000003",
+      "deviceId": "0b9b6ee5df92a8093a723d7175482cfd",
+      "name": "ზვიად გოგიჩაიშვილი",
+      "ageGroup": "adult",
+      "status": "maybe",
+      "members": [],
+      "source": "guest",
+      "createdAt": "2026-12-19T02:28:57.365Z"
+    },
+    {
+      "_id": "000000000000000000000921",
+      "event": "6c0000000000000000000003",
+      "deviceId": "5f9c4ac6cfd16a3838a68fa9badcf0f3",
+      "name": "ქეთევან ლორთქიფანიძე",
+      "ageGroup": "adult",
+      "status": "yes",
+      "members": [],
+      "note": "ვეგეტარიანული მენიუ თუ იქნება, კარგი იქნება",
+      "source": "guest",
+      "createdAt": "2026-12-19T17:28:57.365Z"
+    },
+    {
+      "_id": "000000000000000000000922",
+      "event": "6c0000000000000000000003",
+      "name": "ბექა მაღრაძე",
+      "ageGroup": "adult",
+      "status": "yes",
+      "members": [],
+      "source": "host",
+      "createdAt": "2026-12-20T18:28:57.365Z"
     }
   ],
   "photos": [
@@ -1871,28 +2420,28 @@
       "event": "6c0000000000000000000001",
       "url": "/mock/album-1.svg",
       "uploaderName": "თამარ",
-      "createdAt": "2026-12-15T08:16:29.094Z"
+      "createdAt": "2026-12-15T08:28:57.366Z"
     },
     {
       "_id": "000000000000000000000072",
       "event": "6c0000000000000000000001",
       "url": "/mock/album-2.svg",
       "uploaderName": "ლევანი",
-      "createdAt": "2026-12-15T09:16:29.094Z"
+      "createdAt": "2026-12-15T09:28:57.366Z"
     },
     {
       "_id": "000000000000000000000073",
       "event": "6c0000000000000000000001",
       "url": "/mock/album-3.svg",
       "uploaderName": "მარიამი",
-      "createdAt": "2026-12-15T10:16:29.095Z"
+      "createdAt": "2026-12-15T10:28:57.367Z"
     },
     {
       "_id": "000000000000000000000074",
       "event": "6c0000000000000000000001",
       "url": "/mock/album-4.svg",
       "uploaderName": "ანა",
-      "createdAt": "2026-12-15T11:16:29.095Z"
+      "createdAt": "2026-12-15T11:28:57.367Z"
     }
   ]
 }

@@ -2,7 +2,7 @@
  * npm run seed → rebuilds data/data.json from scratch with Georgian mock data, and draws the mock
  * cover images in public/mock/. Everything you added while testing is replaced.
  *
- * Mock accounts end in @kulaba.test and use DEMO_PASSWORD below (test values only).
+ * Mock accounts end in @zeimi.test and use DEMO_PASSWORD below (test values only).
  * There is no admin user in the file: admin signs in with ADMIN_EMAIL / ADMIN_PASSWORD from the environment.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -18,6 +18,7 @@ const DEMO_PASSWORD = "demo-password-2026";
 const id = (prefix: string, n: number) => (prefix + n.toString(16)).padStart(24, "0").slice(-24);
 export const DEMO_WEDDING_ID = "6c0000000000000000000001";
 export const DEMO_BIRTHDAY_ID = "6c0000000000000000000002";
+export const DEMO_CORPORATE_ID = "6c0000000000000000000003";
 
 const daysAgo = (d: number, h = 12) => new Date(Date.now() - d * 86_400_000 + h * 3_600_000).toISOString();
 
@@ -43,6 +44,8 @@ ${variant === 0 ? `<text x="400" y="440" font-family="Georgia,serif" font-size="
 type DemoVendor = {
   name: string; category: string; city: string; priceFrom: number; priceTo: number; capacity?: number; featured?: boolean;
   short: L10n; description: L10n; services: VendorService[]; icon: string; address: string;
+  /** Icons for extra gallery pictures (e.g. a dress collection); default: two variants of the main icon. */
+  gallery?: string[];
 };
 
 const s = (ka: string, en: string, ru: string): L10n => ({ ka, en, ru });
@@ -108,6 +111,21 @@ const VENDORS: DemoVendor[] = [
     short: s("მოკლე ფილმი და სრული ვიდეო, დრონით.", "Short film and full video, with drone.", "Короткий фильм и полное видео, с дроном."),
     description: s("ორი ოპერატორი, დრონი და 3-წუთიანი კლიპი ქორწილის მეორე დღეს.", "Two operators, a drone and a 3-minute teaser the day after.", "Два оператора, дрон и 3-минутный клип на следующий день."),
     services: [{ name: "საქორწილო ფილმი", price: 1500 }, { name: "დრონით გადაღება", price: 300 }] },
+  { name: "საქორწილო სალონი „თეთრი ია“", category: "bridal", city: "tbilisi", priceFrom: 900, priceTo: 6500, featured: true, icon: "👰", address: "თბილისი, აბაშიძის ქ. 34",
+    gallery: ["👗", "💍", "👰", "✨"],
+    short: s("იტალიური და ესპანური საქორწილო კაბები, ზომაზე მორგებით.", "Italian and Spanish wedding dresses, tailored to fit.", "Итальянские и испанские свадебные платья с подгонкой по фигуре."),
+    description: s("200-ზე მეტი კაბა ახალი 2027 წლის კოლექციიდან. პირადი სტილისტი, ორი მორგება ფასში შედის, ფატა და აქსესუარები ადგილზე.", "Over 200 dresses from the new 2027 collection. Personal stylist, two fittings included, veils and accessories in store.", "Более 200 платьев из новой коллекции 2027. Личный стилист, две примерки включены, фата и аксессуары на месте."),
+    services: [{ name: "კაბის ქირა (კოლექცია „ია“)", price: 900 }, { name: "ახალი კაბა (კოლექცია „ოქროს ხაზი“)", price: 3800 }, { name: "ინდივიდუალური შეკერვა", price: 6500 }, { name: "ფატა", price: 250 }] },
+  { name: "ბუტიკი „ფატა“", category: "bridal", city: "batumi", priceFrom: 600, priceTo: 3200, icon: "👗", address: "ბათუმი, ჭავჭავაძის ქ. 51",
+    gallery: ["👰", "🌸", "👠", "💐"],
+    short: s("მსუბუქი კაბები ზღვისპირა ქორწილისთვის და მეჯვარეების კაბები.", "Light dresses for seaside weddings and dresses for bridesmaids.", "Лёгкие платья для свадьбы у моря и платья для подружек."),
+    description: s("ბოჰო და მინიმალისტური სტილი, კაბები 34-დან 52 ზომამდე. მეჯვარეებისთვის ერთნაირი ფერის კომპლექტები.", "Boho and minimalist styles, sizes 34 to 52. Matching sets for bridesmaids.", "Стиль бохо и минимализм, размеры 34–52. Комплекты одного цвета для подружек."),
+    services: [{ name: "კაბის ქირა", price: 600 }, { name: "კაბის შეძენა", price: 2400 }, { name: "მეჯვარის კაბა", price: 220 }, { name: "ფეხსაცმელი", price: 180 }] },
+  { name: "ატელიე „ნინო მოდა“", category: "bridal", city: "kutaisi", priceFrom: 450, priceTo: 2800, icon: "🪡", address: "ქუთაისი, ნინოშვილის ქ. 8",
+    gallery: ["👗", "🪡", "🧵", "👰"],
+    short: s("ქართული ჩოხა-კაბები და საქორწილო კაბები ინდივიდუალური შეკვეთით.", "Georgian traditional dresses and wedding dresses made to order.", "Грузинские национальные и свадебные платья на заказ."),
+    description: s("ვკერავთ ტრადიციულ ქართულ კაბებს და თანამედროვე საქორწილო კაბებს. შეკერვა 4-6 კვირაში, სამი მორგება.", "We sew traditional Georgian dresses and modern wedding dresses. Ready in 4-6 weeks, three fittings.", "Шьём традиционные грузинские и современные свадебные платья. Готово за 4–6 недель, три примерки."),
+    services: [{ name: "ქართული კაბა (ქირა)", price: 450 }, { name: "ქართული კაბა (შეკერვა)", price: 1600 }, { name: "საქორწილო კაბის შეკერვა", price: 2800 }, { name: "კაბის მორგება / შეკეთება", price: 120 }] },
 ];
 
 // ---------- Guests ----------
@@ -124,6 +142,21 @@ const WEDDING_GUESTS: G[] = [
   ["ზურაბ კიკნაძე", "yes", "adult", [["ნინო კიკნაძე", "adult"]], "", true],
   ["ანა ლომიძე", "maybe", "adult", []],
   ["ირაკლი ხარაიშვილი", "yes", "adult", [["სოფო ხარაიშვილი", "adult"], ["მარიამ-სოფიო ხარაიშვილი", "child4_10"]]],
+];
+
+const CORPORATE_GUESTS: G[] = [
+  ["დავით მჭედლიძე", "yes", "adult", [["ნატო მჭედლიძე", "adult"]], "მე და ჩემი მეუღლე ვიქნებით"],
+  ["ელენე ხუციშვილი", "yes", "adult", []],
+  ["Anna Schmidt", "yes", "adult", [], "Looking forward to it!"],
+  ["გიორგი ტაბიძე", "maybe", "adult", [], "იმ დღეს მივლინებიდან ვბრუნდები"],
+  ["მარიამ ჩხეიძე", "yes", "adult", [["ლაშა ჩხეიძე", "adult"]]],
+  ["Алексей Иванов", "yes", "adult", []],
+  ["ნინო კვარაცხელია", "no", "adult", [], "შვებულებაში ვიქნები, კარგად გაერთეთ!"],
+  ["ლუკა ბერიძე", "yes", "adult", []],
+  ["თამთა ნოზაძე", "yes", "adult", [["ირაკლი ნოზაძე", "adult"]]],
+  ["ზვიად გოგიჩაიშვილი", "maybe", "adult", []],
+  ["ქეთევან ლორთქიფანიძე", "yes", "adult", [], "ვეგეტარიანული მენიუ თუ იქნება, კარგი იქნება"],
+  ["ბექა მაღრაძე", "yes", "adult", [], "", true],
 ];
 
 const BIRTHDAY_GUESTS: G[] = [
@@ -154,16 +187,17 @@ async function main() {
     users.push(u);
     return u;
   };
-  const host = user(1, "host@kulaba.test", "ნინო ბერიძე", "host");
-  const vendorUser = user(2, "vendor@kulaba.test", "სტუდია „ნათელი სანთელი“", "vendor");
-  const reviewers = [user(3, "ana@kulaba.test", "ანა და დათო", "host"), user(4, "mari@kulaba.test", "მარი და ლუკა", "host"), user(5, "tamar@kulaba.test", "თამარ ჯაფარიძე", "host")];
+  const host = user(1, "host@zeimi.test", "ნინო ბერიძე", "host");
+  const vendorUser = user(2, "vendor@zeimi.test", "სტუდია „ნათელი სანთელი“", "vendor");
+  const reviewers = [user(3, "ana@zeimi.test", "ანა და დათო", "host"), user(4, "mari@zeimi.test", "მარი და ლუკა", "host"), user(5, "tamar@zeimi.test", "თამარ ჯაფარიძე", "host")];
 
   // Vendors with mock cover + gallery
   const vendors: VendorDoc[] = VENDORS.map((v, i) => {
     const vid = id("b", i + 1);
-    const files = [0, 1, 2].map((variant) => {
+    const icons = [v.icon, ...(v.gallery ?? [v.icon, v.icon])];
+    const files = icons.map((icon, variant) => {
       const file = `vendor-${i + 1}-${variant}.svg`;
-      writeFileSync(`public/mock/${file}`, coverSvg(v.icon, v.name, i, variant));
+      writeFileSync(`public/mock/${file}`, coverSvg(icon, v.name, i, variant));
       return `/mock/${file}`;
     });
     return {
@@ -191,7 +225,7 @@ async function main() {
     [4, "ძალიან კარგი მომსახურება, ოდნავ დაგვიანდნენ."],
     [5, "გირჩევთ ყველას. პროფესიონალები."],
   ] as const;
-  vendors.slice(0, 14).forEach((v, vi) => {
+  vendors.filter((v) => v.status === "approved").forEach((v, vi) => {
     const count = (vi % 3) + 1;
     for (let i = 0; i < count; i++) {
       const [rating, text] = texts[(vi + i) % texts.length];
@@ -244,6 +278,27 @@ async function main() {
     checklist: defaultChecklist("birthday", "ka").map((c, i) => ({ _id: id("1f", i + 1), ...c, done: i < 3 })),
     summaryToken: randomBytes(12).toString("base64url"), isDemo: true, createdAt: daysAgo(12),
   };
+  writeFileSync("public/mock/event-corporate.svg", coverSvg("🥂", "Tbilisi Tech 2026", 7, 1));
+  const corporate: EventDoc = {
+    _id: DEMO_CORPORATE_ID, owner: host._id, type: "corporate", title: "„თბილისი ტექის“ საახალწლო წვეულება", hosts: "„თბილისი ტექის“ გუნდი",
+    date: new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10) + "T19:30:00+04:00",
+    locationName: "რესტორანი „მტკვრის ნაპირი“", address: "თბილისი, აღმაშენებლის გამზ. 140", mapUrl: "https://maps.google.com/?q=Tbilisi",
+    coverUrl: "/mock/event-corporate.svg",
+    message: "ძვირფასო კოლეგებო! მადლობა წარმატებული წლისთვის. გეპატიჟებით საახალწლო წვეულებაზე — შეგიძლიათ მოიყვანოთ მეუღლე ან პარტნიორი.",
+    timeline: [
+      { time: "19:30", title: "მისასალმებელი კოქტეილი", place: "ტერასა" },
+      { time: "20:15", title: "დირექტორის სიტყვა და დაჯილდოება", place: "დიდი დარბაზი" },
+      { time: "21:00", title: "ვახშამი და ცოცხალი მუსიკა" },
+      { time: "23:00", title: "DJ და ცეკვა" },
+    ],
+    template: "classic", rsvpDeadline: new Date(Date.now() + 6 * 86_400_000).toISOString().slice(0, 10) + "T23:59:59+04:00",
+    gift: { enabled: false, bank: "tbc", iban: "", holder: "" },
+    package: { basePrice: 0, includedAdults: 15, includedKids: 0, extraAdult: 85, extraKid: 35, includeMaybe: true, babiesFree: true },
+    plan: "p100", selectedVendors: [vendors[1]._id, vendors[14]._id],
+    budget: defaultBudget("corporate", "ka").map((b, i) => ({ _id: id("2f", i + 1), ...b, planned: [1700, 900, 600, 300, 500][i] ?? 0, spent: [850, 0, 600, 0, 0][i] ?? 0 })),
+    checklist: defaultChecklist("corporate", "ka").map((c, i) => ({ _id: id("3f", i + 1), ...c, done: i < 4 })),
+    summaryToken: randomBytes(12).toString("base64url"), isDemo: true, createdAt: daysAgo(8),
+  };
   host.favorites = [vendors[1]._id, vendors[4]._id, vendors[12]._id];
 
   const rsvps: RsvpDoc[] = [];
@@ -257,6 +312,7 @@ async function main() {
     );
   addGuests(DEMO_WEDDING_ID, WEDDING_GUESTS, 20);
   addGuests(DEMO_BIRTHDAY_ID, BIRTHDAY_GUESTS, 14);
+  addGuests(DEMO_CORPORATE_ID, CORPORATE_GUESTS, 7);
 
   const photos: PhotoDoc[] = ["🥂", "💃", "🎻", "💐"].map((icon, i) => {
     const file = `album-${i + 1}.svg`;
@@ -264,10 +320,10 @@ async function main() {
     return { _id: id("7", i + 1), event: DEMO_WEDDING_ID, url: `/mock/${file}`, uploaderName: ["თამარ", "ლევანი", "მარიამი", "ანა"][i], createdAt: daysAgo(1, i) };
   });
 
-  const data = { users, categories, vendors, reviews, events: [wedding, birthday], rsvps, photos };
+  const data = { users, categories, vendors, reviews, events: [wedding, birthday, corporate], rsvps, photos };
   writeFileSync("data/data.json", JSON.stringify(data, null, 2));
   console.log(
-    `data/data.json: ${users.length} users, ${vendors.length} vendors, ${reviews.length} reviews, 2 events, ${rsvps.length} RSVPs, ${photos.length} photos` +
+    `data/data.json: ${users.length} users, ${vendors.length} vendors, ${reviews.length} reviews, ${data.events.length} events, ${rsvps.length} RSVPs, ${photos.length} photos` +
       ". Admin sign-in uses ADMIN_EMAIL / ADMIN_PASSWORD from the environment.",
   );
 }

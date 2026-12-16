@@ -49,6 +49,7 @@ const en: Dict = {
     birthday: "Birthday",
     christening: "Christening",
     engagement: "Engagement",
+    corporate: "Corporate party",
     other: "Other event",
   },
   ageGroups: {
@@ -69,7 +70,7 @@ const en: Dict = {
     other: "Other bank",
   },
   home: {
-    eyebrow: "Wedding · Birthday · Christening · Celebration",
+    eyebrow: "Wedding · Birthday · Christening · Corporate party",
     heroTitle: "Every celebration — in one beautiful place",
     heroText: "Create an elegant invitation in minutes, collect RSVPs, count kids and adults, keep the venue package in check and find the best vendors.",
     ctaInvite: "Create a free invitation",
@@ -125,7 +126,7 @@ const en: Dict = {
   },
   catalog: {
     title: "Vendors",
-    subtitle: "Restaurants, entertainment centers, flowers, handmade goods and beauty salons",
+    subtitle: "Restaurants, entertainment centers, flowers, wedding dresses, handmade goods and beauty salons",
     allCategories: "All",
     city: "City",
     anyCity: "Any city",

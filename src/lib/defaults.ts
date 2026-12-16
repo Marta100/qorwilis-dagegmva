@@ -38,7 +38,17 @@ const GENERIC: Task[] = [
   { m: 0, t: { ka: "ზუსტი რაოდენობის შეტყობინება", en: "Give the final headcount", ru: "Сообщить точное число гостей" } },
 ];
 
-const BUDGET: Record<"wedding" | "birthday" | "generic", L10n[]> = {
+const CORPORATE: Task[] = [
+  { m: 3, t: { ka: "ბიუჯეტის დამტკიცება ხელმძღვანელობასთან", en: "Get the budget approved", ru: "Согласовать бюджет с руководством" } },
+  { m: 2, t: { ka: "რესტორნის / დარბაზის დაჯავშნა", en: "Book the restaurant / venue", ru: "Забронировать ресторан / зал" } },
+  { m: 2, t: { ka: "წამყვანისა და მუსიკის შერჩევა", en: "Choose a host and music", ru: "Выбрать ведущего и музыку" } },
+  { m: 1, t: { ka: "მოსაწვევის ბმულის გაგზავნა თანამშრომლებისთვის", en: "Send the invitation link to the team", ru: "Разослать ссылку-приглашение сотрудникам" } },
+  { m: 1, t: { ka: "ტრანსპორტის ორგანიზება", en: "Arrange transport", ru: "Организовать транспорт" } },
+  { m: 1, t: { ka: "დაჯილდოებისა და სიტყვების გეგმა", en: "Plan awards and speeches", ru: "Подготовить награждение и речи" } },
+  { m: 0, t: { ka: "ზუსტი რაოდენობის შეტყობინება რესტორნისთვის", en: "Give the final headcount to the venue", ru: "Сообщить ресторану точное число гостей" } },
+];
+
+const BUDGET: Record<"wedding" | "birthday" | "corporate" | "generic", L10n[]> = {
   wedding: [
     { ka: "რესტორანი", en: "Restaurant", ru: "Ресторан" },
     { ka: "ფოტო და ვიდეო", en: "Photo & video", ru: "Фото и видео" },
@@ -53,6 +63,13 @@ const BUDGET: Record<"wedding" | "birthday" | "generic", L10n[]> = {
     { ka: "ტორტი", en: "Cake", ru: "Торт" },
     { ka: "დეკორი და ბუშტები", en: "Decor & balloons", ru: "Декор и шары" },
   ],
+  corporate: [
+    { ka: "რესტორანი / კეიტერინგი", en: "Restaurant / catering", ru: "Ресторан / кейтеринг" },
+    { ka: "წამყვანი და მუსიკა", en: "Host & music", ru: "Ведущий и музыка" },
+    { ka: "დეკორი და ბრენდინგი", en: "Decor & branding", ru: "Декор и брендинг" },
+    { ka: "ტრანსპორტი", en: "Transport", ru: "Транспорт" },
+    { ka: "საჩუქრები და დაჯილდოება", en: "Gifts & awards", ru: "Подарки и награды" },
+  ],
   generic: [
     { ka: "ადგილი და კვება", en: "Venue & food", ru: "Место и питание" },
     { ka: "ფოტოგრაფი", en: "Photographer", ru: "Фотограф" },
@@ -60,10 +77,11 @@ const BUDGET: Record<"wedding" | "birthday" | "generic", L10n[]> = {
   ],
 };
 
-const kind = (type: EventType) => (type === "wedding" || type === "engagement" ? "wedding" : type === "birthday" ? "birthday" : "generic");
+const kind = (type: EventType) =>
+  type === "wedding" || type === "engagement" ? "wedding" : type === "birthday" ? "birthday" : type === "corporate" ? "corporate" : "generic";
 
 export function defaultChecklist(type: EventType, locale: Locale) {
-  const list = { wedding: WEDDING, birthday: BIRTHDAY, generic: GENERIC }[kind(type)];
+  const list = { wedding: WEDDING, birthday: BIRTHDAY, corporate: CORPORATE, generic: GENERIC }[kind(type)];
   return list.map((c) => ({ title: pick(c.t, locale), monthsBefore: c.m, done: false }));
 }
 

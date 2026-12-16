@@ -214,7 +214,8 @@ export function createEvent(ownerId: string, input: NewEventInput, locale: Local
     owner: ownerId,
     timeline: [],
     template: input.type === "birthday" ? "kids" : input.type === "wedding" ? "georgian" : "classic",
-    gift: { enabled: true, bank: "tbc", iban: "", holder: "" },
+    // Corporate parties rarely collect gifts: the fund starts switched off.
+    gift: { enabled: input.type !== "corporate", bank: "tbc", iban: "", holder: "" },
     package: { basePrice: 0, includedAdults: 0, includedKids: 0, extraAdult: 0, extraKid: 0, includeMaybe: false, babiesFree: true },
     plan: "free",
     selectedVendors: [],

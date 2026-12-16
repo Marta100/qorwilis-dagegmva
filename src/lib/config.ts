@@ -1,7 +1,7 @@
 // Central app configuration. Change the brand name, plans and categories here.
 export const BRAND = {
-  name: "Kulaba",
-  domain: "kulaba.ge",
+  name: "Zeimi",
+  domain: "zeimi.ge",
 };
 
 export type Locale = "ka" | "en" | "ru";
@@ -34,13 +34,14 @@ export const LISTING = {
 };
 
 // ---------- Events ----------
-export const EVENT_TYPES = ["wedding", "birthday", "christening", "engagement", "other"] as const;
+export const EVENT_TYPES = ["wedding", "birthday", "christening", "engagement", "corporate", "other"] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 export const EVENT_ICONS: Record<EventType, string> = {
   wedding: "💍",
   birthday: "🎂",
   christening: "🕊️",
   engagement: "💐",
+  corporate: "🥂",
   other: "🎉",
 };
 
@@ -79,6 +80,7 @@ export const DEFAULT_CATEGORIES: { slug: string; icon: string; name: L10n }[] = 
   { slug: "kids", icon: "🎈", name: { ka: "ბავშვთა გასართობი ცენტრები", en: "Kids entertainment centers", ru: "Детские развлекательные центры" } },
   { slug: "flowers", icon: "💐", name: { ka: "ყვავილების მაღაზიები და დეკორი", en: "Flowers & decor", ru: "Цветы и декор" } },
   { slug: "handmade", icon: "🕯️", name: { ka: "ხელნაკეთი სანთლები და საქორწილო აქსესუარები", en: "Handmade candles & wedding accessories", ru: "Свечи ручной работы и свадебные аксессуары" } },
+  { slug: "bridal", icon: "👰", name: { ka: "საქორწილო კაბების მაღაზიები", en: "Bridal & wedding dress shops", ru: "Свадебные салоны" } },
   { slug: "beauty", icon: "💄", name: { ka: "სილამაზის სალონები", en: "Beauty salons", ru: "Салоны красоты" } },
   { slug: "photo", icon: "📷", name: { ka: "ფოტო და ვიდეო", en: "Photo & video", ru: "Фото и видео" } },
 ];
@@ -86,6 +88,6 @@ export const DEFAULT_CATEGORIES: { slug: string; icon: string; name: L10n }[] = 
 // Where hosts and vendors pay for paid plans (manual bank transfer in the MVP).
 export const PLATFORM_BANK = {
   iban: process.env.PLATFORM_IBAN || "GE00TB0000000000000000",
-  holder: process.env.PLATFORM_ACCOUNT_HOLDER || "Kulaba LLC",
+  holder: process.env.PLATFORM_ACCOUNT_HOLDER || "Zeimi LLC",
   bank: process.env.PLATFORM_BANK_NAME || "TBC Bank",
 };

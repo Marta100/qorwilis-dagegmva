@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 
-const DEVICE_KEY = "kulaba-device-id";
+const DEVICE_KEY = "zeimi-device-id";
 
 /** A random id per browser, kept in localStorage: the same device always updates its own answer. */
 function deviceId() {

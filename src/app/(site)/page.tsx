@@ -73,7 +73,7 @@ export default async function Home() {
       <section className="mx-auto max-w-6xl px-4 py-16">
         <h2 className="text-center text-3xl font-semibold">{h.categoriesTitle}</h2>
         <p className="mb-8 mt-2 text-center text-muted-foreground">{h.categoriesText}</p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
           {categories.map((c) => (
             <Link
               key={c.slug}

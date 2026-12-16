@@ -1,6 +1,6 @@
 # Event planning & marketplace platform: MVP spec (v2)
 
-Working name: **"Kulaba"** (set in `src/lib/config.ts`). It's a Zola-style platform for Georgian weddings, birthdays and other celebrations.
+Working name: **"Zeimi" (ზეიმი, "celebration")** (set in `src/lib/config.ts`). It's a Zola-style platform for Georgian weddings, birthdays and other celebrations.
 
 ## Stack and data
 - Next.js 16 (App Router) + TypeScript + Tailwind + shadcn/ui, ready for Vercel.
@@ -18,7 +18,7 @@ Working name: **"Kulaba"** (set in `src/lib/config.ts`). It's a Zola-style platf
 - **Admin:** approves vendors, turns on featured placement and paid event plans, hides reviews, manages categories.
 
 ## Event types
-Wedding, birthday (including children's), christening / engagement, other. The gift block is called "თაფლობის თვის ყულაბა" for weddings and "საჩუქრის ყულაბა" for others; the host can rename it.
+Wedding, birthday (including children's), christening / engagement, corporate party (კორპორატიული წვეულება; the gift fund starts switched off), other. The gift block is called "თაფლობის თვის ყულაბა" for weddings and "საჩუქრის ყულაბა" for others; the host can rename it.
 
 ## Public invitation: `/invite/:eventId` (one link per event)
 - Shows the title, date and time, place with a map button, the host's message and the timeline (წვეულების განრიგი).
@@ -55,7 +55,7 @@ Wedding, birthday (including children's), christening / engagement, other. The g
 The count includes every person in "attending" and "maybe" answers, family members too. RSVPs past the limit are still accepted, but the host sees only the first 30 people until they upgrade. Payment is a bank transfer that the admin confirms.
 
 ## Marketplace
-- Categories: restaurants & venues, kids entertainment centers, flowers & decor, handmade candles & wedding accessories, beauty salons, photo & video. Admin can add more.
+- Categories: restaurants & venues, kids entertainment centers, flowers & decor, handmade candles & wedding accessories, bridal & wedding dress shops (საქორწილო კაბების მაღაზიები), beauty salons, photo & video. Admin can add more.
 - Vendor cards show the cover, title, category, price range, short description and a "დეტალურად / არჩევა" button.
 - Vendor mini-page: gallery, list of services with prices, contact buttons, "დაამატე ჩემს ღონისძიებაში", reviews, favorite.
 - "ბიზნესისთვის" page: free basic listing vs. paid featured placement.
