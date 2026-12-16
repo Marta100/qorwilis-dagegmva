@@ -187,7 +187,7 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
             {members.length > 0 && <p className="text-sm font-medium">{r.family}</p>}
             {members.map((m, i) => (
               <div key={m.key} className="rounded-2xl border bg-card p-3">
-                <div className="flex gap-2">
+                <div className="space-y-2">
                   <Input
                     value={m.name}
                     onChange={(e) => setMembers((ms) => ms.map((x) => (x.key === m.key ? { ...x, name: e.target.value } : x)))}
@@ -195,13 +195,14 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
                     aria-label={fmt(r.memberN, { n: i + 1 })}
                     aria-invalid={touched && !!memberErrors[i]}
                     maxLength={80}
-                    className="h-10 flex-1"
+                    className="h-11 w-full bg-card text-base"
                   />
+                  <div className="flex gap-2">
                   <NativeSelect
                     value={m.ageGroup}
                     onChange={(e) => setMembers((ms) => ms.map((x) => (x.key === m.key ? { ...x, ageGroup: e.target.value as AgeGroup } : x)))}
                     aria-label={r.yourAge}
-                    className="h-10 w-36"
+                    className="h-11 flex-1"
                   >
                     {AGE_GROUPS.map((a) => <option key={a} value={a}>{t.ageGroups[a]}</option>)}
                   </NativeSelect>
@@ -209,10 +210,11 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
                     type="button"
                     onClick={() => setMembers((ms) => ms.filter((x) => x.key !== m.key))}
                     aria-label={r.removeMember}
-                    className="rounded-lg px-2 text-muted-foreground hover:bg-muted hover:text-destructive"
+                    className="h-11 shrink-0 rounded-lg border px-4 text-sm text-muted-foreground hover:bg-muted hover:text-destructive"
                   >
-                    ✕
+                    {r.removeMember}
                   </button>
+                  </div>
                 </div>
                 {touched && memberErrors[i] && <p className="mt-1 text-sm text-destructive">{err(memberErrors[i])}</p>}
               </div>

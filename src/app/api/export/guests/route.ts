@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSession } from "@/lib/auth";
 import { getOwnedEvent, isId, listRsvps } from "@/lib/dataService";
 import { getI18n } from "@/lib/i18n/server";
-import { flattenGuests, guestStats, visibleRows } from "@/lib/stats";
+import { flattenGuests, guestStats, overLimit } from "@/lib/stats";
 
 export async function GET(request: NextRequest) {
   const session = await getSession();
@@ -12,7 +12,9 @@ export async function GET(request: NextRequest) {
   const event = isId(eventId) ? await getOwnedEvent(session.userId, eventId) : null;
   if (!event) return NextResponse.json({ error: "not_found" }, { status: 404 });
   const { t } = await getI18n();
-  const { rows } = visibleRows(flattenGuests(await listRsvps(eventId)), event.plan);
+  const rows = flattenGuests(await listRsvps(eventId));
+  // Over the plan's limit the export is the locked extra (the dashboard still shows everyone).
+  if (overLimit(rows, event.plan) > 0) return NextResponse.json({ error: "limit" }, { status: 403 });
   const stats = guestStats(rows);
 
   const wb = new ExcelJS.Workbook();

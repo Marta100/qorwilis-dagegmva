@@ -68,13 +68,18 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
                   {e.address && <p className="opacity-75">{e.address}</p>}
                 </div>
               </div>
-              <div className="mt-6 flex flex-wrap justify-center gap-2">
+              {!closed && (
+                <a href="#rsvp" className={buttonVariants({ className: "mt-6 h-12 w-full max-w-xs rounded-full text-base shadow-md" })}>
+                  {t.invite.rsvpCta}
+                </a>
+              )}
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
                 {map && (
-                  <a href={map} target="_blank" rel="noopener noreferrer" className={buttonVariants({ className: "h-10 rounded-full px-5" })}>
+                  <a href={map} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "h-11 rounded-full bg-card px-5" })}>
                     {t.invite.openMap}
                   </a>
                 )}
-                <a href={googleCalendarUrl(e)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "h-10 rounded-full bg-card px-5" })}>
+                <a href={googleCalendarUrl(e)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "h-11 rounded-full bg-card px-5" })}>
                   📅 {t.invite.addToCalendar}
                 </a>
               </div>
@@ -117,7 +122,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
         )}
 
         {/* RSVP */}
-        <section id="rsvp" className="rounded-[2rem] bg-card/90 p-6 shadow-lg backdrop-blur">
+        <section id="rsvp" className="scroll-mt-4 rounded-[2rem] bg-card/90 p-6 shadow-lg backdrop-blur">
           <h2 className="text-center font-heading text-2xl font-semibold">{t.rsvp.title}</h2>
           {e.rsvpDeadline && !closed && (
             <p className="mb-5 mt-1 text-center text-sm opacity-70">{fmt(t.invite.deadline, { date: formatDate(e.rsvpDeadline, locale) })}</p>

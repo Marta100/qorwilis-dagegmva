@@ -88,19 +88,7 @@ export function planLimit(plan: PlanId) {
   return PLANS[plan].limit;
 }
 
-/** On the free plan the host sees only the first N counted people (yes + maybe). Declined guests are always shown. */
-export function visibleRows(rows: GuestRow[], plan: PlanId) {
-  const limit = planLimit(plan);
-  if (!Number.isFinite(limit)) return { rows, hidden: 0 };
-  let counted = 0;
-  let hidden = 0;
-  const out: GuestRow[] = [];
-  for (const r of [...rows].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
-    if (r.status === "no") out.push(r);
-    else if (counted < limit) {
-      counted++;
-      out.push(r);
-    } else hidden++;
-  }
-  return { rows: out, hidden };
+/** Counted people (yes + maybe) beyond the plan's limit. Every reply stays visible; extras such as Excel export lock instead. */
+export function overLimit(rows: GuestRow[], plan: PlanId) {
+  return Math.max(0, rows.filter((r) => r.status !== "no").length - planLimit(plan));
 }

@@ -2,12 +2,12 @@ import { BRAND, EVENT_ICONS, pick, type Locale } from "@/lib/config";
 import { listCategories, listRsvps, getVendorsByIds, type EventDoc } from "@/lib/dataService";
 import { fmt, type Dict } from "@/lib/i18n";
 import { formatEventDate } from "@/lib/event-utils";
-import { calcPackage, flattenGuests, guestStats, visibleRows } from "@/lib/stats";
+import { calcPackage, flattenGuests, guestStats } from "@/lib/stats";
 
 /** Printable one-page summary for the venue manager: headcount, kids by age, timeline, services. */
 export async function ManagerSummary({ event, t, locale }: { event: EventDoc; t: Dict; locale: Locale }) {
   const [rsvps, vendors, categories] = await Promise.all([listRsvps(event._id), getVendorsByIds(event.selectedVendors), listCategories()]);
-  const { rows } = visibleRows(flattenGuests(rsvps), event.plan);
+  const rows = flattenGuests(rsvps);
   const stats = guestStats(rows);
   const y = stats.ages.yes;
   const pkg = calcPackage(stats, event.package);

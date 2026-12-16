@@ -62,6 +62,38 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
     });
   };
 
+  const statusControl = (r: GuestRow) =>
+    r.isPrimary ? (
+      <select
+        value={r.status}
+        onChange={(e) => changeStatus(r, e.target.value)}
+        aria-label={`${t.guests.colStatus}: ${r.name}`}
+        className={cn("cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium outline-none max-md:h-10 max-md:text-sm", STATUS_STYLE[r.status])}
+      >
+        {RSVP_STATUSES.map((s) => <option key={s} value={s}>{t.statuses[s]}</option>)}
+      </select>
+    ) : (
+      <span className={cn("inline-block rounded-full border px-2.5 py-1 text-xs font-medium", STATUS_STYLE[r.status])}>{t.statuses[r.status]}</span>
+    );
+
+  const deleteButton = (r: GuestRow) => (
+    <button
+      type="button"
+      onClick={() => remove(r)}
+      aria-label={`${t.common.delete}: ${r.name}`}
+      className="rounded-lg px-2 py-1 text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta max-md:size-10"
+    >
+      🗑
+    </button>
+  );
+
+  // Phones get one card per answer (the guest and their family) instead of the wide table.
+  const families = useMemo(() => {
+    const map = new Map<string, GuestRow[]>();
+    for (const r of filtered) map.set(r.rsvpId, [...(map.get(r.rsvpId) ?? []), r]);
+    return [...map.values()];
+  }, [filtered]);
+
   if (rows.length === 0) return <p className="py-10 text-center text-muted-foreground">💌 {t.guests.empty}</p>;
 
   return (
@@ -81,7 +113,42 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
       {filtered.length === 0 ? (
         <p className="py-8 text-center text-muted-foreground">{t.guests.noMatch}</p>
       ) : (
-        <div className={cn("overflow-x-auto rounded-xl border", pending && "opacity-60")}>
+        <>
+        <ul className={cn("space-y-2 md:hidden", pending && "opacity-60")}>
+          {families.map((fam) => {
+            const head = fam.find((r) => r.isPrimary) ?? fam[0];
+            const rest = fam.filter((r) => r !== head);
+            return (
+              <li key={head.rsvpId} className="rounded-xl border bg-card p-3">
+                <div className="flex items-start gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{head.name}</p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      {t.ageGroups[head.ageGroup]}
+                      {head.group && head.group !== head.name && <> · {head.group}</>}
+                      {head.source === "host" && head.isPrimary && <> · {t.guests.byHost}</>}
+                    </p>
+                  </div>
+                  {head.isPrimary && deleteButton(head)}
+                </div>
+                <div className="mt-2">{statusControl(head)}</div>
+                {rest.length > 0 && (
+                  <ul className="mt-3 space-y-1 border-t pt-2 text-sm">
+                    {rest.map((m, i) => (
+                      <li key={`${m.name}-${i}`} className="flex justify-between gap-3">
+                        <span>{m.name}</span>
+                        <span className="shrink-0 text-muted-foreground">{t.ageGroups[m.ageGroup]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {head.note && <p className="mt-2 rounded-lg bg-muted/50 p-2 text-sm text-muted-foreground">{head.note}</p>}
+                <p className="mt-2 text-xs text-muted-foreground">{stamp(head.at)}</p>
+              </li>
+            );
+          })}
+        </ul>
+        <div className={cn("hidden overflow-x-auto rounded-xl border md:block", pending && "opacity-60")}>
           <table className="w-full min-w-[52rem] text-sm">
             <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
@@ -107,37 +174,21 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
                   <td className="px-3 py-2.5 text-muted-foreground">
                     <span className="rounded-full bg-champagne/70 px-2 py-0.5 text-xs text-foreground">{r.group}</span>
                   </td>
-                  <td className="px-3 py-2.5">
-                    {r.isPrimary ? (
-                      <select
-                        value={r.status}
-                        onChange={(e) => changeStatus(r, e.target.value)}
-                        aria-label={t.guests.colStatus}
-                        className={cn("cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium outline-none", STATUS_STYLE[r.status])}
-                      >
-                        {RSVP_STATUSES.map((s) => <option key={s} value={s}>{t.statuses[s]}</option>)}
-                      </select>
-                    ) : (
-                      <span className={cn("inline-block rounded-full border px-2.5 py-1 text-xs font-medium", STATUS_STYLE[r.status])}>{t.statuses[r.status]}</span>
-                    )}
-                  </td>
+                  <td className="px-3 py-2.5">{statusControl(r)}</td>
                   <td className="whitespace-nowrap px-3 py-2.5">{t.ageGroups[r.ageGroup]}</td>
                   <td className="max-w-56 px-3 py-2.5 text-muted-foreground">{r.note}</td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground">
                     {stamp(r.at)}
                   </td>
                   <td className="px-3 py-2.5 text-right">
-                    {r.isPrimary && (
-                      <button type="button" onClick={() => remove(r)} aria-label={t.common.delete} className="rounded-lg px-2 py-1 text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta">
-                        🗑
-                      </button>
-                    )}
+                    {r.isPrimary && deleteButton(r)}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

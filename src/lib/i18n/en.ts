@@ -15,6 +15,7 @@ const en: Dict = {
     vendorPanel: "My business",
     admin: "Admin",
     logout: "Log out",
+    menu: "Menu",
   },
   common: {
     save: "Save",
@@ -287,8 +288,9 @@ const en: Dict = {
     byHost: "Manual",
     member: "Family member",
     export: "Export to Excel",
-    limitBanner: "The free plan shows the first {limit} guests. {n} more guests have replied — activate a plan to see everyone.",
-    limitNear: "{n} guests left on the free limit.",
+    limitBanner: "The {plan} plan covers {limit} guests and {n} more have replied. You can still see every reply; upgrade to export to Excel.",
+    limitNear: "{n} guests left on the {plan} plan.",
+    exportLocked: "Excel export needs a bigger plan.",
   },
   pkg: {
     title: "Package and limit calculator",
@@ -441,6 +443,7 @@ const en: Dict = {
   },
   invite: {
     invited: "You're invited",
+    rsvpCta: "RSVP now",
     when: "When",
     where: "Where",
     openMap: "View on map 📍",

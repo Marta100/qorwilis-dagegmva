@@ -52,7 +52,7 @@ Wedding, birthday (including children's), christening / engagement, corporate pa
 | Premium 250 | 250 | ✓ | 89₾ |
 | Unlimited | ∞ | ✓ | 129₾ |
 
-The count includes every person in "attending" and "maybe" answers, family members too. RSVPs past the limit are still accepted, but the host sees only the first 30 people until they upgrade. Payment is a bank transfer that the admin confirms.
+The count includes every person in "attending" and "maybe" answers, family members too. RSVPs past the limit are still accepted and the host always sees every reply; over the limit, Excel export is locked until they upgrade (the photo album is PRO-only anyway). Payment is a bank transfer that the admin confirms.
 
 ## Marketplace
 - Categories: restaurants & venues, kids entertainment centers, flowers & decor, handmade candles & wedding accessories, bridal & wedding dress shops (საქორწილო კაბების მაღაზიები), beauty salons, photo & video. Admin can add more.

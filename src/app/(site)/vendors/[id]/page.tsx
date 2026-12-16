@@ -58,9 +58,10 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
         </div>
       )}
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
-        <div className="space-y-10">
-          <header>
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        {/* Below lg the column dissolves so the action card can sit right under the header. */}
+        <div className="max-lg:contents lg:space-y-10">
+          <header className="max-lg:-order-2">
             <p className="text-sm text-muted-foreground">
               {category?.icon} {category ? pick(category.name, locale) : v.category} · {city ? pick(city.name, locale) : v.city}
             </p>
@@ -141,7 +142,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
         </div>
 
         {/* Sticky action card */}
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="max-lg:-order-1 lg:sticky lg:top-24 lg:self-start">
           <div className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
             {isHost ? (
               <AddToEvent
