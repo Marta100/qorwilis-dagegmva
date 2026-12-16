@@ -3,13 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { assertRole } from "@/lib/auth";
 import { PLAN_IDS, type PlanId } from "@/lib/config";
-import { getDb, isId } from "@/lib/data";
-import { recomputeRating } from "@/lib/rating";
-
-async function admin() {
-  await assertRole("admin");
-  return getDb();
-}
+import { isId, setPlan, setReviewHidden as hideReview, setVendorFeatured, setVendorStatus, upsertCategory } from "@/lib/dataService";
 
 function id(formData: FormData) {
   const v = String(formData.get("id"));
@@ -20,41 +14,45 @@ function id(formData: FormData) {
 function done() {
   revalidatePath("/admin");
   revalidatePath("/vendors");
+  revalidatePath("/");
 }
 
 export async function approveVendor(formData: FormData) {
-  const db = await admin();
-  await db.vendors.update({ _id: id(formData) }, { status: "approved", rejectReason: undefined });
+  await assertRole("admin");
+  await setVendorStatus(id(formData), "approved");
   done();
 }
 
 export async function rejectVendor(formData: FormData) {
-  const db = await admin();
-  const reason = String(formData.get("reason") ?? "").trim().slice(0, 300);
-  await db.vendors.update({ _id: id(formData) }, { status: "rejected", rejectReason: reason });
+  await assertRole("admin");
+  await setVendorStatus(id(formData), "rejected", String(formData.get("reason") ?? "").trim().slice(0, 300));
   done();
 }
 
-export async function setWeddingPlan(formData: FormData) {
-  const db = await admin();
+export async function setFeatured(formData: FormData) {
+  await assertRole("admin");
+  await setVendorFeatured(id(formData), formData.get("featured") === "true");
+  done();
+}
+
+export async function setEventPlan(formData: FormData) {
+  await assertRole("admin");
   const plan = formData.get("plan") as PlanId;
   if (!PLAN_IDS.includes(plan)) return;
-  await db.weddings.update({ _id: id(formData) }, { plan, planRequest: undefined });
+  const eventId = id(formData);
+  await setPlan(eventId, plan);
   done();
+  revalidatePath(`/dashboard/${eventId}`, "layout");
 }
 
 export async function setReviewHidden(formData: FormData) {
-  const db = await admin();
-  const reviewId = id(formData);
-  const r = await db.reviews.findById(reviewId);
-  if (!r) return;
-  await db.reviews.update({ _id: reviewId }, { hidden: formData.get("hidden") === "true" });
-  await recomputeRating(r.vendor);
+  await assertRole("admin");
+  await hideReview(id(formData), formData.get("hidden") === "true");
   done();
 }
 
 export async function addCategory(formData: FormData) {
-  const db = await admin();
+  await assertRole("admin");
   const parsed = z
     .object({
       slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{2,40}$/),
@@ -66,9 +64,6 @@ export async function addCategory(formData: FormData) {
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return;
   const { slug, icon, ka, en, ru } = parsed.data;
-  const fields = { icon: icon || "✨", name: { ka, en, ru } };
-  if (await db.categories.findOne({ slug })) await db.categories.update({ slug }, fields);
-  else await db.categories.insert({ slug, order: 100, ...fields });
+  await upsertCategory({ slug, icon: icon || "✨", name: { ka, en, ru } });
   done();
-  revalidatePath("/");
 }

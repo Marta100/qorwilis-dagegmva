@@ -1,127 +1,142 @@
 "use client";
 import { useState, useTransition } from "react";
-import { saveVendorProfile, type VendorInput } from "@/app/actions/vendor";
-import { CITIES, pick } from "@/lib/config";
+import { requestFeaturedAction, saveVendorProfile, type VendorInput } from "@/app/actions/vendor";
+import { CITIES, pick, type L10n } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
-import type { CategoryDTO } from "@/lib/queries";
+import { useToast } from "@/components/toast";
+import { ImageUploader } from "@/components/uploader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Uploader } from "@/components/uploader";
+import { cn } from "@/lib/utils";
 
 function Field({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
-    <label className={`block space-y-1.5 ${wide ? "sm:col-span-2" : ""}`}>
+    <label className={cn("block space-y-1.5", wide && "sm:col-span-2")}>
       <span className="text-sm font-medium">{label}</span>
       {children}
     </label>
   );
 }
 
-export function VendorForm({ initial, categories }: { initial: VendorInput; categories: CategoryDTO[] }) {
+type Category = { slug: string; icon: string; name: L10n };
+
+export function VendorForm({ initial, categories }: { initial: VendorInput; categories: Category[] }) {
   const { t, locale } = useI18n();
+  const toast = useToast();
+  const p = t.vendorPanel;
   const [d, setD] = useState<VendorInput>(initial);
-  const [msg, setMsg] = useState<{ ok?: boolean; error?: string }>();
+  const [error, setError] = useState("");
   const [pending, start] = useTransition();
-  const set = <K extends keyof VendorInput>(k: K, v: VendorInput[K]) => setD((p) => ({ ...p, [k]: v }));
-  const text = (k: "name" | "phone" | "whatsapp" | "viber" | "address" | "mapUrl") => ({
+  const set = <K extends keyof VendorInput>(k: K, v: VendorInput[K]) => setD((x) => ({ ...x, [k]: v }));
+  const text = (k: "name" | "phone" | "whatsapp" | "viber" | "instagram" | "address" | "mapUrl" | "shortKa" | "shortEn" | "shortRu") => ({
     value: d[k],
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => set(k, e.target.value),
   });
+  const numField = (k: "priceFrom" | "priceTo" | "capacity") => (
+    <Input type="number" min={0} value={d[k]} onChange={(e) => set(k, e.target.value === "" ? "" : Number(e.target.value))} className="h-10" />
+  );
 
   return (
     <form
       className="space-y-6"
       onSubmit={(e) => {
         e.preventDefault();
-        start(async () => setMsg(await saveVendorProfile(d)));
+        setError("");
+        start(async () => {
+          const res = await saveVendorProfile({ ...d, services: d.services.filter((s) => s.name.trim()) });
+          if (res?.ok) toast(t.common.saved);
+          else setError(res?.error ?? t.common.error);
+        });
       }}
     >
-      <div className="grid gap-4 rounded-xl border bg-card p-5 sm:grid-cols-2">
-        <Field label={t.vendorPanel.name} wide>
-          <Input {...text("name")} required maxLength={100} />
-        </Field>
-        <Field label={t.vendorPanel.category}>
-          <NativeSelect value={d.category} onChange={(e) => set("category", e.target.value)} required>
+      <section className="grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2">
+        <Field label={p.name} wide><Input {...text("name")} required maxLength={100} className="h-10" /></Field>
+        <Field label={p.category}>
+          <NativeSelect value={d.category} onChange={(e) => set("category", e.target.value)} required className="h-10">
             <option value="">—</option>
-            {categories.map((c) => (
-              <option key={c.slug} value={c.slug}>{c.icon} {pick(c.name, locale)}</option>
-            ))}
+            {categories.map((c) => <option key={c.slug} value={c.slug}>{c.icon} {pick(c.name, locale)}</option>)}
           </NativeSelect>
         </Field>
-        <Field label={t.vendorPanel.city}>
-          <NativeSelect value={d.city} onChange={(e) => set("city", e.target.value)} required>
+        <Field label={p.city}>
+          <NativeSelect value={d.city} onChange={(e) => set("city", e.target.value)} required className="h-10">
             <option value="">—</option>
-            {CITIES.map((c) => (
-              <option key={c.id} value={c.id}>{pick(c.name, locale)}</option>
-            ))}
+            {CITIES.map((c) => <option key={c.id} value={c.id}>{pick(c.name, locale)}</option>)}
           </NativeSelect>
         </Field>
-        <Field label={t.vendorPanel.priceFrom}>
-          <Input type="number" min={0} value={d.priceFrom} onChange={(e) => set("priceFrom", e.target.value === "" ? "" : Number(e.target.value))} />
-        </Field>
-        <Field label={t.vendorPanel.capacity}>
-          <Input type="number" min={0} value={d.capacity} onChange={(e) => set("capacity", e.target.value === "" ? "" : Number(e.target.value))} />
-        </Field>
-        <Field label={t.vendorPanel.phone}>
-          <Input {...text("phone")} type="tel" placeholder={t.vendorPanel.phonePlaceholder} />
-        </Field>
-        <Field label={t.vendorPanel.whatsapp}>
-          <Input {...text("whatsapp")} type="tel" placeholder={t.vendorPanel.phonePlaceholder} />
-        </Field>
-        <Field label={t.vendorPanel.viber}>
-          <Input {...text("viber")} type="tel" placeholder={t.vendorPanel.phonePlaceholder} />
-        </Field>
-        <Field label={t.vendorPanel.address}>
-          <Input {...text("address")} maxLength={200} />
-        </Field>
-        <Field label={t.vendorPanel.mapUrl} wide>
-          <Input {...text("mapUrl")} placeholder="https://maps.app.goo.gl/…" />
-        </Field>
-      </div>
+        <Field label={p.priceFrom}>{numField("priceFrom")}</Field>
+        <Field label={p.priceTo}>{numField("priceTo")}</Field>
+        <Field label={p.capacity}>{numField("capacity")}</Field>
+        <Field label={p.phone}><Input {...text("phone")} type="tel" placeholder={p.phonePlaceholder} className="h-10" /></Field>
+        <Field label={p.whatsapp}><Input {...text("whatsapp")} type="tel" placeholder={p.phonePlaceholder} className="h-10" /></Field>
+        <Field label={p.viber}><Input {...text("viber")} type="tel" placeholder={p.phonePlaceholder} className="h-10" /></Field>
+        <Field label={p.instagram}><Input {...text("instagram")} placeholder="@" className="h-10" /></Field>
+        <Field label={p.address}><Input {...text("address")} maxLength={200} className="h-10" /></Field>
+        <Field label={p.mapUrl} wide><Input {...text("mapUrl")} placeholder="https://maps.app.goo.gl/…" className="h-10" /></Field>
+      </section>
 
-      <div className="space-y-4 rounded-xl border bg-card p-5">
-        <Field label={t.vendorPanel.descKa}>
-          <Textarea value={d.descKa} onChange={(e) => set("descKa", e.target.value)} required rows={5} maxLength={5000} />
-        </Field>
-        <Field label={t.vendorPanel.descEn}>
-          <Textarea value={d.descEn} onChange={(e) => set("descEn", e.target.value)} rows={4} maxLength={5000} />
-        </Field>
-        <Field label={t.vendorPanel.descRu}>
-          <Textarea value={d.descRu} onChange={(e) => set("descRu", e.target.value)} rows={4} maxLength={5000} />
-        </Field>
-      </div>
+      <section className="space-y-4 rounded-2xl border bg-card p-5">
+        <Field label={p.shortKa}><Input {...text("shortKa")} required maxLength={160} className="h-10" /></Field>
+        <Field label={p.shortEn}><Input {...text("shortEn")} maxLength={160} className="h-10" /></Field>
+        <Field label={p.shortRu}><Input {...text("shortRu")} maxLength={160} className="h-10" /></Field>
+        <Field label={p.descKa}><Textarea value={d.descKa} onChange={(e) => set("descKa", e.target.value)} required rows={5} maxLength={5000} /></Field>
+        <Field label={p.descEn}><Textarea value={d.descEn} onChange={(e) => set("descEn", e.target.value)} rows={3} maxLength={5000} /></Field>
+        <Field label={p.descRu}><Textarea value={d.descRu} onChange={(e) => set("descRu", e.target.value)} rows={3} maxLength={5000} /></Field>
+      </section>
 
-      <div className="space-y-3 rounded-xl border bg-card p-5">
-        <p className="text-sm font-medium">{t.vendorPanel.photos} ({d.photos.length}/12)</p>
+      <section className="space-y-3 rounded-2xl border bg-card p-5">
+        <p className="font-medium">{p.services}</p>
+        {d.services.map((s, i) => (
+          <div key={i} className="flex gap-2">
+            <Input value={s.name} onChange={(e) => set("services", d.services.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder={p.serviceName} maxLength={120} className="h-10 flex-1" />
+            <Input type="number" min={0} value={s.price} onChange={(e) => set("services", d.services.map((x, j) => (j === i ? { ...x, price: Number(e.target.value) || 0 } : x)))} aria-label={p.servicePrice} className="h-10 w-28" />
+            <button type="button" aria-label={t.common.delete} onClick={() => set("services", d.services.filter((_, j) => j !== i))} className="px-2 text-muted-foreground hover:text-destructive">✕</button>
+          </div>
+        ))}
+        {d.services.length < 30 && (
+          <Button type="button" variant="outline" className="rounded-full" onClick={() => set("services", [...d.services, { name: "", price: 0 }])}>{p.addService}</Button>
+        )}
+      </section>
+
+      <section className="space-y-3 rounded-2xl border bg-card p-5">
+        <p className="font-medium">{p.photos} ({d.photos.length}/12)</p>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-          {d.photos.map((p) => (
-            <div key={p} className="relative">
+          {d.photos.map((src) => (
+            <div key={src} className={cn("relative overflow-hidden rounded-lg border-2", d.coverUrl === src ? "border-gold" : "border-transparent")}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p} alt="" className="aspect-square w-full rounded-lg object-cover" />
-              <button
-                type="button"
-                onClick={() => set("photos", d.photos.filter((x) => x !== p))}
-                className="absolute right-1 top-1 rounded-full bg-background/90 px-2 text-sm"
-                aria-label={t.common.delete}
-              >
-                ✕
-              </button>
+              <img src={src} alt="" className="aspect-square w-full object-cover" />
+              <div className="absolute inset-x-1 bottom-1 flex justify-between gap-1">
+                {d.coverUrl !== src ? (
+                  <button type="button" onClick={() => set("coverUrl", src)} className="rounded-full bg-card/90 px-2 text-[11px]">{p.makeCover}</button>
+                ) : (
+                  <span className="rounded-full bg-gold px-2 text-[11px] text-white">{p.cover}</span>
+                )}
+                <button type="button" aria-label={t.common.delete} onClick={() => setD((x) => ({ ...x, photos: x.photos.filter((y) => y !== src), coverUrl: x.coverUrl === src ? "" : x.coverUrl }))} className="rounded-full bg-card/90 px-2 text-xs">✕</button>
+              </div>
             </div>
           ))}
         </div>
-        {d.photos.length < 12 && <Uploader kind="image" onUploaded={(url) => set("photos", [...d.photos, url])} />}
-      </div>
+        {d.photos.length < 12 && (
+          <ImageUploader multiple onUploaded={(url) => setD((x) => ({ ...x, photos: [...x.photos, url].slice(0, 12), coverUrl: x.coverUrl || url }))} />
+        )}
+      </section>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" className="h-10 px-6" disabled={pending}>
-          {pending ? t.common.loading : t.vendorPanel.submit}
-        </Button>
-        {msg?.ok && !pending && <span className="text-sm text-green-700">✓ {t.common.saved}</span>}
-        {msg?.error && <span className="text-sm text-destructive">{msg.error}</span>}
+        <Button type="submit" className="h-11 rounded-full px-6" disabled={pending}>{pending ? t.common.saving : p.submit}</Button>
+        {error && <span className="text-sm text-destructive">{error}</span>}
       </div>
-      <p className="text-xs text-muted-foreground">{t.vendorPanel.editNote}</p>
+      <p className="text-xs text-muted-foreground">{p.editNote}</p>
     </form>
+  );
+}
+
+export function FeaturedRequest({ requested }: { requested: boolean }) {
+  const { t } = useI18n();
+  const [pending, start] = useTransition();
+  return (
+    <Button type="button" variant={requested ? "ghost" : "default"} disabled={pending} className="h-10 rounded-full px-5" onClick={() => start(() => requestFeaturedAction(!requested))}>
+      {requested ? t.vendorPanel.cancelFeatured : `★ ${t.vendorPanel.requestFeatured}`}
+    </Button>
   );
 }

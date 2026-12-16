@@ -3,11 +3,12 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { assertRole } from "@/lib/auth";
 import { CITIES } from "@/lib/config";
-import { getDb } from "@/lib/data";
+import { listCategories, requestFeatured, saveVendorProfile as save } from "@/lib/dataService";
 import { getI18n } from "@/lib/i18n/server";
 import type { FormState } from "./auth";
 
 const optUrl = z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(1000)]);
+const image = z.union([z.string().regex(/^\/(files|mock)\/[\w.-]+$/), z.url({ protocol: /^https$/ }).max(1000)]);
 const optNum = z.union([z.literal(""), z.coerce.number().int().min(0).max(1_000_000)]);
 const phone = z.string().trim().max(30).regex(/^[+\d\s()-]*$/);
 
@@ -16,16 +17,23 @@ const VendorInput = z.object({
   category: z.string().min(1).max(60),
   city: z.string().refine((c) => CITIES.some((x) => x.id === c)),
   priceFrom: optNum,
+  priceTo: optNum,
   capacity: optNum,
   phone,
   whatsapp: phone,
   viber: phone,
+  instagram: z.string().trim().max(60),
   address: z.string().trim().max(200),
   mapUrl: optUrl,
+  shortKa: z.string().trim().min(1).max(160),
+  shortEn: z.string().trim().max(160),
+  shortRu: z.string().trim().max(160),
   descKa: z.string().trim().min(1).max(5000),
   descEn: z.string().trim().max(5000),
   descRu: z.string().trim().max(5000),
-  photos: z.array(z.url({ protocol: /^https$/ }).max(1000)).max(12),
+  coverUrl: z.union([z.literal(""), image]),
+  photos: z.array(image).max(12),
+  services: z.array(z.object({ name: z.string().trim().min(1).max(120), price: z.number().min(0).max(1_000_000) })).max(30),
 });
 export type VendorInput = z.infer<typeof VendorInput>;
 
@@ -35,31 +43,36 @@ export async function saveVendorProfile(input: VendorInput): Promise<FormState> 
   const parsed = VendorInput.safeParse(input);
   if (!parsed.success) return { error: t.vendorPanel.required };
   const d = parsed.data;
-  const db = await getDb();
-  if (!(await db.categories.findOne({ slug: d.category }))) return { error: t.vendorPanel.required };
+  if (!(await listCategories()).some((c) => c.slug === d.category)) return { error: t.vendorPanel.required };
+  const num = (v: number | "") => (v === "" ? undefined : v);
 
-  const fields = {
+  await save(s.userId, {
     name: d.name,
     category: d.category,
     city: d.city,
-    priceFrom: d.priceFrom === "" ? undefined : d.priceFrom,
-    capacity: d.capacity === "" ? undefined : d.capacity,
+    priceFrom: num(d.priceFrom),
+    priceTo: num(d.priceTo),
+    capacity: num(d.capacity),
     phone: d.phone,
     whatsapp: d.whatsapp,
     viber: d.viber,
+    instagram: d.instagram.replace(/^@/, "") || undefined,
     address: d.address,
-    mapUrl: d.mapUrl,
+    mapUrl: d.mapUrl || undefined,
+    short: { ka: d.shortKa, en: d.shortEn, ru: d.shortRu },
     description: { ka: d.descKa, en: d.descEn, ru: d.descRu },
+    coverUrl: d.coverUrl || d.photos[0],
     photos: d.photos,
-    // Every change goes back to admin review.
-    status: "pending" as const,
-    rejectReason: undefined,
-    updatedAt: new Date().toISOString(),
-  };
-  const existing = await db.vendors.findOne({ owner: s.userId });
-  if (existing) await db.vendors.update({ _id: existing._id }, fields);
-  else await db.vendors.insert({ ...fields, owner: s.userId, ratingAvg: 0, ratingCount: 0, isDemo: false });
+    services: d.services,
+  });
   revalidatePath("/vendor-panel");
   revalidatePath("/vendors");
   return { ok: true };
+}
+
+export async function requestFeaturedAction(requested: boolean) {
+  const s = await assertRole("vendor");
+  await requestFeatured(s.userId, requested);
+  revalidatePath("/vendor-panel");
+  revalidatePath("/admin");
 }

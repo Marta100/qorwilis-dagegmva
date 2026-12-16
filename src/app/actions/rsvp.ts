@@ -1,73 +1,65 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getDb } from "@/lib/data";
-import { getI18n } from "@/lib/i18n/server";
-import { rsvpOpen } from "@/lib/wedding";
+import { getEvent, getRsvpByDevice, isId, upsertGuestRsvp } from "@/lib/dataService";
+import { AGE_GROUPS, MAX_EXTRA_GUESTS, RSVP_STATUSES, type AgeGroup, type RsvpStatus } from "@/lib/config";
+import { normalizeName, validateFullName, validateMemberName, type NameError } from "@/lib/validation";
 
-export type RsvpState = { error?: string; ok?: boolean } | undefined;
+export type RsvpPayload = {
+  deviceId: string;
+  name: string;
+  ageGroup: AgeGroup;
+  status: RsvpStatus;
+  members: { name: string; ageGroup: AgeGroup }[];
+  note: string;
+};
 
-const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{8,32}$/);
+export type RsvpResult =
+  | { ok: true; updated: boolean }
+  | { ok: false; error: "closed" | "invalid" | "notFound"; nameError?: NameError; memberErrors?: (NameError | null)[] };
 
-async function loadInvitation(token: string) {
-  if (!tokenSchema.safeParse(token).success) return null;
-  const db = await getDb();
-  const inv = await db.invitations.findOne({ token });
-  if (!inv) return null;
-  const wedding = await db.weddings.findById(inv.wedding);
-  return wedding ? { db, inv, wedding } : null;
+const schema = z.object({
+  // Random id the browser keeps in localStorage.
+  deviceId: z.string().regex(/^[a-f0-9]{32}$/),
+  name: z.string().max(80),
+  ageGroup: z.enum(AGE_GROUPS),
+  status: z.enum(RSVP_STATUSES),
+  members: z.array(z.object({ name: z.string().max(80), ageGroup: z.enum(AGE_GROUPS) })).max(MAX_EXTRA_GUESTS),
+  note: z.string().max(500),
+});
+
+/** Public: guests answer the invitation. A second answer from the same device replaces the first. */
+export async function submitRsvp(eventId: string, payload: RsvpPayload): Promise<RsvpResult> {
+  if (!isId(eventId)) return { ok: false, error: "notFound" };
+  const event = await getEvent(eventId);
+  if (!event) return { ok: false, error: "notFound" };
+  if (event.rsvpDeadline && new Date(event.rsvpDeadline).getTime() < Date.now()) return { ok: false, error: "closed" };
+
+  const parsed = schema.safeParse(payload);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const d = parsed.data;
+
+  // Same checks as the form, repeated on the server.
+  const nameError = validateFullName(d.name);
+  const members = d.status === "no" ? [] : d.members;
+  const memberErrors = members.map((m) => validateMemberName(m.name));
+  if (nameError || memberErrors.some(Boolean)) return { ok: false, error: "invalid", nameError: nameError ?? undefined, memberErrors };
+
+  const result = await upsertGuestRsvp(eventId, d.deviceId, {
+    name: normalizeName(d.name),
+    ageGroup: d.ageGroup,
+    status: d.status,
+    members: members.map((m) => ({ name: normalizeName(m.name), ageGroup: m.ageGroup })),
+    note: d.note.trim() || undefined,
+  });
+  revalidatePath(`/dashboard/${eventId}`, "layout");
+  return { ok: true, updated: result.updated };
 }
 
-export async function submitRsvp(token: string, _: RsvpState, formData: FormData): Promise<RsvpState> {
-  const { t } = await getI18n();
-  const data = await loadInvitation(token);
-  if (!data) return { error: t.invite.notFound };
-  const { db, inv, wedding } = data;
-  if (!rsvpOpen(wedding)) return { error: t.invite.deadlinePassed };
-
-  const parsed = z
-    .object({
-      status: z.enum(["yes", "no"]),
-      attending: z.coerce.number().int().min(1).max(inv.maxPeople),
-      message: z.string().trim().max(1000),
-    })
-    .safeParse({
-      status: formData.get("status"),
-      attending: formData.get("attending") || 1,
-      message: formData.get("message") ?? "",
-    });
-  if (!parsed.success) return { error: t.common.error };
-
-  await db.invitations.update(
-    { _id: inv._id },
-    {
-      status: parsed.data.status,
-      attending: parsed.data.status === "yes" ? parsed.data.attending : 0,
-      message: parsed.data.message,
-      respondedAt: new Date().toISOString(),
-    },
-  );
-  revalidatePath(`/i/${token}`);
-  return { ok: true };
-}
-
-export async function submitGiftNote(token: string, _: RsvpState, formData: FormData): Promise<RsvpState> {
-  const { t } = await getI18n();
-  const data = await loadInvitation(token);
-  if (!data || !data.wedding.kulabaEnabled || !data.wedding.iban) return { error: t.invite.notFound };
-  const parsed = z
-    .object({
-      amount: z.union([z.literal(""), z.coerce.number().min(0).max(1_000_000)]),
-      message: z.string().trim().max(1000),
-    })
-    .safeParse({ amount: formData.get("amount") ?? "", message: formData.get("message") ?? "" });
-  if (!parsed.success) return { error: t.common.error };
-  const { amount, message } = parsed.data;
-  if (amount === "" && !message) return { error: t.common.error };
-
-  await data.db.invitations.update(
-    { _id: data.inv._id },
-    { giftAmount: amount === "" ? undefined : amount, giftMessage: message, giftAt: new Date().toISOString() },
-  );
-  return { ok: true };
+/** Public: returns this device's earlier answer, so the guest can see and change it. */
+export async function loadMyRsvp(eventId: string, deviceId: string) {
+  if (!isId(eventId) || !/^[a-f0-9]{32}$/.test(deviceId)) return null;
+  const r = await getRsvpByDevice(eventId, deviceId);
+  if (!r) return null;
+  return { name: r.name, ageGroup: r.ageGroup, status: r.status, members: r.members, note: r.note ?? "" };
 }

@@ -1,0 +1,68 @@
+import "server-only";
+import { createHash, randomBytes } from "node:crypto";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+
+/*
+ * Image storage.
+ *  - Cloudinary when CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET are set (required on Vercel).
+ *  - Otherwise files go to data/uploads/ and are served by the /files/[name] route.
+ * The browser shrinks photos before sending them, so uploads stay small.
+ */
+
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
+
+export class UploadError extends Error {
+  constructor(public code: "type" | "size" | "unavailable") {
+    super(code);
+  }
+}
+
+export function uploadDir() {
+  return path.resolve(/*turbopackIgnore: true*/ process.cwd(), "data/uploads");
+}
+
+function cloudinary() {
+  const { CLOUDINARY_CLOUD_NAME: cloud, CLOUDINARY_API_KEY: key, CLOUDINARY_API_SECRET: secret } = process.env;
+  return cloud && key && secret ? { cloud, key, secret } : null;
+}
+
+export async function saveImage(file: File, folder: string): Promise<string> {
+  const ext = TYPES[file.type];
+  if (!ext) throw new UploadError("type");
+  if (file.size > MAX_IMAGE_BYTES) throw new UploadError("size");
+
+  const c = cloudinary();
+  if (c) {
+    const timestamp = Math.floor(Date.now() / 1000);
+    const fullFolder = `kulaba/${folder}`;
+    const signature = createHash("sha1").update(`folder=${fullFolder}&timestamp=${timestamp}${c.secret}`).digest("hex");
+    const form = new FormData();
+    form.append("file", file);
+    form.append("api_key", c.key);
+    form.append("timestamp", String(timestamp));
+    form.append("folder", fullFolder);
+    form.append("signature", signature);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${c.cloud}/image/upload`, { method: "POST", body: form });
+    const data = (await res.json().catch(() => ({}))) as { secure_url?: string };
+    if (!res.ok || !data.secure_url) throw new UploadError("unavailable");
+    return data.secure_url;
+  }
+
+  const name = `${folder.replace(/[^a-z0-9-]/gi, "")}-${randomBytes(8).toString("hex")}.${ext}`;
+  try {
+    await fs.mkdir(uploadDir(), { recursive: true });
+    await fs.writeFile(path.join(uploadDir(), name), Buffer.from(await file.arrayBuffer()));
+  } catch {
+    // Read-only disk (Vercel without Cloudinary).
+    throw new UploadError("unavailable");
+  }
+  return `/files/${name}`;
+}
+
+/** Removes a locally stored file; Cloudinary files are left alone. */
+export async function deleteLocalImage(url: string) {
+  const m = /^\/files\/([a-z0-9-]+\.(?:jpg|png|webp|gif))$/i.exec(url);
+  if (m) await fs.rm(path.join(uploadDir(), m[1]), { force: true });
+}

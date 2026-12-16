@@ -1,0 +1,279 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { assertRole } from "@/lib/auth";
+import {
+  addHostGuest,
+  createEvent,
+  deleteEvent,
+  deletePhoto,
+  deleteRsvp,
+  getOwnedEvent,
+  getVendor,
+  isId,
+  newId,
+  requestPlan,
+  toggleSelectedVendor,
+  updateEvent,
+  updateRsvp,
+} from "@/lib/dataService";
+import { deleteLocalImage } from "@/lib/upload";
+import { AGE_GROUPS, BANKS, EVENT_TYPES, PLANS, PLAN_IDS, RSVP_STATUSES, TEMPLATES, type PlanId } from "@/lib/config";
+import { getI18n } from "@/lib/i18n/server";
+import { IBAN_RE, normalizeIban, normalizeName, validateMemberName } from "@/lib/validation";
+import type { EventDoc, PackageSettings } from "@/lib/data/types";
+import type { FormState } from "./auth";
+
+/** Signed-in host who owns the event, or throws. */
+async function own(eventId: string) {
+  const s = await assertRole("host");
+  if (!isId(eventId)) throw new Error("Not found");
+  const event = await getOwnedEvent(s.userId, eventId);
+  if (!event) throw new Error("Not found");
+  return { s, event };
+}
+
+const refresh = (eventId: string) => revalidatePath(`/dashboard/${eventId}`, "layout");
+
+/** "2027-06-12" + "15:00" in Tbilisi time → ISO string. */
+function tbilisi(date: string, time = "12:00") {
+  return new Date(`${date}T${time || "12:00"}:00+04:00`).toISOString();
+}
+
+const optUrl = z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(500)]);
+const optLocalOrUrl = z.union([z.literal(""), z.string().regex(/^\/(files|mock)\/[\w.-]+$/), z.url({ protocol: /^https$/ }).max(500)]);
+
+export async function createEventAction(_: FormState, formData: FormData): Promise<FormState> {
+  const s = await assertRole("host");
+  const { t, locale } = await getI18n();
+  const parsed = z
+    .object({
+      type: z.enum(EVENT_TYPES),
+      title: z.string().trim().min(2, t.event.titleRequired).max(120),
+      hosts: z.string().trim().max(120),
+      date: z.iso.date(t.event.dateRequired),
+      time: z.string().regex(/^\d{2}:\d{2}$/).or(z.literal("")),
+      locationName: z.string().trim().max(160),
+    })
+    .safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? t.common.error };
+  const d = parsed.data;
+  const e = await createEvent(s.userId, { type: d.type, title: d.title, hosts: d.hosts, date: tbilisi(d.date, d.time), locationName: d.locationName }, locale);
+  redirect(`/dashboard/${e._id}/details?new=1`);
+}
+
+export async function saveEventDetails(eventId: string, _: FormState, formData: FormData): Promise<FormState> {
+  const { event } = await own(eventId);
+  const { t } = await getI18n();
+  // Disabled or unchecked inputs are not sent by the browser: start from empty values.
+  const raw = {
+    address: "", mapUrl: "", message: "", coverUrl: "", videoUrl: "", rsvpDeadline: "", timeline: "[]",
+    giftTitle: "", giftIban: "", giftHolder: "", time: "", hosts: "", locationName: "",
+    ...Object.fromEntries(formData),
+  };
+  const parsed = z
+    .object({
+      type: z.enum(EVENT_TYPES),
+      title: z.string().trim().min(2, t.event.titleRequired).max(120),
+      hosts: z.string().trim().max(120),
+      date: z.iso.date(t.event.dateRequired),
+      time: z.string().regex(/^\d{2}:\d{2}$/).or(z.literal("")),
+      locationName: z.string().trim().max(160),
+      address: z.string().trim().max(200),
+      mapUrl: optUrl,
+      message: z.string().trim().max(1500),
+      template: z.enum(TEMPLATES),
+      coverUrl: optLocalOrUrl,
+      videoUrl: optUrl,
+      rsvpDeadline: z.iso.date().or(z.literal("")),
+      timeline: z.string().max(10_000),
+      giftEnabled: z.enum(["on"]).optional(),
+      giftTitle: z.string().trim().max(80),
+      giftBank: z.enum(BANKS),
+      giftIban: z.string().max(40),
+      giftHolder: z.string().trim().max(120),
+    })
+    .safeParse(raw);
+  if (!parsed.success) return { error: t.event.invalidField + " " + (parsed.error.issues[0]?.path.join(".") ?? "") };
+  const d = parsed.data;
+
+  let timeline: EventDoc["timeline"];
+  try {
+    timeline = z
+      .array(z.object({ time: z.string().max(10), title: z.string().trim().max(120), place: z.string().trim().max(120).optional() }))
+      .max(20)
+      .parse(JSON.parse(d.timeline || "[]"))
+      .filter((i) => i.title);
+  } catch {
+    return { error: t.common.error };
+  }
+
+  const iban = normalizeIban(d.giftIban);
+  if (d.giftEnabled && iban && !IBAN_RE.test(iban)) return { error: t.event.ibanInvalid };
+
+  await updateEvent(eventId, {
+    type: d.type,
+    title: d.title,
+    hosts: d.hosts,
+    date: tbilisi(d.date, d.time),
+    locationName: d.locationName,
+    address: d.address || undefined,
+    mapUrl: d.mapUrl || undefined,
+    message: d.message || undefined,
+    template: d.template,
+    coverUrl: d.coverUrl || undefined,
+    // Video is a paid-plan feature.
+    videoUrl: PLANS[event.plan].pro ? d.videoUrl || undefined : event.videoUrl,
+    rsvpDeadline: d.rsvpDeadline ? tbilisi(d.rsvpDeadline, "23:59") : undefined,
+    timeline,
+    gift: { enabled: !!d.giftEnabled, title: d.giftTitle || undefined, bank: d.giftBank, iban, holder: d.giftHolder },
+  });
+  refresh(eventId);
+  revalidatePath(`/invite/${eventId}`);
+  return { ok: true };
+}
+
+export async function deleteEventAction(eventId: string) {
+  await own(eventId);
+  await deleteEvent(eventId);
+  revalidatePath("/dashboard");
+  redirect("/dashboard");
+}
+
+const packageSchema = z.object({
+  basePrice: z.number().min(0).max(10_000_000),
+  includedAdults: z.number().int().min(0).max(100_000),
+  includedKids: z.number().int().min(0).max(100_000),
+  extraAdult: z.number().min(0).max(1_000_000),
+  extraKid: z.number().min(0).max(1_000_000),
+  includeMaybe: z.boolean(),
+  babiesFree: z.boolean(),
+});
+
+export async function savePackage(eventId: string, settings: PackageSettings) {
+  await own(eventId);
+  const parsed = packageSchema.safeParse(settings);
+  if (!parsed.success) return { ok: false };
+  await updateEvent(eventId, { package: parsed.data });
+  refresh(eventId);
+  return { ok: true };
+}
+
+// ---------- Guests (host side) ----------
+
+export async function addGuestAction(eventId: string, _: FormState, formData: FormData): Promise<FormState> {
+  await own(eventId);
+  const { t } = await getI18n();
+  const parsed = z
+    .object({
+      name: z.string().max(80),
+      group: z.string().trim().max(80),
+      ageGroup: z.enum(AGE_GROUPS),
+      status: z.enum(RSVP_STATUSES),
+      note: z.string().trim().max(500),
+    })
+    .safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: t.common.error };
+  const nameError = validateMemberName(parsed.data.name);
+  if (nameError) return { error: t.rsvp.errors[nameError] };
+  await addHostGuest(eventId, {
+    name: normalizeName(parsed.data.name),
+    group: parsed.data.group || undefined,
+    ageGroup: parsed.data.ageGroup,
+    status: parsed.data.status,
+    members: [],
+    note: parsed.data.note || undefined,
+  });
+  refresh(eventId);
+  return { ok: true };
+}
+
+export async function setGuestStatus(eventId: string, rsvpId: string, status: string) {
+  await own(eventId);
+  const st = z.enum(RSVP_STATUSES).parse(status);
+  if (!isId(rsvpId)) return;
+  await updateRsvp(eventId, rsvpId, { status: st });
+  refresh(eventId);
+}
+
+export async function deleteGuest(eventId: string, rsvpId: string) {
+  await own(eventId);
+  if (!isId(rsvpId)) return;
+  await deleteRsvp(eventId, rsvpId);
+  refresh(eventId);
+}
+
+// ---------- Services, plan ----------
+
+export async function toggleEventVendor(eventId: string, vendorId: string) {
+  await own(eventId);
+  if (!isId(vendorId) || !(await getVendor(vendorId))) return { ok: false };
+  await toggleSelectedVendor(eventId, vendorId);
+  refresh(eventId);
+  revalidatePath(`/vendors/${vendorId}`);
+  return { ok: true };
+}
+
+export async function requestPlanAction(eventId: string, plan: PlanId | null) {
+  await own(eventId);
+  if (plan !== null && (!PLAN_IDS.includes(plan) || plan === "free")) return;
+  await requestPlan(eventId, plan);
+  refresh(eventId);
+}
+
+// ---------- Budget & checklist ----------
+
+export async function addBudgetItem(eventId: string, formData: FormData) {
+  const { event } = await own(eventId);
+  const title = String(formData.get("title") ?? "").trim().slice(0, 100);
+  if (!title) return;
+  await updateEvent(eventId, {
+    budget: [...event.budget, { _id: newId(), title, planned: Math.max(0, Number(formData.get("planned")) || 0), spent: 0 }],
+  });
+  refresh(eventId);
+}
+
+export async function updateBudgetItem(eventId: string, itemId: string, field: "planned" | "spent", value: number) {
+  const { event } = await own(eventId);
+  const v = Math.max(0, Math.min(10_000_000, Number(value) || 0));
+  await updateEvent(eventId, { budget: event.budget.map((b) => (b._id === itemId ? { ...b, [field]: v } : b)) });
+  refresh(eventId);
+}
+
+export async function deleteBudgetItem(eventId: string, itemId: string) {
+  const { event } = await own(eventId);
+  await updateEvent(eventId, { budget: event.budget.filter((b) => b._id !== itemId) });
+  refresh(eventId);
+}
+
+export async function addTask(eventId: string, formData: FormData) {
+  const { event } = await own(eventId);
+  const title = String(formData.get("title") ?? "").trim().slice(0, 160);
+  if (!title) return;
+  const monthsBefore = Math.max(0, Math.min(24, Number(formData.get("monthsBefore")) || 0));
+  await updateEvent(eventId, { checklist: [...event.checklist, { _id: newId(), title, monthsBefore, done: false }] });
+  refresh(eventId);
+}
+
+export async function toggleTask(eventId: string, taskId: string) {
+  const { event } = await own(eventId);
+  await updateEvent(eventId, { checklist: event.checklist.map((c) => (c._id === taskId ? { ...c, done: !c.done } : c)) });
+  refresh(eventId);
+}
+
+export async function deleteTask(eventId: string, taskId: string) {
+  const { event } = await own(eventId);
+  await updateEvent(eventId, { checklist: event.checklist.filter((c) => c._id !== taskId) });
+  refresh(eventId);
+}
+
+// ---------- Album ----------
+
+export async function deletePhotoAction(eventId: string, photoId: string) {
+  await own(eventId);
+  if (!isId(photoId)) return;
+  const p = await deletePhoto(eventId, photoId);
+  if (p) await deleteLocalImage(p.url);
+  refresh(eventId);
+}

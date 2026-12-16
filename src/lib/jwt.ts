@@ -3,7 +3,7 @@ import { SignJWT, jwtVerify } from "jose";
 export const SESSION_COOKIE = "session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
-export type SessionRole = "couple" | "vendor" | "admin";
+export type SessionRole = "host" | "vendor" | "admin";
 export type Session = { userId: string; role: SessionRole; name: string };
 
 function secret() {
@@ -26,7 +26,7 @@ export async function verifySession(token: string | undefined): Promise<Session 
   try {
     const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
     const role = payload.role as SessionRole;
-    if (!payload.sub || !["couple", "vendor", "admin"].includes(role)) return null;
+    if (!payload.sub || !["host", "vendor", "admin"].includes(role)) return null;
     return { userId: payload.sub, role, name: String(payload.name ?? "") };
   } catch {
     return null;

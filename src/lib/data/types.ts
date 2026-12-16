@@ -1,16 +1,21 @@
-import type { L10n, PlanId, TemplateId } from "../config";
+import type { AgeGroup, BankId, EventType, L10n, PlanId, RsvpStatus, TemplateId } from "../config";
 
 // All documents are plain JSON: ids are 24-char hex strings, dates are ISO strings.
-export type Role = "couple" | "vendor" | "admin";
-export type VendorStatus = "draft" | "pending" | "approved" | "rejected";
-export type RsvpStatus = "pending" | "yes" | "no";
+// These types are the contract between the app and storage (data.json today, MongoDB later).
+
+export type Role = "host" | "vendor" | "admin";
+
+/** How the user signs in. "google" is reserved for later. */
+export type AuthProvider = { provider: "password" } | { provider: "google"; googleId: string };
 
 export interface UserDoc {
   _id: string;
   email: string;
-  passwordHash: string;
   name: string;
   role: Role;
+  /** Only for the "password" provider. */
+  passwordHash?: string;
+  providers: AuthProvider["provider"][];
   favorites: string[];
   isDemo?: boolean;
   createdAt: string;
@@ -25,6 +30,14 @@ export interface CategoryDoc {
   createdAt: string;
 }
 
+export type VendorStatus = "draft" | "pending" | "approved" | "rejected";
+
+export interface VendorService {
+  name: string;
+  price: number;
+  unit?: string;
+}
+
 export interface VendorDoc {
   _id: string;
   owner?: string;
@@ -32,16 +45,23 @@ export interface VendorDoc {
   category: string;
   city: string;
   priceFrom?: number;
+  priceTo?: number;
   capacity?: number;
+  short: L10n;
   description: L10n;
+  coverUrl?: string;
+  photos: string[];
+  services: VendorService[];
   address?: string;
   mapUrl?: string;
   phone?: string;
   whatsapp?: string;
   viber?: string;
-  photos: string[];
+  instagram?: string;
   status: VendorStatus;
   rejectReason?: string;
+  featured: boolean;
+  featuredRequested?: boolean;
   ratingAvg: number;
   ratingCount: number;
   isDemo: boolean;
@@ -60,18 +80,19 @@ export interface ReviewDoc {
   createdAt: string;
 }
 
-export interface ScheduleItem {
+export interface TimelineItem {
   time: string;
   title: string;
-  place: string;
-  mapUrl: string;
+  place?: string;
 }
+
 export interface BudgetItem {
   _id: string;
   title: string;
   planned: number;
   spent: number;
 }
+
 export interface ChecklistItem {
   _id: string;
   title: string;
@@ -79,42 +100,82 @@ export interface ChecklistItem {
   done: boolean;
 }
 
-export interface WeddingDoc {
+export interface PackageSettings {
+  basePrice: number;
+  includedAdults: number;
+  includedKids: number;
+  extraAdult: number;
+  extraKid: number;
+  /** Count "maybe" answers in the calculator. */
+  includeMaybe: boolean;
+  /** Children 0–3 don't count toward the kids limit. */
+  babiesFree: boolean;
+}
+
+export interface GiftFund {
+  enabled: boolean;
+  title?: string;
+  bank: BankId;
+  iban: string;
+  holder: string;
+}
+
+export interface EventDoc {
   _id: string;
   owner: string;
-  partner1: string;
-  partner2: string;
-  date?: string;
+  type: EventType;
+  title: string;
+  hosts: string;
+  date: string;
+  locationName: string;
+  address?: string;
+  mapUrl?: string;
+  message?: string;
+  timeline: TimelineItem[];
   template: TemplateId;
   coverUrl?: string;
-  welcomeText?: string;
-  schedule: ScheduleItem[];
-  rsvpDeadline?: string;
-  kulabaEnabled: boolean;
-  iban?: string;
-  bankName?: string;
-  accountHolder?: string;
   videoUrl?: string;
+  rsvpDeadline?: string;
+  gift: GiftFund;
+  package: PackageSettings;
   plan: PlanId;
   planRequest?: { plan: PlanId; requestedAt: string };
+  selectedVendors: string[];
   budget: BudgetItem[];
   checklist: ChecklistItem[];
+  /** Secret token for the read-only manager summary link. */
+  summaryToken: string;
+  isDemo?: boolean;
   createdAt: string;
 }
 
-export interface InvitationDoc {
+export interface RsvpMember {
+  name: string;
+  ageGroup: AgeGroup;
+}
+
+export interface RsvpDoc {
   _id: string;
-  wedding: string;
-  token: string;
-  guestName: string;
-  maxPeople: number;
+  event: string;
+  /** Random id kept in the guest's localStorage: one answer per device. Empty for host-added guests. */
+  deviceId?: string;
+  name: string;
+  ageGroup: AgeGroup;
   status: RsvpStatus;
-  attending: number;
-  message?: string;
-  respondedAt?: string;
-  giftAmount?: number;
-  giftMessage?: string;
-  giftAt?: string;
+  members: RsvpMember[];
+  note?: string;
+  /** Family / group tag set by the host; defaults to the guest's name. */
+  group?: string;
+  source: "guest" | "host";
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface PhotoDoc {
+  _id: string;
+  event: string;
+  url: string;
+  uploaderName?: string;
   createdAt: string;
 }
 
@@ -123,17 +184,19 @@ export interface Collections {
   categories: CategoryDoc;
   vendors: VendorDoc;
   reviews: ReviewDoc;
-  weddings: WeddingDoc;
-  invitations: InvitationDoc;
+  events: EventDoc;
+  rsvps: RsvpDoc;
+  photos: PhotoDoc;
 }
 export type CollectionName = keyof Collections;
 
 /** Equality, or one of: $in, $ne, $gte, $lte, $regex (always case-insensitive). Array fields match if they contain the value. */
-export type Cond = unknown | { $in?: unknown[]; $ne?: unknown; $gte?: number; $lte?: number; $regex?: string };
+export type Cond = unknown;
 export type Filter<T> = { [K in keyof T]?: Cond };
 export type Sort<T> = { [K in keyof T]?: 1 | -1 };
 export type NewDoc<T> = Omit<T, "_id" | "createdAt"> & { _id?: string; createdAt?: string };
 
+/** One collection. A MongoDB implementation of this interface can replace the JSON store later. */
 export interface Repo<T extends { _id: string }> {
   find(filter?: Filter<T>, opts?: { sort?: Sort<T>; limit?: number }): Promise<T[]>;
   findOne(filter: Filter<T>): Promise<T | null>;
@@ -145,4 +208,4 @@ export interface Repo<T extends { _id: string }> {
   remove(filter: Filter<T>): Promise<number>;
 }
 
-export type DB = { [K in CollectionName]: Repo<Collections[K]> };
+export type Store = { [K in CollectionName]: Repo<Collections[K]> };

@@ -1,57 +1,56 @@
-# Kulaba — wedding planning for Georgia
+# Kulaba — event planning & marketplace for Georgia
 
-A Next.js 16 + MongoDB MVP. It includes a vendor catalog, invitations with RSVP, a "სუფრისთვის კულაბა" (wedding fund), plans, a budget and a checklist. The product spec is in [MVP_SPEC.md](MVP_SPEC.md).
+Weddings, birthdays, christenings and other celebrations: invitations with smart RSVP, guest list,
+package calculator, a printable summary for the venue manager, a gift fund and a vendor marketplace.
+UI in Georgian (default), English and Russian. Spec: [MVP_SPEC.md](MVP_SPEC.md).
 
 ## Run locally (no database needed)
 
-1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env.local`. Fill in `JWT_SECRET`, and `ADMIN_EMAIL` / `ADMIN_PASSWORD` if you want an admin account. Leave `MONGODB_URI` empty.
-3. Run `npm run dev` and open http://localhost:3000.
+```bash
+npm install
+cp .env.example .env.local   # then set JWT_SECRET (and ADMIN_EMAIL / ADMIN_PASSWORD for the admin panel)
+npm run seed                 # optional: rebuild data/data.json with fresh Georgian mock data
+npm run dev
+```
 
-With `MONGODB_URI` empty, all data lives in **`data/data.json`**, which already contains mock data. To recreate the mock data, run `npm run seed`. To remove it, run `npm run seed:clear-demo`.
+Open http://localhost:3000 and use **დემო მასპინძელი** / **დემო ბიზნესი** on the sign-in page.
 
-### Mock accounts
+### Mock data
+`npm run seed` rewrites `data/data.json` and draws mock images into `public/mock/`:
+16 vendors in 6 categories, a host with two events (a wedding on the 100-guest plan and a
+child's birthday on the free plan, already at its 30-guest limit), 22 RSVPs with family members,
+reviews and album photos. Mock accounts end in `@kulaba.test`; their password is `DEMO_PASSWORD` in
+[scripts/seed.ts](scripts/seed.ts). The admin signs in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from the environment.
 
-The mock logins are `couple@kulaba.test` (a couple with a filled-in wedding and 8 guests), `vendor@kulaba.test` (a vendor whose profile waits for approval) and three more couples who left reviews. They all use the `DEMO_PASSWORD` set in `scripts/seed.ts`. The admin account comes from `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env.local`.
+## Data
+Every page and action goes through [src/lib/dataService.ts](src/lib/dataService.ts). Under it,
+[src/lib/data/store.ts](src/lib/data/store.ts) keeps everything in `data/data.json`:
 
-To open a guest invitation without logging in, go to http://localhost:3000/i/demo-beridze. Other guest codes are in `scripts/seed.ts`.
+| Where | Writes go to |
+|---|---|
+| Local (`npm run dev`) | `data/data.json` |
+| Vercel | server memory (read-only disk) — reset on every redeploy / cold start |
 
-## Storage drivers
+Moving to MongoDB later means replacing `store.ts` with a MongoDB implementation of the same `Repo` interface
+([src/lib/data/types.ts](src/lib/data/types.ts)); nothing else changes.
 
-All database access goes through `src/lib/data`, which picks the driver automatically:
-
-| Driver | When | Use for |
-|---|---|---|
-| `json` (`data/data.json`) | `MONGODB_URI` is empty | Local development, demos |
-| `mongo` (MongoDB via Mongoose) | `MONGODB_URI` is set | Production on Vercel |
-
-The JSON file can't be used on Vercel, because the server's disk there is read-only and isn't shared between instances.
+Photos: Cloudinary when its keys are set, otherwise `data/uploads/` (served at `/files/…`).
 
 ## Deploy to Vercel
-
-1. Create a free MongoDB Atlas cluster. Under Network Access, allow `0.0.0.0/0`, because Vercel's IP addresses change.
-2. Create a Cloudinary account and copy the cloud name, API key and API secret.
-3. Push this folder to GitHub, then import the repository in Vercel.
-4. In Vercel, add every key from `.env.example` under Settings → Environment Variables.
-5. Deploy. Then run `npm run seed` once from your computer, with `MONGODB_URI` pointing at Atlas. This also creates the mock accounts. Run `npm run seed:clear-demo` before going live.
+1. Import the GitHub repo in Vercel.
+2. Add `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, the `CLOUDINARY_*` keys and the `PLATFORM_*` bank details.
+3. Deploy. Remember: data changes on Vercel live in memory only until MongoDB is connected.
 
 ## Where things are
+- `src/app/(site)/` — pages with header and footer: landing, marketplace, vendor page, pricing, auth, host dashboard, vendor panel, admin
+- `src/app/invite/[eventId]` — public invitation with smart RSVP; `/album` — guest photo upload (PRO)
+- `src/app/summary/[token]` — read-only, printable summary for the venue manager
+- `src/app/actions/` — server actions (auth, events, rsvp, catalog, vendor, admin)
+- `src/lib/stats.ts` — guest counts by status and age, package calculator, free-plan limit
+- `src/lib/validation.ts` — name validation shared by the RSVP form and the server
+- `src/lib/i18n/` — ka / en / ru dictionaries
 
-| Area | Path |
-|---|---|
-| Brand name, plans and prices, cities, categories | `src/lib/config.ts` |
-| Translations (ka / en / ru) | `src/lib/i18n/{ka,en,ru}.ts` |
-| Data layer (JSON / MongoDB drivers) | `src/lib/data/*` |
-| Mongoose schemas (Mongo driver) | `src/models/index.ts` |
-| JWT auth (httpOnly cookie) and route protection | `src/lib/jwt.ts`, `src/lib/auth.ts`, `src/proxy.ts` |
-| Server actions | `src/app/actions/*` |
-| Couple dashboard | `src/app/dashboard/*` |
-| Public invitation page | `src/app/i/[token]` |
-| Vendor panel / admin panel | `src/app/vendor-panel`, `src/app/admin` |
-| Cloudinary signed uploads | `src/app/api/upload/sign`, `src/components/uploader.tsx` |
-
-## Notes
-
-- **Kulaba money flow:** guests transfer money straight to the couple's IBAN. No money passes through the platform, so no payment license is needed.
-- **Premium plans:** in the MVP the couple pays by bank transfer and the admin activates the plan under `/admin`.
-- **Uploads without Cloudinary:** if the Cloudinary keys are empty, the uploader asks for a pasted file URL instead.
+## Checks
+```bash
+npm run typecheck && npm run lint && npm run build
+```

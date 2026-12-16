@@ -1,57 +1,61 @@
-# Wedding planning platform: MVP spec
+# Event planning & marketplace platform: MVP spec (v2)
 
-Working name: **"Kulaba"** (placeholder, set in one config file). It's a Zola-style platform adapted to Georgia.
+Working name: **"Kulaba"** (set in `src/lib/config.ts`). It's a Zola-style platform for Georgian weddings, birthdays and other celebrations.
 
-## Stack
-- Next.js (App Router) + TypeScript + Tailwind + shadcn/ui, deployed on Vercel
-- MongoDB Atlas via Mongoose
-- Auth: email + password, JWT in an httpOnly cookie (Google sign-in later)
-- Media: Cloudinary (vendor galleries, invitation cover photos, premium videos)
-- i18n: Georgian (default), English, Russian
-- Style: elegant and light, with cream/ivory, gold accents and serif headings
-- Secrets go in `.env.local`. `.env.example` lists the keys: `MONGODB_URI`, `JWT_SECRET`, `CLOUDINARY_*`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`
+## Stack and data
+- Next.js 16 (App Router) + TypeScript + Tailwind + shadcn/ui, ready for Vercel.
+- **No database yet.** All reads and writes go through `src/lib/dataService.ts`. Under it sits a storage adapter (`src/lib/data/store.ts`) that keeps everything in `data/data.json`:
+  - Locally, changes are written to that file.
+  - On Vercel the disk is read-only, so changes live in server memory and reset when the app redeploys or restarts.
+  - MongoDB will replace the adapter later; UI and actions won't change.
+- Auth: email + password, JWT in an httpOnly cookie, plus one-click demo sign-in. User types already allow a Google provider later.
+- Languages: Georgian is the default; English and Russian are kept.
+- Look: cream background, white cards, gold/champagne with sage and terracotta accents, mobile-first.
 
 ## Roles
-| Role | How created | Can do |
-|---|---|---|
-| Couple | Sign up | One wedding per account (shared login), invitations, RSVPs, kulaba, favorites, reviews, budget, checklist |
-| Vendor | Sign up | Edit own profile. The listing is public only after admin approval. Listing is free |
-| Admin | Seed script (email from .env) | Approve vendors, hide reviews, activate premium plans, manage categories |
+- **Host:** creates any number of events, manages guests, the package calculator, budget, checklist and selected services.
+- **Vendor:** edits their own business page. It's listed only after admin approval. Can request paid "featured" placement.
+- **Admin:** approves vendors, turns on featured placement and paid event plans, hides reviews, manages categories.
 
-## Vendor catalog
-- Categories (admin can add more): restaurants/banquet halls, beauty salons, flower shops, handmade candles, handmade crowns, photographers, videographers, civil ceremony venues (Public Service Hall), photo-shoot locations, music/bands, dresses and suits, cakes, decor
-- Profile: photo gallery, starting price ("from X₾"), description in ka/en/ru (ka required), city/region, address + Google Maps, guest capacity (venues), phone + WhatsApp + Viber links
-- Filters: city/region, price range, guest capacity, text search
-- Couples can save favorites
-- Reviews: any logged-in couple can post a 1–5 rating + text. Admin can hide reviews
+## Event types
+Wedding, birthday (including children's), christening / engagement, other. The gift block is called "თაფლობის თვის ყულაბა" for weddings and "საჩუქრის ყულაბა" for others; the host can rename it.
 
-## Invitations and RSVP
-- The couple sets up their wedding: names, date, template (3–4 designs), cover photo, venue/map links, event schedule (e.g. church 14:00, reception 18:00), RSVP deadline
-- **One personal link per invitation.** It covers a guest or family with "up to N people". The couple sends it through WhatsApp/Viber/Messenger
-- RSVP: coming / not coming, number of people (≤ N), message to the couple. Guests can change the answer until the deadline
-- Dashboard: totals (invited / coming / declined / no answer / headcount), messages, Excel export
+## Public invitation: `/invite/:eventId` (one link per event)
+- Shows the title, date and time, place with a map button, the host's message and the timeline (წვეულების განრიგი).
+- Gift block: bank (TBC / Bank of Georgia), IBAN and holder, with a "ანგარიშის კოპირება" button and a confirmation toast.
+- Smart RSVP:
+  - First and last name are required: at least 2 words, letters only (Georgian, Latin or Cyrillic), with gibberish and repeated characters blocked.
+  - Status: მოვდივარ / ალბათ მოვალ / არ მოვდივარ.
+  - "+ ოჯახის წევრის / სტუმრის დამატება": up to 5 more people, each with a name and an age group (adult, child 0–3, child 4–10, teen 11+).
+  - Optional note. There is no allergens field.
+  - Duplicate protection: a device id is kept in localStorage, so a second submission from the same device updates the earlier answer.
+- PRO events also show a shared photo album with a QR code, where guests upload photos.
+- Carpooling: not in this version.
 
-## Kulaba (wedding fund)
-- Shown on every invitation: the couple's IBAN (+ bank name, account holder) with a copy button. Guests transfer from their own bank app, and no money passes through the platform
-- Optional: a guest can note "I sent X₾" + a wish. This is unverified and only the couple sees it
+## Host dashboard: `/dashboard`
+- An event list and an event switcher; each event has its own settings, link and data.
+- KPI cards: confirmed, maybe, declined, total adults, total children (by age group).
+- Guest table: filters by status, age group and search. Columns: name, family/group tag, status, age group, note, time.
+- Manual guest entry, status change and one-click delete. Excel export.
+- Package calculator:
+  - Inputs: base price, included adults and children, price per extra adult and child, and a switch to count "maybe" answers.
+  - The total updates live. A warning banner appears when the limit is exceeded, or when only 2 or fewer places are left.
+- Printable summary for the venue manager: headcount, children by age, timeline and selected services. It can be shared through a read-only link.
+- PRO tabs: shared photo album (QR and gallery) and automatic reminders (preview only).
+- Also kept from v1: budget, checklist, selected services ("დაამატე ჩემს ღონისძიებაში"), favorite vendors.
 
-## Plans (one-time payment per wedding)
-| Plan | Invitation links | Video upload | Price |
+## Plans (one-time payment per event)
+| Plan | Guests | PRO (album, video, reminders) | Price |
 |---|---|---|---|
-| Free | 20 | — | 0₾ |
+| Free | 30 people | — | 0₾ |
 | Premium 100 | 100 | ✓ | 49₾ |
 | Premium 250 | 250 | ✓ | 89₾ |
 | Unlimited | ∞ | ✓ | 129₾ |
 
-- Payment for the MVP: the couple pays by bank transfer and the admin activates the plan in the admin panel. A payment gateway comes later
-- Premium: the couple uploads a favorite video (Cloudinary) that plays on the invitation
+The count includes every person in "attending" and "maybe" answers, family members too. RSVPs past the limit are still accepted, but the host sees only the first 30 people until they upgrade. Payment is a bank transfer that the admin confirms.
 
-## Planning tools
-- Budget: categories with planned and spent amounts in ₾, plus totals
-- Checklist: Georgian wedding tasks pre-filled by month before the wedding. Tasks can be ticked, edited and added
-
-## Seed
-- `npm run seed` creates the admin, the categories and fictional demo vendors. Demo vendors are flagged and can be removed with `npm run seed:clear-demo`
-
-## Later (not MVP)
-Google sign-in, BOG/TBC payment gateway, paid "featured" vendor placement, email/SMS sending, partner second login, online booking.
+## Marketplace
+- Categories: restaurants & venues, kids entertainment centers, flowers & decor, handmade candles & wedding accessories, beauty salons, photo & video. Admin can add more.
+- Vendor cards show the cover, title, category, price range, short description and a "დეტალურად / არჩევა" button.
+- Vendor mini-page: gallery, list of services with prices, contact buttons, "დაამატე ჩემს ღონისძიებაში", reviews, favorite.
+- "ბიზნესისთვის" page: free basic listing vs. paid featured placement.

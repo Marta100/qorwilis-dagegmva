@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession, type SessionRole } from "@/lib/jwt";
 
 const PROTECTED: { prefix: string; role: SessionRole }[] = [
-  { prefix: "/dashboard", role: "couple" },
+  { prefix: "/dashboard", role: "host" },
   { prefix: "/vendor-panel", role: "vendor" },
   { prefix: "/admin", role: "admin" },
 ];

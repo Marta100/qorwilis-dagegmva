@@ -10,6 +10,12 @@
   --font-sans: var(--font-geo-sans), var(--font-inter), system-ui, sans-serif;
   --font-heading: var(--font-geo-serif), var(--font-cormorant), Georgia, serif;
   --color-gold: var(--gold);
+  --color-champagne: var(--champagne);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-soft: var(--terracotta-soft);
+  --color-amber-soft: var(--amber-soft);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,34 +55,41 @@
 }
 
 :root {
-  --background: oklch(0.985 0.008 85);
+  /* Warm cream background, white cards, champagne gold with sage and terracotta accents. */
+  --background: oklch(0.972 0.016 84);
   --foreground: oklch(0.27 0.025 55);
-  --card: oklch(0.995 0.004 85);
+  --card: oklch(1 0 0);
   --card-foreground: oklch(0.27 0.025 55);
-  --popover: oklch(0.995 0.004 85);
+  --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.27 0.025 55);
-  --primary: oklch(0.46 0.075 60);
-  --primary-foreground: oklch(0.985 0.008 85);
-  --secondary: oklch(0.95 0.02 85);
+  --primary: oklch(0.52 0.085 72);
+  --primary-foreground: oklch(0.99 0.005 85);
+  --secondary: oklch(0.945 0.025 85);
   --secondary-foreground: oklch(0.32 0.04 60);
-  --muted: oklch(0.955 0.012 80);
+  --muted: oklch(0.955 0.014 82);
   --muted-foreground: oklch(0.5 0.025 60);
-  --accent: oklch(0.93 0.035 85);
+  --accent: oklch(0.935 0.035 85);
   --accent-foreground: oklch(0.32 0.04 60);
-  --destructive: oklch(0.55 0.2 27);
-  --border: oklch(0.9 0.018 80);
-  --input: oklch(0.88 0.02 80);
+  --destructive: oklch(0.55 0.17 30);
+  --border: oklch(0.9 0.02 82);
+  --input: oklch(0.87 0.022 80);
   --ring: oklch(0.72 0.1 80);
-  --gold: oklch(0.72 0.12 80);
+  --gold: oklch(0.74 0.11 80);
+  --champagne: oklch(0.93 0.04 85);
+  --sage: oklch(0.55 0.07 150);
+  --sage-soft: oklch(0.93 0.035 150);
+  --terracotta: oklch(0.58 0.13 40);
+  --terracotta-soft: oklch(0.94 0.035 40);
+  --amber-soft: oklch(0.95 0.06 88);
   --chart-1: oklch(0.72 0.12 80);
-  --chart-2: oklch(0.46 0.075 60);
-  --chart-3: oklch(0.6 0.08 20);
-  --chart-4: oklch(0.65 0.06 150);
+  --chart-2: oklch(0.52 0.085 72);
+  --chart-3: oklch(0.58 0.13 40);
+  --chart-4: oklch(0.55 0.07 150);
   --chart-5: oklch(0.5 0.03 60);
-  --radius: 0.75rem;
+  --radius: 0.9rem;
   --sidebar: oklch(0.975 0.01 85);
   --sidebar-foreground: oklch(0.27 0.025 55);
-  --sidebar-primary: oklch(0.46 0.075 60);
+  --sidebar-primary: oklch(0.52 0.085 72);
   --sidebar-primary-foreground: oklch(0.985 0.008 85);
   --sidebar-accent: oklch(0.93 0.035 85);
   --sidebar-accent-foreground: oklch(0.32 0.04 60);
@@ -159,14 +172,40 @@
   --tpl-accent: oklch(0.55 0.1 10);
   --tpl-text: oklch(0.3 0.03 20);
 }
+.tpl-kids {
+  background:
+    radial-gradient(circle at 10% 15%, oklch(0.9 0.08 90 / 0.8) 0 40px, transparent 41px),
+    radial-gradient(circle at 90% 25%, oklch(0.88 0.07 200 / 0.7) 0 30px, transparent 31px),
+    radial-gradient(circle at 80% 90%, oklch(0.9 0.07 20 / 0.7) 0 50px, transparent 51px),
+    oklch(0.985 0.012 90);
+  --tpl-accent: oklch(0.58 0.14 40);
+  --tpl-text: oklch(0.3 0.04 50);
+}
 .tpl-frame {
   border: 1px solid var(--tpl-accent);
   outline: 1px solid color-mix(in oklch, var(--tpl-accent) 40%, transparent);
   outline-offset: 6px;
   color: var(--tpl-text);
 }
-.tpl-georgian .tpl-frame {
+.tpl-georgian .tpl-kids {
+  background:
+    radial-gradient(circle at 10% 15%, oklch(0.9 0.08 90 / 0.8) 0 40px, transparent 41px),
+    radial-gradient(circle at 90% 25%, oklch(0.88 0.07 200 / 0.7) 0 30px, transparent 31px),
+    radial-gradient(circle at 80% 90%, oklch(0.9 0.07 20 / 0.7) 0 50px, transparent 51px),
+    oklch(0.985 0.012 90);
+  --tpl-accent: oklch(0.58 0.14 40);
+  --tpl-text: oklch(0.3 0.04 50);
+}
+.tpl-frame {
   border-width: 3px;
   border-style: double;
 }
 .tpl-accent { color: var(--tpl-accent); }
+
+/* Print: only the element marked .print-area is printed. */
+@media print {
+  @page { margin: 14mm; }
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none !important; border: 0 !important; }
+}

@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local JSON database: temp files
 data/*.tmp
+
+# uploaded photos (local storage when Cloudinary is not configured)
+/data/uploads/

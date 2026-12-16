@@ -1,51 +1,51 @@
 import ExcelJS from "exceljs";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { getSession } from "@/lib/auth";
-import { getDb } from "@/lib/data";
+import { getOwnedEvent, isId, listRsvps } from "@/lib/dataService";
 import { getI18n } from "@/lib/i18n/server";
+import { flattenGuests, guestStats, visibleRows } from "@/lib/stats";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const session = await getSession();
-  if (!session || session.role !== "couple") return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const db = await getDb();
+  if (!session || session.role !== "host") return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const eventId = request.nextUrl.searchParams.get("event") ?? "";
+  const event = isId(eventId) ? await getOwnedEvent(session.userId, eventId) : null;
+  if (!event) return NextResponse.json({ error: "not_found" }, { status: 404 });
   const { t } = await getI18n();
-  const w = await db.weddings.findOne({ owner: session.userId });
-  if (!w) return NextResponse.json({ error: "not_found" }, { status: 404 });
-  const invs = await db.invitations.find({ wedding: w._id }, { sort: { guestName: 1 } });
+  const { rows } = visibleRows(flattenGuests(await listRsvps(eventId)), event.plan);
+  const stats = guestStats(rows);
 
-  const statusLabel = { yes: t.guests.statusYes, no: t.guests.statusNo, pending: t.guests.statusPending };
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet(t.dash.guests);
+  const ws = wb.addWorksheet(t.guests.title.slice(0, 31));
   ws.columns = [
-    { header: t.guests.colGuest, key: "guest", width: 30 },
+    { header: t.guests.colName, key: "name", width: 30 },
+    { header: t.guests.colGroup, key: "group", width: 26 },
     { header: t.guests.colStatus, key: "status", width: 14 },
-    { header: t.guests.colPeople, key: "attending", width: 10 },
-    { header: t.guests.maxPeople, key: "max", width: 12 },
-    { header: t.guests.colMessage, key: "message", width: 40 },
-    { header: t.invite.giftAmount, key: "gift", width: 12 },
-    { header: t.invite.giftMessage, key: "giftMessage", width: 40 },
+    { header: t.guests.colAge, key: "age", width: 16 },
+    { header: t.guests.colNote, key: "note", width: 40 },
+    { header: t.guests.colTime, key: "at", width: 20 },
   ];
   ws.getRow(1).font = { bold: true };
-  for (const i of invs) {
+  for (const r of rows) {
     ws.addRow({
-      guest: i.guestName,
-      status: statusLabel[i.status],
-      attending: i.status === "yes" ? i.attending : 0,
-      max: i.maxPeople,
-      message: i.message ?? "",
-      gift: i.giftAmount ?? "",
-      giftMessage: i.giftMessage ?? "",
+      name: r.name,
+      group: r.group,
+      status: t.statuses[r.status],
+      age: t.ageGroups[r.ageGroup],
+      note: r.note ?? "",
+      at: new Date(r.at).toLocaleString("en-GB", { timeZone: "Asia/Tbilisi" }),
     });
   }
-  const total = invs.reduce((n, i) => n + (i.status === "yes" ? i.attending : 0), 0);
   ws.addRow({});
-  ws.addRow({ guest: t.dash.statHeadcount, attending: total }).font = { bold: true };
+  ws.addRow({ name: t.kpi.confirmed, group: stats.byStatus.yes }).font = { bold: true };
+  ws.addRow({ name: t.kpi.adults, group: stats.adultsYes });
+  ws.addRow({ name: t.kpi.kids, group: stats.kidsYes });
 
   const buffer = await wb.xlsx.writeBuffer();
   return new NextResponse(buffer as ArrayBuffer, {
     headers: {
       "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "content-disposition": `attachment; filename="guests.xlsx"`,
+      "content-disposition": `attachment; filename="guests-${eventId.slice(-6)}.xlsx"`,
       "cache-control": "no-store",
     },
   });

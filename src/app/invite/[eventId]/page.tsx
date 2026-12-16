@@ -1,0 +1,165 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { BRAND, LOCALES, PLANS } from "@/lib/config";
+import { getEvent, isId } from "@/lib/dataService";
+import { fmt, formatDate } from "@/lib/i18n";
+import { getI18n } from "@/lib/i18n/server";
+import { setLanguage } from "@/app/actions/auth";
+import { formatEventDate, fundTitle, googleCalendarUrl, mapLink, youtubeId } from "@/lib/event-utils";
+import { RsvpForm } from "@/components/rsvp-form";
+import { CopyButton } from "@/components/copy-button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export async function generateMetadata({ params }: PageProps<"/invite/[eventId]">): Promise<Metadata> {
+  const { eventId } = await params;
+  const e = isId(eventId) ? await getEvent(eventId) : null;
+  return e ? { title: e.title, description: e.message?.slice(0, 160), robots: { index: false } } : {};
+}
+
+export default async function InvitePage({ params }: PageProps<"/invite/[eventId]">) {
+  const { eventId } = await params;
+  if (!isId(eventId)) notFound();
+  const [{ t, locale }, e] = await Promise.all([getI18n(), getEvent(eventId)]);
+  if (!e) notFound();
+
+  const { date, time } = formatEventDate(e.date, locale);
+  const map = mapLink(e);
+  const pro = PLANS[e.plan].pro;
+  const video = pro ? youtubeId(e.videoUrl) : null;
+  // eslint-disable-next-line react-hooks/purity -- server component, rendered per request
+  const closed = !!e.rsvpDeadline && new Date(e.rsvpDeadline).getTime() < Date.now();
+
+  return (
+    <div className={cn("min-h-screen px-3 py-6 sm:py-10", `tpl-${e.template}`)}>
+      <div className="mx-auto max-w-xl space-y-5">
+        <form action={setLanguage} className="flex justify-end gap-1 text-xs">
+          {LOCALES.map((l) => (
+            <button key={l} name="lang" value={l} aria-pressed={l === locale} className={cn("rounded-full px-2 py-1 uppercase", l === locale ? "bg-foreground/80 text-background" : "opacity-60 hover:opacity-100")}>
+              {l}
+            </button>
+          ))}
+        </form>
+
+        {/* Header card */}
+        <section className="overflow-hidden rounded-[2rem] bg-card/85 shadow-xl backdrop-blur">
+          {e.coverUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={e.coverUrl} alt="" className="aspect-[16/10] w-full object-cover" />
+          )}
+          <div className="p-3">
+            <div className="tpl-frame rounded-[1.5rem] px-6 py-8 text-center">
+              <p className="text-xs uppercase tracking-[0.35em] tpl-accent">{t.eventTypes[e.type]} · {t.invite.invited}</p>
+              {e.hosts && <p className="mt-4 font-heading text-4xl font-semibold leading-tight sm:text-5xl">{e.hosts}</p>}
+              <h1 className={cn("font-heading font-semibold", e.hosts ? "mt-2 text-lg opacity-80" : "mt-4 text-3xl")}>{e.title}</h1>
+              <div className="mx-auto my-6 flex items-center justify-center gap-3 tpl-accent">
+                <span className="h-px w-10 bg-current opacity-50" />❦<span className="h-px w-10 bg-current opacity-50" />
+              </div>
+              <div className="grid gap-4 text-sm sm:grid-cols-2">
+                <div>
+                  <p className="text-xs uppercase tracking-widest opacity-60">{t.invite.when}</p>
+                  <p className="mt-1 font-medium capitalize">{date}</p>
+                  <p className="text-2xl font-semibold tpl-accent">{time}</p>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-widest opacity-60">{t.invite.where}</p>
+                  <p className="mt-1 font-medium">{e.locationName}</p>
+                  {e.address && <p className="opacity-75">{e.address}</p>}
+                </div>
+              </div>
+              <div className="mt-6 flex flex-wrap justify-center gap-2">
+                {map && (
+                  <a href={map} target="_blank" rel="noopener noreferrer" className={buttonVariants({ className: "h-10 rounded-full px-5" })}>
+                    {t.invite.openMap}
+                  </a>
+                )}
+                <a href={googleCalendarUrl(e)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "h-10 rounded-full bg-card px-5" })}>
+                  📅 {t.invite.addToCalendar}
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {e.message && (
+          <section className="rounded-[2rem] bg-card/85 p-6 text-center shadow-lg backdrop-blur">
+            <p className="whitespace-pre-line font-heading text-lg leading-relaxed">“{e.message}”</p>
+          </section>
+        )}
+
+        {video && (
+          <section className="overflow-hidden rounded-[2rem] bg-card/85 shadow-lg">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${video}`}
+              title={e.title}
+              className="aspect-video w-full"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </section>
+        )}
+
+        {e.timeline.length > 0 && (
+          <section className="rounded-[2rem] bg-card/85 p-6 shadow-lg backdrop-blur">
+            <h2 className="mb-5 text-center font-heading text-2xl font-semibold">{t.invite.timeline}</h2>
+            <ol className="relative space-y-5 border-l-2 border-dashed border-[color:var(--tpl-accent)]/40 pl-6">
+              {e.timeline.map((item, i) => (
+                <li key={i} className="relative">
+                  <span className="absolute -left-[2.05rem] top-0.5 flex size-5 items-center justify-center rounded-full bg-[color:var(--tpl-accent)] text-[10px] text-white">◆</span>
+                  <p className="text-lg font-semibold tpl-accent">{item.time}</p>
+                  <p className="font-medium">{item.title}</p>
+                  {item.place && <p className="text-sm opacity-70">{item.place}</p>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {/* RSVP */}
+        <section id="rsvp" className="rounded-[2rem] bg-card/90 p-6 shadow-lg backdrop-blur">
+          <h2 className="text-center font-heading text-2xl font-semibold">{t.rsvp.title}</h2>
+          {e.rsvpDeadline && !closed && (
+            <p className="mb-5 mt-1 text-center text-sm opacity-70">{fmt(t.invite.deadline, { date: formatDate(e.rsvpDeadline, locale) })}</p>
+          )}
+          <div className="mt-4">
+            <RsvpForm eventId={e._id} closed={closed} />
+          </div>
+        </section>
+
+        {/* Gift fund */}
+        {e.gift.enabled && e.gift.iban && (
+          <section className="rounded-[2rem] border-2 border-gold/50 bg-gradient-to-br from-champagne to-card p-6 text-center shadow-lg">
+            <p className="text-4xl">🏺</p>
+            <h2 className="mt-2 font-heading text-2xl font-semibold">{fundTitle(e, t)}</h2>
+            <p className="mx-auto mt-2 max-w-sm text-sm opacity-80">{t.invite.fundText}</p>
+            <div className="mx-auto mt-5 max-w-sm rounded-2xl bg-card p-4 text-left shadow-sm">
+              <p className="text-xs text-muted-foreground">{t.banks[e.gift.bank]}</p>
+              <p className="mt-1 break-all font-mono text-lg font-semibold tracking-wide">{e.gift.iban.replace(/(.{4})/g, "$1 ").trim()}</p>
+              {e.gift.holder && (
+                <p className="mt-1 text-sm">
+                  <span className="text-muted-foreground">{t.invite.holder}:</span> {e.gift.holder}
+                </p>
+              )}
+            </div>
+            <CopyButton text={e.gift.iban} label={`📋 ${t.invite.copyIban}`} toastText={t.invite.ibanCopied} className="mt-4 h-11 px-6" />
+          </section>
+        )}
+
+        {pro && (
+          <section className="rounded-[2rem] bg-card/85 p-6 text-center shadow-lg">
+            <h2 className="font-heading text-xl font-semibold">📸 {t.invite.album}</h2>
+            <p className="mt-1 text-sm opacity-75">{t.invite.albumText}</p>
+            <Link href={`/invite/${e._id}/album`} className={buttonVariants({ variant: "outline", className: "mt-4 h-10 rounded-full bg-card px-5" })}>
+              {t.invite.albumOpen}
+            </Link>
+          </section>
+        )}
+
+        <p className="pb-4 text-center text-xs opacity-60">
+          <Link href="/" className="hover:underline">{fmt(t.invite.poweredBy, { brand: BRAND.name })}</Link>
+        </p>
+      </div>
+    </div>
+  );
+}

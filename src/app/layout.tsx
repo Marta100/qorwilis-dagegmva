@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { Noto_Sans_Georgian, Noto_Serif_Georgian, Inter, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { BRAND } from "@/lib/config";
+import { DICTS } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { I18nProvider } from "@/lib/i18n/client";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { ToastProvider } from "@/components/toast";
 
 const geoSans = Noto_Sans_Georgian({ variable: "--font-geo-sans", subsets: ["georgian", "latin"] });
 const geoSerif = Noto_Serif_Georgian({ variable: "--font-geo-serif", subsets: ["georgian", "latin"] });
@@ -17,10 +17,11 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: { default: `${BRAND.name} — ქორწილის დაგეგმვა`, template: `%s · ${BRAND.name}` },
-  description: "ქორწილის დაგეგმვა: კომპანიები, ხელნაკეთი ნივთები, მოსაწვევები, RSVP და სუფრისთვის კულაბა.",
+  title: { default: `${BRAND.name} — ${DICTS.ka.meta.title}`, template: `%s · ${BRAND.name}` },
+  description: DICTS.ka.meta.description,
 };
 
+// Header and footer live in the (site) route group; the public invitation has its own clean layout.
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { locale } = await getI18n();
   return (
@@ -28,11 +29,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang={locale}
       className={`${geoSans.variable} ${geoSerif.variable} ${inter.variable} ${cormorant.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-full flex-col">
         <I18nProvider locale={locale}>
-          <SiteHeader />
-          <main className="flex-1">{children}</main>
-          <SiteFooter />
+          <ToastProvider>{children}</ToastProvider>
         </I18nProvider>
       </body>
     </html>

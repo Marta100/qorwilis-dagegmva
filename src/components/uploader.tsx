@@ -3,104 +3,85 @@ import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
-const MAX = { image: 10 * 1024 * 1024, video: 100 * 1024 * 1024 };
+/** Shrinks a photo to at most `max` px on its long side and re-encodes it as JPEG. */
+async function shrink(file: File, max = 1600): Promise<Blob> {
+  if (file.type === "image/gif") return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return await new Promise((res) => canvas.toBlob((b) => res(b ?? file), "image/jpeg", 0.85));
+  } catch {
+    return file; // e.g. HEIC the browser can't decode: send as is and let the server decide.
+  }
+}
 
-/** Uploads straight from the browser to Cloudinary. Falls back to pasting a URL when Cloudinary isn't configured. */
-export function Uploader({ kind, onUploaded }: { kind: "image" | "video"; onUploaded: (url: string) => void }) {
+/**
+ * Picks one or more photos, shrinks them and posts each to `endpoint`
+ * (default /api/upload). Calls onUploaded with the stored URL.
+ */
+export function ImageUploader({
+  onUploaded,
+  endpoint = "/api/upload",
+  extra,
+  multiple = false,
+  label,
+  className,
+}: {
+  onUploaded: (url: string) => void;
+  endpoint?: string;
+  extra?: Record<string, string>;
+  multiple?: boolean;
+  label?: string;
+  className?: string;
+}) {
   const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
-  const [progress, setProgress] = useState<number | null>(null);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState("");
-  const [fallback, setFallback] = useState(false);
-  const [url, setUrl] = useState("");
 
-  async function upload(file: File) {
+  async function upload(files: File[]) {
     setError("");
-    if (file.size > MAX[kind]) return setError(t.upload.tooBig);
-    const res = await fetch("/api/upload/sign", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind }),
-    });
-    if (res.status === 501) return setFallback(true);
-    if (!res.ok) return setError(t.common.error);
-    const sig = (await res.json()) as { url: string; apiKey: string; timestamp: number; folder: string; signature: string };
-
-    const form = new FormData();
-    form.append("file", file);
-    form.append("api_key", sig.apiKey);
-    form.append("timestamp", String(sig.timestamp));
-    form.append("folder", sig.folder);
-    form.append("signature", sig.signature);
-
-    // XHR instead of fetch to get upload progress for large videos.
-    await new Promise<void>((resolve) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open("POST", sig.url);
-      xhr.upload.onprogress = (e) => e.lengthComputable && setProgress(Math.round((e.loaded / e.total) * 100));
-      xhr.onload = () => {
-        setProgress(null);
-        try {
-          const data = JSON.parse(xhr.responseText) as { secure_url?: string };
-          if (xhr.status < 300 && data.secure_url) onUploaded(data.secure_url);
-          else setError(t.common.error);
-        } catch {
-          setError(t.common.error);
-        }
-        resolve();
-      };
-      xhr.onerror = () => {
-        setProgress(null);
-        setError(t.common.error);
-        resolve();
-      };
-      setProgress(0);
-      xhr.send(form);
-    });
-  }
-
-  if (fallback) {
-    return (
-      <div className="space-y-1.5">
-        <p className="text-xs text-muted-foreground">{t.upload.notConfigured}</p>
-        <div className="flex gap-2">
-          <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t.upload.pasteUrl} />
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              if (/^https:\/\//.test(url)) {
-                onUploaded(url);
-                setUrl("");
-              }
-            }}
-          >
-            {t.upload.useUrl}
-          </Button>
-        </div>
-      </div>
-    );
+    setProgress({ done: 0, total: files.length });
+    for (const [i, file] of files.entries()) {
+      const body = new FormData();
+      body.append("file", new File([await shrink(file)], "photo.jpg", { type: file.type === "image/gif" ? "image/gif" : "image/jpeg" }));
+      for (const [k, v] of Object.entries(extra ?? {})) body.append(k, v);
+      const res = await fetch(endpoint, { method: "POST", body }).catch(() => null);
+      const data = (await res?.json().catch(() => ({}))) as { url?: string; error?: string } | undefined;
+      if (res?.ok && data?.url) onUploaded(data.url);
+      else {
+        const code = data?.error as keyof typeof t.upload.errors | undefined;
+        setError(code && code in t.upload.errors ? t.upload.errors[code] : t.common.error);
+        break;
+      }
+      setProgress({ done: i + 1, total: files.length });
+    }
+    setProgress(null);
   }
 
   return (
-    <div className="space-y-1">
+    <div className={className}>
       <input
         ref={input}
         type="file"
-        accept={kind === "video" ? "video/*" : "image/*"}
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        multiple={multiple}
         className="hidden"
         onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) void upload(f);
+          const files = Array.from(e.target.files ?? []).slice(0, 10);
+          if (files.length) void upload(files);
           e.target.value = "";
         }}
       />
       <Button type="button" variant="outline" disabled={progress !== null} onClick={() => input.current?.click()}>
-        {progress !== null ? fmt(t.upload.uploading, { p: progress }) : `⬆ ${t.upload.upload}`}
+        {progress ? fmt(t.upload.uploading, { done: progress.done, total: progress.total }) : `⬆ ${label ?? t.upload.upload}`}
       </Button>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
     </div>
   );
 }
