@@ -15,8 +15,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 
 export const STATUS_STYLE: Record<RsvpStatus, string> = {
-  yes: "bg-sage-soft text-[color-mix(in_oklch,var(--sage),black_25%)] border-sage/40",
-  maybe: "bg-amber-soft text-primary border-gold/50",
+  yes: "bg-sage-soft text-sage-ink border-sage/40",
   no: "bg-terracotta-soft text-terracotta border-terracotta/40",
 };
 

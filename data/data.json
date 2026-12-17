@@ -77,8 +77,7 @@
       "icon": "🍷",
       "name": {
         "ka": "რესტორნები და დარბაზები",
-        "en": "Restaurants & venues",
-        "ru": "Рестораны и залы"
+        "en": "Restaurants & venues"
       },
       "order": 0,
       "createdAt": "2026-09-17T20:30:46.041Z"
@@ -89,8 +88,7 @@
       "icon": "🎈",
       "name": {
         "ka": "ბავშვთა გასართობი ცენტრები",
-        "en": "Kids entertainment centers",
-        "ru": "Детские развлекательные центры"
+        "en": "Kids entertainment centers"
       },
       "order": 1,
       "createdAt": "2026-09-17T20:30:46.042Z"
@@ -101,8 +99,7 @@
       "icon": "💐",
       "name": {
         "ka": "ყვავილების მაღაზიები და დეკორი",
-        "en": "Flowers & decor",
-        "ru": "Цветы и декор"
+        "en": "Flowers & decor"
       },
       "order": 2,
       "createdAt": "2026-09-17T20:30:46.042Z"
@@ -113,8 +110,7 @@
       "icon": "🕯️",
       "name": {
         "ka": "ხელნაკეთი სანთლები და საქორწილო აქსესუარები",
-        "en": "Handmade candles & wedding accessories",
-        "ru": "Свечи ручной работы и свадебные аксессуары"
+        "en": "Handmade candles & wedding accessories"
       },
       "order": 3,
       "createdAt": "2026-09-17T20:30:46.042Z"
@@ -125,8 +121,7 @@
       "icon": "👰",
       "name": {
         "ka": "საქორწილო კაბების მაღაზიები",
-        "en": "Bridal & wedding dress shops",
-        "ru": "Свадебные салоны"
+        "en": "Bridal & wedding dress shops"
       },
       "order": 4,
       "createdAt": "2026-09-17T20:30:46.042Z"
@@ -137,8 +132,7 @@
       "icon": "💄",
       "name": {
         "ka": "სილამაზის სალონები",
-        "en": "Beauty salons",
-        "ru": "Салоны красоты"
+        "en": "Beauty salons"
       },
       "order": 5,
       "createdAt": "2026-09-17T20:30:46.042Z"
@@ -149,8 +143,7 @@
       "icon": "📷",
       "name": {
         "ka": "ფოტო და ვიდეო",
-        "en": "Photo & video",
-        "ru": "Фото и видео"
+        "en": "Photo & video"
       },
       "order": 6,
       "createdAt": "2026-09-17T20:30:46.042Z"
@@ -167,13 +160,11 @@
       "capacity": 300,
       "short": {
         "ka": "ღია ეზო ვენახის ხედით და ქართული სუფრა.",
-        "en": "Open courtyard with vineyard views and a Georgian feast.",
-        "ru": "Открытый двор с видом на виноградник и грузинское застолье."
+        "en": "Open courtyard with vineyard views and a Georgian feast."
       },
       "description": {
         "ka": "ტრადიციული მარანი კახეთის გულში: 300 სტუმრამდე ღია ეზოში, საკუთარი ღვინო, ცოცხალი მუსიკის სცენა და ცალკე ოთახი პატარძლისთვის.",
-        "en": "A traditional wine cellar in the heart of Kakheti: up to 300 guests in the open courtyard, house wine, a live music stage and a bridal room.",
-        "ru": "Традиционный марани в сердце Кахетии: до 300 гостей во дворе, домашнее вино, сцена для живой музыки и комната для невесты."
+        "en": "A traditional wine cellar in the heart of Kakheti: up to 300 guests in the open courtyard, house wine, a live music stage and a bridal room."
       },
       "coverUrl": "/mock/vendor-1-0.svg",
       "photos": [
@@ -216,13 +207,11 @@
       "capacity": 450,
       "short": {
         "ka": "ორი დარბაზი და ტერასა მდინარის ხედით.",
-        "en": "Two halls and a riverside terrace.",
-        "ru": "Два зала и терраса у реки."
+        "en": "Two halls and a riverside terrace."
       },
       "description": {
         "ka": "თანამედროვე რესტორანი 450 სტუმრამდე. საქორწილო და საიუბილეო პაკეტები, პარკინგი 80 მანქანაზე.",
-        "en": "A modern restaurant for up to 450 guests. Wedding and anniversary packages, parking for 80 cars.",
-        "ru": "Современный ресторан до 450 гостей. Свадебные и юбилейные пакеты, парковка на 80 машин."
+        "en": "A modern restaurant for up to 450 guests. Wedding and anniversary packages, parking for 80 cars."
       },
       "coverUrl": "/mock/vendor-2-0.svg",
       "photos": [
@@ -265,13 +254,11 @@
       "capacity": 250,
       "short": {
         "ka": "ქორწილი ზღვის პირას, მზის ჩასვლის ფოტოებით.",
-        "en": "A seaside celebration with sunset photos.",
-        "ru": "Праздник у моря с фото на закате."
+        "en": "A seaside celebration with sunset photos."
       },
       "description": {
         "ka": "ზღვისპირა დარბაზი ბათუმში: ტერასა, ცოცხალი მუსიკა და მზის ჩასვლის ფოტოზონა.",
-        "en": "A seaside hall in Batumi: terrace, live music and a sunset photo spot.",
-        "ru": "Зал на берегу моря в Батуми: терраса, живая музыка и фотозона на закате."
+        "en": "A seaside hall in Batumi: terrace, live music and a sunset photo spot."
       },
       "coverUrl": "/mock/vendor-3-0.svg",
       "photos": [
@@ -310,13 +297,11 @@
       "capacity": 40,
       "short": {
         "ka": "ბატუტები, ლაბირინთი და ანიმატორები 3-12 წლის ბავშვებისთვის.",
-        "en": "Trampolines, a maze and animators for kids aged 3-12.",
-        "ru": "Батуты, лабиринт и аниматоры для детей 3-12 лет."
+        "en": "Trampolines, a maze and animators for kids aged 3-12."
       },
       "description": {
         "ka": "დაბადების დღის პაკეტი მოიცავს 2 საათს სათამაშო ზონაში, ცალკე ოთახს, ანიმატორს და ბავშვის მენიუს. პაკეტში შედის 20 ბავშვი.",
-        "en": "The birthday package includes 2 hours in the play zone, a private room, an animator and a kids' menu. 20 children included.",
-        "ru": "Пакет на день рождения: 2 часа в игровой зоне, отдельная комната, аниматор и детское меню. Включено 20 детей."
+        "en": "The birthday package includes 2 hours in the play zone, a private room, an animator and a kids' menu. 20 children included."
       },
       "coverUrl": "/mock/vendor-4-0.svg",
       "photos": [
@@ -363,13 +348,11 @@
       "capacity": 30,
       "short": {
         "ka": "მშვიდი და ფერადი სივრცე პატარებისთვის, 1-7 წლამდე.",
-        "en": "A calm, colorful space for little ones aged 1-7.",
-        "ru": "Спокойное яркое пространство для малышей 1-7 лет."
+        "en": "A calm, colorful space for little ones aged 1-7."
       },
       "description": {
         "ka": "რბილი სათამაშო ზონა, აქვა-გრიმი, ბუშტების შოუ და ტორტის მაგიდა.",
-        "en": "Soft play zone, face painting, a balloon show and a cake table.",
-        "ru": "Мягкая игровая зона, аквагрим, шоу шаров и стол для торта."
+        "en": "Soft play zone, face painting, a balloon show and a cake table."
       },
       "coverUrl": "/mock/vendor-5-0.svg",
       "photos": [
@@ -412,13 +395,11 @@
       "capacity": 50,
       "short": {
         "ka": "ბოულინგი და VR თამაშები მოზარდებისთვის.",
-        "en": "Bowling and VR games for teens.",
-        "ru": "Боулинг и VR-игры для подростков."
+        "en": "Bowling and VR games for teens."
       },
       "description": {
         "ka": "იდეალურია 8-16 წლის ბავშვების დაბადების დღისთვის: 2 ბილიკი, VR ზონა და პიცა.",
-        "en": "Perfect for birthdays for ages 8-16: 2 lanes, a VR zone and pizza.",
-        "ru": "Идеально для дней рождения 8-16 лет: 2 дорожки, VR-зона и пицца."
+        "en": "Perfect for birthdays for ages 8-16: 2 lanes, a VR zone and pizza."
       },
       "coverUrl": "/mock/vendor-6-0.svg",
       "photos": [
@@ -460,13 +441,11 @@
       "priceTo": 3500,
       "short": {
         "ka": "პატარძლის თაიგულები, სუფრის კომპოზიციები და თაღები.",
-        "en": "Bridal bouquets, table arrangements and arches.",
-        "ru": "Букеты невесты, композиции и арки."
+        "en": "Bridal bouquets, table arrangements and arches."
       },
       "description": {
         "ka": "ვქმნით სრულ ფლორისტულ კონცეფციას: თაიგული, ბუტონიერები, სუფრა და ცერემონიის თაღი.",
-        "en": "We create the full floral concept: bouquet, boutonnieres, tables and the ceremony arch.",
-        "ru": "Создаём полную флористическую концепцию: букет, бутоньерки, столы и арку."
+        "en": "We create the full floral concept: bouquet, boutonnieres, tables and the ceremony arch."
       },
       "coverUrl": "/mock/vendor-7-0.svg",
       "photos": [
@@ -508,13 +487,11 @@
       "priceTo": 6000,
       "short": {
         "ka": "დარბაზის მორთვა, განათება და ბუშტების კომპოზიციები.",
-        "en": "Hall decoration, lighting and balloon installations.",
-        "ru": "Оформление зала, свет и композиции из шаров."
+        "en": "Hall decoration, lighting and balloon installations."
       },
       "description": {
         "ka": "ქორწილის, ნათლობისა და ბავშვის დაბადების დღის დეკორი ერთი გუნდისგან.",
-        "en": "Decor for weddings, christenings and kids' birthdays from one team.",
-        "ru": "Декор для свадеб, крестин и детских дней рождения от одной команды."
+        "en": "Decor for weddings, christenings and kids' birthdays from one team."
       },
       "coverUrl": "/mock/vendor-8-0.svg",
       "photos": [
@@ -556,13 +533,11 @@
       "priceTo": 220,
       "short": {
         "ka": "ჯვრისწერისა და ნათლობის სანთლები ბუნებრივი ცვილისგან.",
-        "en": "Ceremony and christening candles of natural beeswax.",
-        "ru": "Свечи для венчания и крестин из натурального воска."
+        "en": "Ceremony and christening candles of natural beeswax."
       },
       "description": {
         "ka": "თითოეული სანთელი ხელით იქმნება და იმკობა ქართული ორნამენტით. შესაძლებელია სახელების ამოტვიფრა.",
-        "en": "Each candle is handmade and decorated with Georgian ornament. Names can be engraved.",
-        "ru": "Каждая свеча делается вручную с грузинским орнаментом. Возможна гравировка имён."
+        "en": "Each candle is handmade and decorated with Georgian ornament. Names can be engraved."
       },
       "coverUrl": "/mock/vendor-9-0.svg",
       "photos": [
@@ -604,13 +579,11 @@
       "priceTo": 600,
       "short": {
         "ka": "ჯვრისწერის გვირგვინები მინანქრით და ქართული ორნამენტით.",
-        "en": "Wedding crowns with enamel and Georgian ornament.",
-        "ru": "Венчальные венцы с эмалью и орнаментом."
+        "en": "Wedding crowns with enamel and Georgian ornament."
       },
       "description": {
         "ka": "ხელნაკეთი გვირგვინები, ბეჭდის ბალიშები და საქორწილო აქსესუარები. ქირაც და ყიდვაც.",
-        "en": "Handmade crowns, ring pillows and wedding accessories. Rent or buy.",
-        "ru": "Венцы ручной работы, подушечки для колец и аксессуары. Аренда и покупка."
+        "en": "Handmade crowns, ring pillows and wedding accessories. Rent or buy."
       },
       "coverUrl": "/mock/vendor-10-0.svg",
       "photos": [
@@ -652,13 +625,11 @@
       "priceTo": 150,
       "short": {
         "ka": "ხელნაკეთი საჩუქრები სტუმრებისთვის და მეჯვარეებისთვის.",
-        "en": "Handmade favors for guests and the mejvare.",
-        "ru": "Подарки ручной работы для гостей и меджваре."
+        "en": "Handmade favors for guests and the mejvare."
       },
       "description": {
         "ka": "ჩურჩხელის ყუთები, თაფლის ქილები და პერსონალიზებული ბარათები სტუმრებისთვის.",
-        "en": "Churchkhela boxes, honey jars and personalized cards for guests.",
-        "ru": "Коробки чурчхелы, баночки мёда и именные открытки для гостей."
+        "en": "Churchkhela boxes, honey jars and personalized cards for guests."
       },
       "coverUrl": "/mock/vendor-11-0.svg",
       "photos": [
@@ -696,13 +667,11 @@
       "priceTo": 450,
       "short": {
         "ka": "პატარძლის თმა და მაკიაჟი, საცდელი ვიზიტით.",
-        "en": "Bridal hair and makeup, with a trial.",
-        "ru": "Причёска и макияж невесты, с пробой."
+        "en": "Bridal hair and makeup, with a trial."
       },
       "description": {
         "ka": "პატარძლისა და დედების ვარცხნილობა და მაკიაჟი სალონში ან ადგილზე გასვლით.",
-        "en": "Hair and makeup for the bride and mothers, in the salon or on site.",
-        "ru": "Причёски и макияж для невесты и мам, в салоне или с выездом."
+        "en": "Hair and makeup for the bride and mothers, in the salon or on site."
       },
       "coverUrl": "/mock/vendor-12-0.svg",
       "photos": [
@@ -744,13 +713,11 @@
       "priceTo": 300,
       "short": {
         "ka": "მანიკიური, მაკიაჟი და ვარცხნილობა მთელი გუნდისთვის.",
-        "en": "Manicure, makeup and hair for the whole party.",
-        "ru": "Маникюр, макияж и причёски для всей компании."
+        "en": "Manicure, makeup and hair for the whole party."
       },
       "description": {
         "ka": "ჯგუფური პაკეტები მეჯვარეებისა და დაქალებისთვის.",
-        "en": "Group packages for bridesmaids and friends.",
-        "ru": "Групповые пакеты для подружек невесты."
+        "en": "Group packages for bridesmaids and friends."
       },
       "coverUrl": "/mock/vendor-13-0.svg",
       "photos": [
@@ -788,13 +755,11 @@
       "priceTo": 1800,
       "short": {
         "ka": "რეპორტაჟული ფოტოგრაფია მთელი დღის განმავლობაში.",
-        "en": "Full-day documentary photography.",
-        "ru": "Репортажная съёмка на весь день."
+        "en": "Full-day documentary photography."
       },
       "description": {
         "ka": "10 წლიანი გამოცდილება. ფოტოები 3 კვირაში, ონლაინ გალერეა სტუმრებისთვის.",
-        "en": "10 years of experience. Photos in 3 weeks, online gallery for guests.",
-        "ru": "10 лет опыта. Фото через 3 недели, онлайн-галерея для гостей."
+        "en": "10 years of experience. Photos in 3 weeks, online gallery for guests."
       },
       "coverUrl": "/mock/vendor-14-0.svg",
       "photos": [
@@ -836,13 +801,11 @@
       "priceTo": 2500,
       "short": {
         "ka": "მოკლე ფილმი და სრული ვიდეო, დრონით.",
-        "en": "Short film and full video, with drone.",
-        "ru": "Короткий фильм и полное видео, с дроном."
+        "en": "Short film and full video, with drone."
       },
       "description": {
         "ka": "ორი ოპერატორი, დრონი და 3-წუთიანი კლიპი ქორწილის მეორე დღეს.",
-        "en": "Two operators, a drone and a 3-minute teaser the day after.",
-        "ru": "Два оператора, дрон и 3-минутный клип на следующий день."
+        "en": "Two operators, a drone and a 3-minute teaser the day after."
       },
       "coverUrl": "/mock/vendor-15-0.svg",
       "photos": [
@@ -880,13 +843,11 @@
       "priceTo": 6500,
       "short": {
         "ka": "იტალიური და ესპანური საქორწილო კაბები, ზომაზე მორგებით.",
-        "en": "Italian and Spanish wedding dresses, tailored to fit.",
-        "ru": "Итальянские и испанские свадебные платья с подгонкой по фигуре."
+        "en": "Italian and Spanish wedding dresses, tailored to fit."
       },
       "description": {
         "ka": "200-ზე მეტი კაბა ახალი 2027 წლის კოლექციიდან. პირადი სტილისტი, ორი მორგება ფასში შედის, ფატა და აქსესუარები ადგილზე.",
-        "en": "Over 200 dresses from the new 2027 collection. Personal stylist, two fittings included, veils and accessories in store.",
-        "ru": "Более 200 платьев из новой коллекции 2027. Личный стилист, две примерки включены, фата и аксессуары на месте."
+        "en": "Over 200 dresses from the new 2027 collection. Personal stylist, two fittings included, veils and accessories in store."
       },
       "coverUrl": "/mock/vendor-16-0.svg",
       "photos": [
@@ -934,13 +895,11 @@
       "priceTo": 3200,
       "short": {
         "ka": "მსუბუქი კაბები ზღვისპირა ქორწილისთვის და მეჯვარეების კაბები.",
-        "en": "Light dresses for seaside weddings and dresses for bridesmaids.",
-        "ru": "Лёгкие платья для свадьбы у моря и платья для подружек."
+        "en": "Light dresses for seaside weddings and dresses for bridesmaids."
       },
       "description": {
         "ka": "ბოჰო და მინიმალისტური სტილი, კაბები 34-დან 52 ზომამდე. მეჯვარეებისთვის ერთნაირი ფერის კომპლექტები.",
-        "en": "Boho and minimalist styles, sizes 34 to 52. Matching sets for bridesmaids.",
-        "ru": "Стиль бохо и минимализм, размеры 34–52. Комплекты одного цвета для подружек."
+        "en": "Boho and minimalist styles, sizes 34 to 52. Matching sets for bridesmaids."
       },
       "coverUrl": "/mock/vendor-17-0.svg",
       "photos": [
@@ -988,13 +947,11 @@
       "priceTo": 2800,
       "short": {
         "ka": "ქართული ჩოხა-კაბები და საქორწილო კაბები ინდივიდუალური შეკვეთით.",
-        "en": "Georgian traditional dresses and wedding dresses made to order.",
-        "ru": "Грузинские национальные и свадебные платья на заказ."
+        "en": "Georgian traditional dresses and wedding dresses made to order."
       },
       "description": {
         "ka": "ვკერავთ ტრადიციულ ქართულ კაბებს და თანამედროვე საქორწილო კაბებს. შეკერვა 4-6 კვირაში, სამი მორგება.",
-        "en": "We sew traditional Georgian dresses and modern wedding dresses. Ready in 4-6 weeks, three fittings.",
-        "ru": "Шьём традиционные грузинские и современные свадебные платья. Готово за 4–6 недель, три примерки."
+        "en": "We sew traditional Georgian dresses and modern wedding dresses. Ready in 4-6 weeks, three fittings."
       },
       "coverUrl": "/mock/vendor-18-0.svg",
       "photos": [
@@ -1043,13 +1000,11 @@
       "priceTo": 180,
       "short": {
         "ka": "ხელნაკეთი სანთლები ჯვრისწერისა და სუფრისთვის.",
-        "en": "Handmade candles for the ceremony and the table.",
-        "ru": "Свечи ручной работы для венчания и стола."
+        "en": "Handmade candles for the ceremony and the table."
       },
       "description": {
         "ka": "ვამზადებთ სანთლებს ბუნებრივი ცვილით, ინდივიდუალური შეკვეთით.",
-        "en": "We make candles from natural wax, made to order.",
-        "ru": "Делаем свечи из натурального воска на заказ."
+        "en": "We make candles from natural wax, made to order."
       },
       "coverUrl": "/mock/vendor-pending.svg",
       "photos": [],
@@ -1482,7 +1437,6 @@
         "includedKids": 5,
         "extraAdult": 75,
         "extraKid": 30,
-        "includeMaybe": false,
         "babiesFree": true
       },
       "plan": "p100",
@@ -1665,7 +1619,6 @@
         "includedKids": 20,
         "extraAdult": 15,
         "extraKid": 25,
-        "includeMaybe": false,
         "babiesFree": true
       },
       "plan": "free",
@@ -1793,7 +1746,6 @@
         "includedKids": 0,
         "extraAdult": 85,
         "extraKid": 35,
-        "includeMaybe": true,
         "babiesFree": true
       },
       "plan": "p100",
@@ -1938,14 +1890,14 @@
       "deviceId": "091af701c09ced5b34e45e96cf84731e",
       "name": "გიორგი წიკლაური",
       "ageGroup": "adult",
-      "status": "maybe",
+      "status": "yes",
       "members": [
         {
           "name": "ნანა წიკლაური",
           "ageGroup": "adult"
         }
       ],
-      "note": "საზღვარგარეთ ვარ, ვცდილობ ჩამოსვლას",
+      "note": "საზღვარგარეთიდან ჩამოვფრინდებით, ვერ გამოვტოვებთ!",
       "source": "guest",
       "createdAt": "2026-11-29T20:30:46.067Z"
     },
@@ -2017,7 +1969,7 @@
       "deviceId": "7af73bbd376ee692051d0e08c3f044f4",
       "name": "ანა ლომიძე",
       "ageGroup": "adult",
-      "status": "maybe",
+      "status": "yes",
       "members": [],
       "source": "guest",
       "createdAt": "2026-12-05T01:30:46.067Z"
@@ -2105,7 +2057,7 @@
       "deviceId": "247c1e3ec9fdc813a88c5c2266b571d5",
       "name": "ეკა დოლიძე",
       "ageGroup": "adult",
-      "status": "maybe",
+      "status": "yes",
       "members": [
         {
           "name": "ბექა დოლიძე",
@@ -2213,7 +2165,7 @@
       "deviceId": "8f3c6b96582edc122da47e71768d584f",
       "name": "ქეთი სულაბერიძე",
       "ageGroup": "adult",
-      "status": "maybe",
+      "status": "yes",
       "members": [
         {
           "name": "დათა სულაბერიძე",
@@ -2308,7 +2260,7 @@
       "deviceId": "c5d90981911738d3a16397bd090b1bb9",
       "name": "გიორგი ტაბიძე",
       "ageGroup": "adult",
-      "status": "maybe",
+      "status": "yes",
       "members": [],
       "note": "იმ დღეს მივლინებიდან ვბრუნდები",
       "source": "guest",
@@ -2334,7 +2286,7 @@
       "_id": "00000000000000000000091c",
       "event": "6c0000000000000000000003",
       "deviceId": "58e7f2e0ca7ffe4c9cb001a8bd34be7b",
-      "name": "Алексей Иванов",
+      "name": "Alex Ivanov",
       "ageGroup": "adult",
       "status": "yes",
       "members": [],
@@ -2386,7 +2338,7 @@
       "deviceId": "595db8cbd176406169db0b374c360e79",
       "name": "ზვიად გოგიჩაიშვილი",
       "ageGroup": "adult",
-      "status": "maybe",
+      "status": "yes",
       "members": [],
       "source": "guest",
       "createdAt": "2026-12-19T02:30:46.067Z"

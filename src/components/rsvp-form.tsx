@@ -101,10 +101,10 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
   }
 
   if (done) {
-    const thanks = { yes: r.thanksYes, maybe: r.thanksMaybe, no: r.thanksNo }[done];
+    const thanks = done === "yes" ? r.thanksYes : r.thanksNo;
     return (
       <div className="space-y-4 text-center">
-        <p className="text-4xl">{done === "yes" ? "🎉" : done === "maybe" ? "🙂" : "💌"}</p>
+        <p className="text-4xl">{done === "yes" ? "🎉" : "💌"}</p>
         <p className="font-heading text-2xl font-semibold">{thanks}</p>
         <div className="mx-auto max-w-xs rounded-2xl bg-background/70 p-4 text-sm">
           <p className="font-medium">{name}</p>
@@ -173,9 +173,8 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
       {/* Status */}
       <div className="space-y-1.5">
         <p id="rsvp-status-label" className="text-sm font-medium">{r.status} <span className="text-terracotta">*</span></p>
-        <div role="radiogroup" aria-labelledby="rsvp-status-label" className="grid grid-cols-3 gap-2">
-          {statusBtn("yes", r.yes, "✓", "border-sage bg-sage-soft text-[color-mix(in_oklch,var(--sage),black_25%)]")}
-          {statusBtn("maybe", r.maybe, "?", "border-gold bg-amber-soft")}
+        <div role="radiogroup" aria-labelledby="rsvp-status-label" className="grid grid-cols-2 gap-2">
+          {statusBtn("yes", r.yes, "✓", "border-sage bg-sage-soft text-sage-ink")}
           {statusBtn("no", r.no, "✕", "border-terracotta bg-terracotta-soft text-terracotta")}
         </div>
         {touched && !status && <p id="rsvp-status-error" role="alert" className="text-sm text-destructive">{r.errors.required}</p>}

@@ -8,6 +8,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { setLanguage } from "@/app/actions/auth";
 import { formatEventDate, fundTitle, googleCalendarUrl, mapLink, youtubeId } from "@/lib/event-utils";
 import { RsvpForm } from "@/components/rsvp-form";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { CopyButton } from "@/components/copy-button";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -34,13 +35,16 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
   return (
     <div className={cn("min-h-screen px-3 py-6 sm:py-10", `tpl-${e.template}`)}>
       <div className="mx-auto max-w-xl space-y-5">
-        <form action={setLanguage} className="flex justify-end gap-1 text-sm">
+        <div className="flex items-center justify-end gap-1">
+        <ThemeToggle className="border-0 bg-transparent" />
+        <form action={setLanguage} className="flex gap-1 text-sm">
           {LOCALES.map((l) => (
             <button key={l} name="lang" value={l} aria-pressed={l === locale} className={cn("size-11 rounded-full uppercase", l === locale ? "bg-foreground/80 text-background" : "opacity-75 hover:opacity-100")}>
               {l}
             </button>
           ))}
         </form>
+        </div>
 
         {/* Header card */}
         <section className="overflow-hidden rounded-[2rem] bg-card/85 shadow-xl backdrop-blur">

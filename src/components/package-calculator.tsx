@@ -35,7 +35,7 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
       {hint && <span className="text-sm text-muted-foreground">{hint}</span>}
     </label>
   );
-  const toggle = (k: "includeMaybe" | "babiesFree", label: string) => (
+  const toggle = (k: "babiesFree", label: string) => (
     <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border bg-background px-4 py-3">
       <span className="text-sm">{label}</span>
       <button
@@ -53,7 +53,7 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
   const extraPeople = r.extraAdults + r.extraKids;
   // No price yet: show what to fill in, not a green "all fine, 0 ₾".
   const unset = s.basePrice === 0;
-  const freeBabies = s.babiesFree ? stats.ages.yes.child0_3 + (s.includeMaybe ? stats.ages.maybe.child0_3 : 0) : 0;
+  const freeBabies = s.babiesFree ? stats.ages.yes.child0_3 : 0;
   const bar = (used: number, limit: number) => (limit > 0 ? Math.min(100, (used / limit) * 100) : 0);
 
   return (
@@ -70,7 +70,6 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
           {num("extraAdult", p.extraAdult)}
           {num("extraKid", p.extraKid)}
         </div>
-        {toggle("includeMaybe", p.includeMaybe)}
         {toggle("babiesFree", p.babiesFree)}
         <Button
           type="button"
@@ -95,7 +94,7 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
             unset && "border-dashed border-border bg-card text-muted-foreground",
             !unset && r.level === "over" && "border-terracotta bg-terracotta-soft text-terracotta",
             !unset && r.level === "near" && "border-gold bg-amber-soft",
-            !unset && r.level === "ok" && "border-sage/50 bg-sage-soft text-[color-mix(in_oklch,var(--sage),black_25%)]",
+            !unset && r.level === "ok" && "border-sage/50 bg-sage-soft text-sage-ink",
           )}
         >
           {unset

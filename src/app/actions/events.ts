@@ -147,7 +147,6 @@ const packageSchema = z.object({
   includedKids: z.number().int().min(0).max(100_000),
   extraAdult: z.number().min(0).max(1_000_000),
   extraKid: z.number().min(0).max(1_000_000),
-  includeMaybe: z.boolean(),
   babiesFree: z.boolean(),
 });
 

@@ -106,8 +106,6 @@ export interface PackageSettings {
   includedKids: number;
   extraAdult: number;
   extraKid: number;
-  /** Count "maybe" answers in the calculator. */
-  includeMaybe: boolean;
   /** Children 0–3 don't count toward the kids limit. */
   babiesFree: boolean;
 }

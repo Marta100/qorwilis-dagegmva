@@ -59,11 +59,10 @@ export async function addCategory(formData: FormData) {
       icon: z.string().trim().max(8),
       ka: z.string().trim().min(1).max(60),
       en: z.string().trim().max(60),
-      ru: z.string().trim().max(60),
     })
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return;
-  const { slug, icon, ka, en, ru } = parsed.data;
-  await upsertCategory({ slug, icon: icon || "✨", name: { ka, en, ru } });
+  const { slug, icon, ka, en } = parsed.data;
+  await upsertCategory({ slug, icon: icon || "✨", name: { ka, en } });
   done();
 }

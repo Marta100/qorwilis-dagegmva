@@ -30,7 +30,7 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const set = <K extends keyof VendorInput>(k: K, v: VendorInput[K]) => setD((x) => ({ ...x, [k]: v }));
-  const text = (k: "name" | "phone" | "whatsapp" | "viber" | "instagram" | "address" | "mapUrl" | "shortKa" | "shortEn" | "shortRu") => ({
+  const text = (k: "name" | "phone" | "whatsapp" | "viber" | "instagram" | "address" | "mapUrl" | "shortKa" | "shortEn") => ({
     value: d[k],
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => set(k, e.target.value),
   });
@@ -79,10 +79,8 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
       <section className="space-y-4 rounded-2xl border bg-card p-5">
         <Field label={p.shortKa}><Input {...text("shortKa")} required maxLength={160} className="h-10" /></Field>
         <Field label={p.shortEn}><Input {...text("shortEn")} maxLength={160} className="h-10" /></Field>
-        <Field label={p.shortRu}><Input {...text("shortRu")} maxLength={160} className="h-10" /></Field>
         <Field label={p.descKa}><Textarea value={d.descKa} onChange={(e) => set("descKa", e.target.value)} required rows={5} maxLength={5000} /></Field>
         <Field label={p.descEn}><Textarea value={d.descEn} onChange={(e) => set("descEn", e.target.value)} rows={3} maxLength={5000} /></Field>
-        <Field label={p.descRu}><Textarea value={d.descRu} onChange={(e) => set("descRu", e.target.value)} rows={3} maxLength={5000} /></Field>
       </section>
 
       <section className="space-y-3 rounded-2xl border bg-card p-5">

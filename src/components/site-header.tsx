@@ -7,6 +7,7 @@ import { logout, setLanguage } from "@/app/actions/auth";
 import { buttonVariants } from "@/components/ui/button";
 import { BusinessButton } from "@/components/business-modal";
 import { MobileMenu } from "@/components/mobile-menu";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 export function Logo({ className }: { className?: string }) {
@@ -75,6 +76,7 @@ export async function SiteHeader() {
               </Link>
             </>
           )}
+          <ThemeToggle />
           {/* Phones: one header row; links, language and logout live in the menu. */}
           <MobileMenu label={t.nav.menu}>
             <nav className="flex flex-col text-sm">{links("flex h-11 w-full items-center rounded-xl px-3 text-left hover:bg-muted")}</nav>

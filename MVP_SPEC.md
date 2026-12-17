@@ -9,7 +9,7 @@ Working name: **"გვეწვიე"** ("come visit us"; Latin spelling "gvew
   - On Vercel the disk is read-only, so changes live in server memory and reset when the app redeploys or restarts.
   - MongoDB will replace the adapter later; UI and actions won't change.
 - Auth: email + password, JWT in an httpOnly cookie, plus one-click demo sign-in. User types already allow a Google provider later.
-- Languages: Georgian is the default; English and Russian are kept.
+- Languages: Georgian is the default; English is the second language.
 - Look: cream background, white cards, gold/champagne with sage and terracotta accents, mobile-first.
 
 ## Roles
@@ -25,7 +25,7 @@ Wedding, birthday (including children's), christening / engagement, corporate pa
 - Gift block: bank (TBC / Bank of Georgia), IBAN and holder, with a "ანგარიშის კოპირება" button and a confirmation toast.
 - Smart RSVP:
   - First and last name are required: at least 2 words, letters only (Georgian, Latin or Cyrillic), with gibberish and repeated characters blocked.
-  - Status: მოვდივარ / ალბათ მოვალ / არ მოვდივარ.
+  - Status: მოვდივარ / არ მოვდივარ.
   - "+ ოჯახის წევრის / სტუმრის დამატება": up to 5 more people, each with a name and an age group (adult, child 0–3, child 4–10, teen 11+).
   - Optional note. There is no allergens field.
   - Duplicate protection: a device id is kept in localStorage, so a second submission from the same device updates the earlier answer.
@@ -34,11 +34,11 @@ Wedding, birthday (including children's), christening / engagement, corporate pa
 
 ## Host dashboard: `/dashboard`
 - An event list and an event switcher; each event has its own settings, link and data.
-- KPI cards: confirmed, maybe, declined, total adults, total children (by age group).
+- KPI cards: confirmed, declined, total adults, total children (by age group).
 - Guest table: filters by status, age group and search. Columns: name, family/group tag, status, age group, note, time.
 - Manual guest entry, status change and one-click delete. Excel export.
 - Package calculator:
-  - Inputs: base price, included adults and children, price per extra adult and child, and a switch to count "maybe" answers.
+  - Inputs: base price, included adults and children, and price per extra adult and child.
   - The total updates live. A warning banner appears when the limit is exceeded, or when only 2 or fewer places are left.
 - Printable summary for the venue manager: headcount, children by age, timeline and selected services. It can be shared through a read-only link.
 - PRO tabs: shared photo album (QR and gallery) and automatic reminders (preview only).
@@ -52,7 +52,7 @@ Wedding, birthday (including children's), christening / engagement, corporate pa
 | Premium 250 | 250 | ✓ | 89₾ |
 | Unlimited | ∞ | ✓ | 129₾ |
 
-The count includes every person in "attending" and "maybe" answers, family members too. RSVPs past the limit are still accepted and the host always sees every reply; over the limit, Excel export is locked until they upgrade (the photo album is PRO-only anyway). Payment is a bank transfer that the admin confirms.
+The count includes every person in "attending" answers, family members too. RSVPs past the limit are still accepted and the host always sees every reply; over the limit, Excel export is locked until they upgrade (the photo album is PRO-only anyway). Payment is a bank transfer that the admin confirms.
 
 ## Marketplace
 - Categories: restaurants & venues, kids entertainment centers, flowers & decor, handmade candles & wedding accessories, bridal & wedding dress shops (საქორწილო კაბების მაღაზიები), beauty salons, photo & video. Admin can add more.

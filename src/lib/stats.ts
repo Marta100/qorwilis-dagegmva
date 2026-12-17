@@ -34,22 +34,22 @@ export type GuestStats = {
   ages: Record<RsvpStatus, AgeCounts>;
   adultsYes: number;
   kidsYes: number;
-  /** People counted toward the plan limit ("yes" + "maybe"). */
+  /** People counted toward the plan limit (attending). */
   counted: number;
 };
 
 export const isKid = (a: AgeGroup) => KID_GROUPS.includes(a);
 
 export function guestStats(rows: GuestRow[]): GuestStats {
-  const byStatus = { yes: 0, maybe: 0, no: 0 };
-  const ages = { yes: zero(), maybe: zero(), no: zero() };
+  const byStatus = { yes: 0, no: 0 };
+  const ages = { yes: zero(), no: zero() };
   for (const r of rows) {
     byStatus[r.status]++;
     ages[r.status][r.ageGroup]++;
   }
   const adultsYes = ages.yes.adult + ages.yes.teen11;
   const kidsYes = ages.yes.child0_3 + ages.yes.child4_10;
-  return { byStatus, ages, adultsYes, kidsYes, counted: byStatus.yes + byStatus.maybe };
+  return { byStatus, ages, adultsYes, kidsYes, counted: byStatus.yes };
 }
 
 export type PackageResult = {
@@ -64,11 +64,10 @@ export type PackageResult = {
   level: "ok" | "near" | "over";
 };
 
-export function calcPackage(stats: GuestStats, p: PackageSettings, includeMaybe = p.includeMaybe): PackageResult {
-  const sum = (s: RsvpStatus[], f: (a: AgeCounts) => number) => s.reduce((n, k) => n + f(stats.ages[k]), 0);
-  const statuses: RsvpStatus[] = includeMaybe ? ["yes", "maybe"] : ["yes"];
-  const adults = sum(statuses, (a) => a.adult + a.teen11);
-  const kids = sum(statuses, (a) => (p.babiesFree ? 0 : a.child0_3) + a.child4_10);
+export function calcPackage(stats: GuestStats, p: PackageSettings): PackageResult {
+  const a = stats.ages.yes;
+  const adults = a.adult + a.teen11;
+  const kids = (p.babiesFree ? 0 : a.child0_3) + a.child4_10;
 
   const extraAdults = p.includedAdults > 0 ? Math.max(0, adults - p.includedAdults) : 0;
   const extraKids = p.includedKids > 0 ? Math.max(0, kids - p.includedKids) : 0;
@@ -88,7 +87,7 @@ export function planLimit(plan: PlanId) {
   return PLANS[plan].limit;
 }
 
-/** Counted people (yes + maybe) beyond the plan's limit. Every reply stays visible; extras such as Excel export lock instead. */
+/** Attending people beyond the plan's limit. Every reply stays visible; extras such as Excel export lock instead. */
 export function overLimit(rows: GuestRow[], plan: PlanId) {
   return Math.max(0, rows.filter((r) => r.status !== "no").length - planLimit(plan));
 }

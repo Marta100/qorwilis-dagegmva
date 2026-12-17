@@ -58,7 +58,6 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
             ))}
           </tbody>
         </table>
-        {stats.byStatus.maybe > 0 && <p className="mt-2 text-neutral-600">{fmt(s.maybeNote, { n: stats.byStatus.maybe })}</p>}
       </section>
 
       {hasPackage && (

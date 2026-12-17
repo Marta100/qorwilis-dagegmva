@@ -49,9 +49,8 @@ export default async function Home() {
                     <p key={x} className="flex gap-2"><span className="text-gold">◆</span>{x}</p>
                   ))}
                 </div>
-                <div className="mt-5 grid grid-cols-3 gap-1.5 text-[11px]">
+                <div className="mt-5 grid grid-cols-2 gap-1.5 text-xs">
                   <span className="rounded-full bg-primary py-1.5 text-primary-foreground">{t.rsvp.yes}</span>
-                  <span className="rounded-full border py-1.5">{t.rsvp.maybe}</span>
                   <span className="rounded-full border py-1.5">{t.rsvp.no}</span>
                 </div>
               </div>
@@ -154,12 +153,12 @@ export default async function Home() {
 
       {/* For business */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-sage to-[color-mix(in_oklch,var(--sage),black_15%)] p-8 text-white md:flex-row md:items-center md:p-10">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-sage to-[color-mix(in_oklch,var(--sage),black_15%)] p-8 text-white dark:from-[oklch(0.4_0.06_150)] dark:to-[oklch(0.33_0.05_150)] md:flex-row md:items-center md:p-10">
           <div>
             <h2 className="text-2xl font-semibold md:text-3xl">{h.businessTitle}</h2>
             <p className="mt-2 max-w-2xl text-white/85">{h.businessText}</p>
           </div>
-          <BusinessButton className="min-h-11 whitespace-normal rounded-full bg-white px-6 py-2 text-center font-medium text-sage shadow hover:bg-white/90">
+          <BusinessButton className="min-h-11 whitespace-normal rounded-full bg-white px-6 py-2 text-center font-medium text-sage-ink shadow dark:bg-card hover:bg-white/90">
             {t.business.title}
           </BusinessButton>
         </div>

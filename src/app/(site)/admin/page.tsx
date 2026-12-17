@@ -209,7 +209,6 @@ export default async function AdminPage() {
           <Input name="icon" placeholder="🎉" />
           <Input name="ka" required placeholder="ქართ." />
           <Input name="en" placeholder="EN" />
-          <Input name="ru" placeholder="RU" />
           <Button>{a.addCategory}</Button>
         </form>
       </Section>

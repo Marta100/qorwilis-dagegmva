@@ -2,7 +2,7 @@
 
 Weddings, birthdays, christenings and other celebrations: invitations with smart RSVP, guest list,
 package calculator, a printable summary for the venue manager, a gift fund and a vendor marketplace.
-UI in Georgian (default), English and Russian. Spec: [MVP_SPEC.md](MVP_SPEC.md).
+UI in Georgian (default) and English. Spec: [MVP_SPEC.md](MVP_SPEC.md).
 
 ## Run locally (no database needed)
 
@@ -48,7 +48,7 @@ Photos: Cloudinary when its keys are set, otherwise `data/uploads/` (served at `
 - `src/app/actions/` — server actions (auth, events, rsvp, catalog, vendor, admin)
 - `src/lib/stats.ts` — guest counts by status and age, package calculator, free-plan limit
 - `src/lib/validation.ts` — name validation shared by the RSVP form and the server
-- `src/lib/i18n/` — ka / en / ru dictionaries
+- `src/lib/i18n/` — ka / en dictionaries
 
 ## Checks
 ```bash

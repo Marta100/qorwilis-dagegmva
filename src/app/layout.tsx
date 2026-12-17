@@ -6,13 +6,14 @@ import { DICTS } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { I18nProvider } from "@/lib/i18n/client";
 import { ToastProvider } from "@/components/toast";
+import { THEME_SCRIPT } from "@/components/theme-toggle";
 
 const geoSans = Noto_Sans_Georgian({ variable: "--font-geo-sans", subsets: ["georgian", "latin"] });
 const geoSerif = Noto_Serif_Georgian({ variable: "--font-geo-serif", subsets: ["georgian", "latin"] });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "cyrillic"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin"],
   weight: ["500", "600", "700"],
 });
 
@@ -27,8 +28,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
+      suppressHydrationWarning
       className={`${geoSans.variable} ${geoSerif.variable} ${inter.variable} ${cormorant.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <I18nProvider locale={locale}>
           <ToastProvider>{children}</ToastProvider>
