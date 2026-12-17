@@ -1,3 +1,4 @@
+import { Phone, Plus } from "lucide-react";
 import Link from "next/link";
 import { getVendorsByIds, listCategories } from "@/lib/dataService";
 import { loadHostEvent } from "@/lib/host";
@@ -18,7 +19,7 @@ export default async function ServicesPage({ params }: PageProps<"/dashboard/[ev
           <h2 className="text-xl font-semibold">{t.services.title}</h2>
           <p className="text-sm text-muted-foreground">{t.services.subtitle}</p>
         </div>
-        <Link href="/vendors" className={buttonVariants({ className: "h-10 rounded-full px-5" })}>＋ {t.services.browse}</Link>
+        <Link href="/vendors" className={buttonVariants({ className: "h-11 rounded-full px-5" })}><Plus aria-hidden className="size-4" /> {t.services.browse}</Link>
       </div>
       {vendors.length === 0 ? (
         <p className="py-8 text-center text-muted-foreground">{t.services.empty}</p>
@@ -33,10 +34,10 @@ export default async function ServicesPage({ params }: PageProps<"/dashboard/[ev
                   <img src={v.coverUrl} alt="" className="size-20 shrink-0 rounded-lg object-cover" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs text-muted-foreground">{c ? `${c.icon} ${pick(c.name, locale)}` : v.category}</p>
+                  <p className="text-xs text-muted-foreground">{c ? pick(c.name, locale) : v.category}</p>
                   <Link href={`/vendors/${v._id}`} className="font-medium hover:text-primary">{v.name}</Link>
                   <p className="text-sm text-primary">{priceRange(v, t)}</p>
-                  {v.phone && <a href={`tel:${v.phone.replace(/\s/g, "")}`} className="inline-block py-1 text-sm text-muted-foreground">📞 {v.phone}</a>}
+                  {v.phone && <a href={`tel:${v.phone.replace(/\s/g, "")}`} className="inline-block py-1 text-sm text-muted-foreground"><Phone aria-hidden className="mr-1 inline size-3.5" />{v.phone}</a>}
                 </div>
               </ServiceItem>
             );

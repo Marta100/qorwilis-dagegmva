@@ -8,10 +8,21 @@ export function fundTitle(e: Pick<EventDoc, "type" | "gift">, t: Dict) {
   return e.gift.title || (e.type === "wedding" ? t.invite.fundWedding : t.invite.fundOther);
 }
 
+const KA_WEEKDAYS = ["კვირა", "ორშაბათი", "სამშაბათი", "ოთხშაბათი", "ხუთშაბათი", "პარასკევი", "შაბათი"];
+const KA_MONTHS = ["იანვარი", "თებერვალი", "მარტი", "აპრილი", "მაისი", "ივნისი", "ივლისი", "აგვისტო", "სექტემბერი", "ოქტომბერი", "ნოემბერი", "დეკემბერი"];
+
+/**
+ * Event date in words and 24-hour time, in Tbilisi time (UTC+4, no daylight saving).
+ * Georgian is spelled out by hand: some browsers and WebViews ship no Georgian locale data,
+ * which printed English and made server and client disagree.
+ */
 export function formatEventDate(iso: string, locale: Locale) {
-  const d = new Date(iso);
-  const date = d.toLocaleDateString(DATE_LOCALES[locale], { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Tbilisi" });
-  const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tbilisi" });
+  const d = new Date(new Date(iso).getTime() + 4 * 3_600_000);
+  const time = d.toISOString().slice(11, 16);
+  const date =
+    locale === "ka"
+      ? `${KA_WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${KA_MONTHS[d.getUTCMonth()]}, ${d.getUTCFullYear()}`
+      : d.toLocaleDateString(DATE_LOCALES[locale], { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return { date, time };
 }
 

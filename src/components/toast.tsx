@@ -1,4 +1,5 @@
 "use client";
+import { AlertTriangle, Check } from "lucide-react";
 import { createContext, useCallback, useContext, useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
 
@@ -64,11 +65,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               key={x.id}
               role={x.tone === "error" ? "alert" : "status"}
               className={`animate-in fade-in slide-in-from-bottom-2 flex items-center gap-3 rounded-full py-2.5 pl-5 text-sm font-medium shadow-lg ${x.undo ? "pointer-events-auto pr-2" : "pr-5"} ${
-                x.tone === "ok" ? "bg-foreground text-background" : "bg-destructive text-white"
+                x.tone === "ok" ? "bg-foreground text-background" : "bg-destructive text-destructive-foreground"
               }`}
             >
               <span>
-                {x.tone === "ok" ? "✓ " : "⚠ "}
+                {x.tone === "ok" ? <Check aria-hidden className="mr-1.5 inline size-4 align-[-3px]" /> : <AlertTriangle aria-hidden className="mr-1.5 inline size-4 align-[-3px]" />}
                 {x.text}
               </span>
               {x.undo && (

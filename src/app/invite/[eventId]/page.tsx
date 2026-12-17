@@ -1,4 +1,6 @@
+import { CalendarPlus, Copy, Images, PiggyBank } from "lucide-react";
 import type { Metadata } from "next";
+import { Ornament } from "@/components/ornament";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BRAND, LOCALES, PLANS } from "@/lib/config";
@@ -50,17 +52,15 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
         <section className="overflow-hidden rounded-[2rem] bg-card/85 shadow-xl backdrop-blur">
           {e.coverUrl && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={e.coverUrl} alt="" className="aspect-[16/10] w-full object-cover" />
+            <img src={e.coverUrl} alt="" className="aspect-[16/10] w-full object-cover dark:brightness-[.8]" />
           )}
           <div className="p-3">
             <div className="tpl-frame rounded-[1.5rem] px-6 py-8 text-center">
               <p className="text-sm tpl-accent">{t.eventTypes[e.type]} · {t.invite.invited}</p>
               {/* At a wedding the couple's names lead and the title only repeats them; other events lead with the title. */}
-              <h1 className="mt-4 text-balance font-heading text-4xl font-semibold leading-tight sm:text-5xl">{e.type === "wedding" && e.hosts ? e.hosts : e.title}</h1>
+              <h1 className="tpl-heading mt-4 text-balance text-4xl leading-tight sm:text-5xl">{e.type === "wedding" && e.hosts ? e.hosts : e.title}</h1>
               {e.type !== "wedding" && e.hosts && <p className="mt-2 text-lg opacity-80">{e.hosts}</p>}
-              <div className="mx-auto my-6 flex items-center justify-center gap-3 tpl-accent">
-                <span className="h-px w-10 bg-current opacity-50" />❦<span className="h-px w-10 bg-current opacity-50" />
-              </div>
+              <Ornament template={e.template} className="my-6" />
               <div className="grid gap-4 text-sm sm:grid-cols-2">
                 <div>
                   <p className="text-sm font-medium tpl-accent">{t.invite.when}</p>
@@ -85,7 +85,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
                   </a>
                 )}
                 <a href={googleCalendarUrl(e)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "h-11 rounded-full bg-card px-5" })}>
-                  📅 {t.invite.addToCalendar}
+                  <CalendarPlus aria-hidden className="size-4" /> {t.invite.addToCalendar}
                 </a>
               </div>
             </div>
@@ -116,7 +116,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
             <ol className="relative space-y-5 border-l-2 border-dashed border-[color:var(--tpl-accent)]/40 pl-6">
               {e.timeline.map((item, i) => (
                 <li key={i} className="relative">
-                  <span className="absolute -left-[2.05rem] top-0.5 flex size-5 items-center justify-center rounded-full bg-[color:var(--tpl-accent)] text-[10px] text-white">◆</span>
+                  <span aria-hidden className="absolute -left-[1.95rem] top-1.5 size-4 rounded-full border-4 border-[color:var(--tpl-accent)] bg-card" />
                   <p className="text-lg font-semibold tpl-accent">{item.time}</p>
                   <p className="font-medium">{item.title}</p>
                   {item.place && <p className="text-sm opacity-70">{item.place}</p>}
@@ -140,7 +140,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
         {/* Gift fund */}
         {e.gift.enabled && e.gift.iban && (
           <section className="rounded-[2rem] border-2 border-gold/50 bg-gradient-to-br from-champagne to-card p-6 text-center shadow-lg">
-            <p className="text-4xl">🏺</p>
+            <PiggyBank aria-hidden className="mx-auto size-10 tpl-accent" strokeWidth={1.5} />
             <h2 className="mt-2 font-heading text-2xl font-semibold">{fundTitle(e, t)}</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm opacity-80">{t.invite.fundText}</p>
             <div className="mx-auto mt-5 max-w-sm rounded-2xl bg-card p-4 text-left shadow-sm">
@@ -154,13 +154,13 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
                 </p>
               )}
             </div>
-            <CopyButton text={e.gift.iban} label={`📋 ${t.invite.copyIban}`} toastText={t.invite.ibanCopied} className="mt-4 h-11 px-6" />
+            <CopyButton text={e.gift.iban} label={t.invite.copyIban} icon={<Copy aria-hidden className="size-4" />} toastText={t.invite.ibanCopied} className="mt-4 h-11 px-6" />
           </section>
         )}
 
         {pro && (
           <section className="rounded-[2rem] bg-card/85 p-6 text-center shadow-lg">
-            <h2 className="font-heading text-xl font-semibold">📸 {t.invite.album}</h2>
+            <h2 className="flex items-center justify-center gap-2 font-heading text-xl font-semibold"><Images aria-hidden className="size-5 tpl-accent" /> {t.invite.album}</h2>
             <p className="mt-1 text-sm opacity-75">{t.invite.albumText}</p>
             <Link href={`/invite/${e._id}/album`} className={buttonVariants({ variant: "outline", className: "mt-4 h-11 rounded-full bg-card px-5" })}>
               {t.invite.albumOpen}
@@ -168,7 +168,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
           </section>
         )}
 
-        <p className="pb-4 text-center text-xs opacity-60">
+        <p className="pb-4 text-center text-xs opacity-80">
           <Link href="/" className="hover:underline">{fmt(t.invite.poweredBy, { brand: BRAND.name })}</Link>
         </p>
       </div>

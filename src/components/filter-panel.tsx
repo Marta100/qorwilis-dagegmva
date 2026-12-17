@@ -1,4 +1,5 @@
 "use client";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +16,7 @@ export function FilterPanel({ label, count, children, className }: { label: stri
       >
         {label}
         {count > 0 && <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">{count}</span>}
-        <span aria-hidden>{open ? "▴" : "▾"}</span>
+        <ChevronDown aria-hidden className={cn("size-4 transition-transform", open && "rotate-180")} />
       </button>
       <div className={cn(className, !open && "max-md:hidden")}>{children}</div>
     </>

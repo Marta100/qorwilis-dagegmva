@@ -21,7 +21,7 @@ import {
 import { deleteLocalImage } from "@/lib/upload";
 import { AGE_GROUPS, BANKS, EVENT_TYPES, PLANS, PLAN_IDS, RSVP_STATUSES, TEMPLATES, type PlanId } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
-import { IBAN_RE, normalizeIban, normalizeName, validateMemberName } from "@/lib/validation";
+import { IBAN_RE, isHardNameError, normalizeIban, normalizeName, validateMemberName } from "@/lib/validation";
 import type { EventDoc, PackageSettings } from "@/lib/data/types";
 import type { FormState } from "./auth";
 
@@ -175,7 +175,7 @@ export async function addGuestAction(eventId: string, _: FormState, formData: Fo
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: t.common.error };
   const nameError = validateMemberName(parsed.data.name);
-  if (nameError) return { error: t.rsvp.errors[nameError] };
+  if (nameError && isHardNameError(nameError)) return { error: t.rsvp.errors[nameError] };
   await addHostGuest(eventId, {
     name: normalizeName(parsed.data.name),
     group: parsed.data.group || undefined,

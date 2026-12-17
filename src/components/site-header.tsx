@@ -55,11 +55,11 @@ export async function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 md:gap-4">
         <Logo />
         <nav className="hidden items-center gap-1 text-sm md:flex">{links("flex h-11 items-center rounded-full px-3 hover:text-primary")}</nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex min-w-0 items-center gap-2">
           {languageSwitch("hidden md:flex")}
           {session ? (
             <>
-              <Link href={homeFor(session.role)} className={buttonVariants({ className: "h-11 rounded-full px-4" })}>
+              <Link href={homeFor(session.role)} className={cn(buttonVariants(), "hidden h-11 rounded-full px-4 sm:inline-flex")}>
                 {panelLabel}
               </Link>
               <form action={logout} className="hidden md:block">
@@ -79,6 +79,11 @@ export async function SiteHeader() {
           <ThemeToggle />
           {/* Phones: one header row; links, language and logout live in the menu. */}
           <MobileMenu label={t.nav.menu}>
+            {session && (
+              <Link href={homeFor(session.role)} className={cn(buttonVariants(), "h-11 w-full rounded-xl sm:hidden")}>
+                {panelLabel}
+              </Link>
+            )}
             <nav className="flex flex-col text-sm">{links("flex h-11 w-full items-center rounded-xl px-3 text-left hover:bg-muted")}</nav>
             <div className="border-t pt-2">{languageSwitch("w-full justify-between")}</div>
             {session && (

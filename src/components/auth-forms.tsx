@@ -1,4 +1,5 @@
 "use client";
+import { PartyPopper, Store } from "lucide-react";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { demoLogin, login, register } from "@/app/actions/auth";
@@ -13,14 +14,14 @@ export function DemoLogin({ next }: { next?: string }) {
   const { t } = useI18n();
   return (
     <form action={demoLogin} className="space-y-2">
-      <p className="text-center text-sm font-medium">⚡ {t.auth.demoTitle}</p>
+      <p className="text-center text-sm font-medium">{t.auth.demoTitle}</p>
       <input type="hidden" name="next" value={next ?? ""} />
       <div className="grid grid-cols-2 gap-2">
-        <Button type="submit" name="role" value="host" variant="secondary" className="h-10 rounded-full">
-          🎉 {t.auth.demoHost}
+        <Button type="submit" name="role" value="host" variant="secondary" className="h-auto min-h-11 whitespace-normal rounded-full py-2">
+          <PartyPopper aria-hidden className="size-4" /> {t.auth.demoHost}
         </Button>
-        <Button type="submit" name="role" value="vendor" variant="secondary" className="h-10 rounded-full">
-          🏪 {t.auth.demoVendor}
+        <Button type="submit" name="role" value="vendor" variant="secondary" className="h-auto min-h-11 whitespace-normal rounded-full py-2">
+          <Store aria-hidden className="size-4" /> {t.auth.demoVendor}
         </Button>
       </div>
       {/* Google sign-in comes later; user records already support more providers. */}
@@ -76,7 +77,7 @@ export function RegisterForm({ defaultRole, next }: { defaultRole: "host" | "ven
               )}
             >
               <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="sr-only" />
-              {r === "host" ? `🎉 ${t.auth.roleHost}` : `🏪 ${t.auth.roleVendor}`}
+              {r === "host" ? t.auth.roleHost : t.auth.roleVendor}
             </label>
           ))}
         </div>

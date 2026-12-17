@@ -1,4 +1,5 @@
 "use client";
+import { PiggyBank, Plus, X } from "lucide-react";
 import { startTransition, useActionState, useEffect, useState, useTransition } from "react";
 import { createEventAction, deleteEventAction, saveEventDetails } from "@/app/actions/events";
 import { BANKS, EVENT_ICONS, EVENT_TYPES, TEMPLATES, type BankId, type EventType, type TemplateId } from "@/lib/config";
@@ -29,24 +30,22 @@ function Field({ label, children, className, hint }: { label: string; children: 
  * so what the user typed stays in the fields after saving or after an error.
  */
 /** Native date inputs follow the browser's locale (06/12 can read as 6 December), so echo the date in words. */
-function DateInput({ defaultValue = "", className }: { defaultValue?: string; className?: string }) {
+function DateInput({ defaultValue = "", className, name = "date", required = true, label }: { defaultValue?: string; className?: string; name?: string; required?: boolean; label?: string }) {
   const { t, locale } = useI18n();
   const [v, setV] = useState(defaultValue);
   const words = v ? formatEventDate(`${v}T12:00:00+04:00`, locale).date : "";
   return (
     <span className="block space-y-1">
-      <Input name="date" type="date" required value={v} onChange={(e) => setV(e.target.value)} aria-label={t.event.date} className={className} />
+      <Input name={name} type="date" required={required} value={v} onChange={(e) => setV(e.target.value)} aria-label={label ?? t.event.date} className={className} />
       {words && <span className="block text-sm capitalize text-muted-foreground">{words}</span>}
     </span>
   );
 }
 
 /** 24-hour time as text: native time inputs show AM/PM on many phones. */
-function TimeInput({ defaultValue, className }: { defaultValue?: string; className?: string }) {
+function TimeInput(props: React.ComponentProps<typeof Input>) {
   const { t } = useI18n();
-  return (
-    <Input name="time" type="text" inputMode="numeric" pattern="[0-2][0-9]:[0-5][0-9]" maxLength={5} placeholder="18:00" defaultValue={defaultValue} aria-label={t.event.time} className={className} />
-  );
+  return <Input name="time" type="text" inputMode="numeric" pattern="[0-2][0-9]:[0-5][0-9]" maxLength={5} placeholder="18:00" aria-label={t.event.time} {...props} />;
 }
 
 function keepValues(action: (fd: FormData) => void) {
@@ -85,7 +84,7 @@ export function CreateEventForm() {
       </div>
       <Field label={t.event.locationName}><Input name="locationName" placeholder={t.event.locationPlaceholder} className="h-11 bg-card" /></Field>
       {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
-      <Button type="submit" disabled={pending} className="h-11 w-full rounded-full">{pending ? t.common.loading : `＋ ${t.dash.create}`}</Button>
+      <Button type="submit" disabled={pending} className="h-11 w-full rounded-full">{pending ? t.common.loading : <><Plus aria-hidden className="size-4" /> {t.dash.create}</>}</Button>
     </form>
   );
 }
@@ -137,14 +136,25 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
     if (state?.ok) toast(t.common.saved);
   }, [state, toast, t.common.saved]);
 
-  // Warn before a reload or tab close drops unsaved edits.
-  // shortcut: in-app link clicks are not intercepted; add a router guard if hosts lose edits that way.
+  // Warn before a reload, tab close or in-app link (dashboard tabs) drops unsaved edits.
   useEffect(() => {
     if (!dirty) return;
     const warn = (ev: BeforeUnloadEvent) => ev.preventDefault();
+    const onClick = (ev: MouseEvent) => {
+      const a = (ev.target as Element | null)?.closest?.("a[href]");
+      if (!a || a.getAttribute("target") === "_blank" || ev.metaKey || ev.ctrlKey) return;
+      if (!window.confirm(t.event.leaveUnsaved)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    };
     window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [dirty, t.event.leaveUnsaved]);
 
   const setItem = (key: number, k: keyof TimelineItem, v: string) => setTimeline((tl) => tl.map((x) => (x.key === key ? { ...x, [k]: v } : x)));
 
@@ -174,7 +184,7 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
           <Field label={e.locationName}><Input name="locationName" defaultValue={initial.locationName} placeholder={e.locationPlaceholder} maxLength={160} className="h-11" /></Field>
           <Field label={e.address}><Input name="address" defaultValue={initial.address} maxLength={200} className="h-11" /></Field>
           <Field label={e.mapUrl} className="sm:col-span-2"><Input name="mapUrl" defaultValue={initial.mapUrl} placeholder="https://maps.app.goo.gl/…" className="h-11" /></Field>
-          <Field label={e.deadline}><Input name="rsvpDeadline" type="date" defaultValue={initial.rsvpDeadline} className="h-11" /></Field>
+          <Field label={e.deadline}><DateInput name="rsvpDeadline" required={false} label={e.deadline} defaultValue={initial.rsvpDeadline} className="h-11" /></Field>
         </div>
         <Field label={e.message}><Textarea name="message" defaultValue={initial.message} placeholder={e.messagePlaceholder} rows={4} maxLength={1500} /></Field>
       </section>
@@ -183,10 +193,10 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
         <h3 className="font-semibold">{e.timeline}</h3>
         {timeline.map((item) => (
           <div key={item.key} className="grid grid-cols-[6rem_1fr_auto] gap-2 sm:grid-cols-[6rem_1fr_1fr_auto]">
-            <Input type="time" value={item.time} onChange={(ev) => setItem(item.key, "time", ev.target.value)} aria-label={e.timelineTime} className="h-11" />
+            <TimeInput name={undefined} value={item.time} onChange={(ev) => setItem(item.key, "time", ev.target.value)} aria-label={e.timelineTime} className="h-11" />
             <Input value={item.title} onChange={(ev) => setItem(item.key, "title", ev.target.value)} placeholder={e.timelineTitle} aria-label={e.timelineTitle} maxLength={120} className="h-11" />
             <Input value={item.place ?? ""} onChange={(ev) => setItem(item.key, "place", ev.target.value)} placeholder={e.timelinePlace} aria-label={e.timelinePlace} maxLength={120} className="col-span-2 h-11 sm:col-span-1" />
-            <button type="button" onClick={() => setTimeline((tl) => tl.filter((x) => x.key !== item.key))} aria-label={t.common.delete} className="row-start-1 rounded-lg px-2 text-muted-foreground hover:text-destructive sm:row-start-auto [grid-column:3] sm:[grid-column:auto]">✕</button>
+            <button type="button" onClick={() => setTimeline((tl) => tl.filter((x) => x.key !== item.key))} aria-label={`${t.common.delete}: ${item.title || item.time || e.timeline}`} className="row-start-1 flex min-w-11 items-center justify-center rounded-lg px-2 text-muted-foreground hover:text-destructive sm:row-start-auto [grid-column:3] sm:[grid-column:auto]"><X aria-hidden className="size-4" /></button>
           </div>
         ))}
         {timeline.length < 20 && (
@@ -203,7 +213,7 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
               <button key={x} type="button" onClick={() => setTemplate(x)} aria-pressed={template === x}
                 className={cn("overflow-hidden rounded-xl border-2 text-sm transition", template === x ? "border-primary" : "border-transparent hover:border-gold")}>
                 <div className={`tpl-${x} flex h-16 items-center justify-center`}>
-                  <span className="tpl-frame rounded-md bg-card/70 px-3 py-1 font-heading">Aa</span>
+                  <span className="tpl-frame tpl-heading rounded-md bg-card/70 px-3 py-1">Aa</span>
                 </div>
                 <p className="py-1.5">{e.templates[x]}</p>
               </button>
@@ -228,7 +238,7 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
       <section className="space-y-4 rounded-2xl border bg-card p-5">
         <label className="flex items-center gap-2">
           <input type="checkbox" name="giftEnabled" checked={giftEnabled} onChange={(ev) => setGiftEnabled(ev.target.checked)} className="size-4 accent-[var(--primary)]" />
-          <span className="font-semibold">🏺 {e.giftEnabled}</span>
+          <span className="flex items-center gap-1.5 font-semibold"><PiggyBank aria-hidden className="size-4 text-primary" /> {e.giftEnabled}</span>
         </label>
         <div inert={!giftEnabled} className={cn("grid gap-4 sm:grid-cols-2", !giftEnabled && "opacity-50")}>
           <Field label={e.giftTitle}>

@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getEvent, getRsvpByDevice, isId, upsertGuestRsvp } from "@/lib/dataService";
 import { AGE_GROUPS, MAX_EXTRA_GUESTS, RSVP_STATUSES, type AgeGroup, type RsvpStatus } from "@/lib/config";
-import { normalizeName, validateFullName, validateMemberName, type NameError } from "@/lib/validation";
+import { isHardNameError, normalizeName, validateFullName, validateMemberName, type NameError } from "@/lib/validation";
 
 export type RsvpPayload = {
   deviceId: string;
@@ -43,7 +43,7 @@ export async function submitRsvp(eventId: string, payload: RsvpPayload): Promise
   const nameError = validateFullName(d.name);
   const members = d.status === "no" ? [] : d.members;
   const memberErrors = members.map((m) => validateMemberName(m.name));
-  if (nameError || memberErrors.some(Boolean)) return { ok: false, error: "invalid", nameError: nameError ?? undefined, memberErrors };
+  if (isHardNameError(nameError) || memberErrors.some(isHardNameError)) return { ok: false, error: "invalid", nameError: nameError ?? undefined, memberErrors };
 
   const result = await upsertGuestRsvp(eventId, d.deviceId, {
     name: normalizeName(d.name),

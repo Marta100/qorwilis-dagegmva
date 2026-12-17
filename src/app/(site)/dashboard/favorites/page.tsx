@@ -11,7 +11,7 @@ export default async function FavoritesPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-primary">← {t.dash.title}</Link>
-      <h1 className="mb-6 mt-2 text-3xl font-semibold">♡ {t.favorites.title}</h1>
+      <h1 className="mb-6 mt-2 text-3xl font-semibold">{t.favorites.title}</h1>
       {vendors.length === 0 ? (
         <p className="py-12 text-center text-muted-foreground">{t.favorites.empty}</p>
       ) : (

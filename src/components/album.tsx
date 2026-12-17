@@ -1,4 +1,5 @@
 "use client";
+import { X } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { deletePhotoAction } from "@/app/actions/events";
@@ -70,7 +71,7 @@ export function HostAlbum({ eventId, photos }: { eventId: string; photos: { _id:
                 onClick={() => remove(p._id)}
                 className="absolute right-1.5 top-1.5 size-10 rounded-full bg-card/90 text-sm shadow transition md:size-8 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
               >
-                ✕
+                <X aria-hidden className="size-4" />
               </button>
             </figure>
           ))}

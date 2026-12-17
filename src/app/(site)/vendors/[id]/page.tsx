@@ -1,3 +1,4 @@
+import { MapPin, Phone, Plus, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -71,7 +72,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
         <div className="max-lg:contents lg:space-y-10">
           <header className="max-lg:-order-2">
             <p className="text-sm text-muted-foreground">
-              {category?.icon} {category ? pick(category.name, locale) : v.category} · {city ? pick(city.name, locale) : v.city}
+              {category ? pick(category.name, locale) : v.category} · {city ? pick(city.name, locale) : v.city}
             </p>
             <h1 className="mt-1 text-3xl font-semibold md:text-4xl">
               {v.name}
@@ -82,7 +83,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
               {v.capacity != null && <span className="text-muted-foreground">{fmt(t.vendor.capacity, { n: v.capacity })}</span>}
               {v.ratingCount > 0 && (
                 <span>
-                  <span className="text-gold">★</span> {v.ratingAvg.toFixed(1)} · {fmt(t.catalog.reviews, { n: v.ratingCount })}
+                  <Star aria-hidden className="inline size-4 fill-gold text-gold" /> {v.ratingAvg.toFixed(1)} · {fmt(t.catalog.reviews, { n: v.ratingCount })}
                 </span>
               )}
             </div>
@@ -159,7 +160,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
               />
             ) : (
               <Link href={`/login?next=/vendors/${id}`} className={buttonVariants({ className: "h-11 w-full rounded-full" })}>
-                ＋ {t.vendor.addToEvent}
+                <Plus aria-hidden className="size-4" /> {t.vendor.addToEvent}
               </Link>
             )}
             {isHost && <FavoriteButton vendorId={id} initial={!!me?.favorites.includes(id)} />}
@@ -168,7 +169,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
               <p className="text-sm font-medium">{t.vendor.contact}</p>
               {v.phone && (
                 <a href={`tel:${v.phone.replace(/\s/g, "")}`} className={buttonVariants({ variant: "outline", className: "h-11 w-full justify-start" })}>
-                  📞 {t.vendor.call} · {v.phone}
+                  <Phone aria-hidden className="size-4" /> {t.vendor.call} · {v.phone}
                 </a>
               )}
               <div className="grid grid-cols-2 gap-2">
@@ -196,7 +197,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
                 {v.address && <p className="text-muted-foreground">{v.address}</p>}
                 {v.mapUrl && (
                   <a href={v.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center text-primary underline">
-                    📍 {t.vendor.map}
+                    <MapPin aria-hidden className="size-4" /> {t.vendor.map}
                   </a>
                 )}
               </div>

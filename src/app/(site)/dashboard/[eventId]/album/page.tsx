@@ -1,3 +1,4 @@
+import { Images } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { PLANS } from "@/lib/config";
@@ -14,7 +15,7 @@ export default async function AlbumPage({ params }: PageProps<"/dashboard/[event
   const { eventId } = await params;
   const { event } = await loadHostEvent(eventId);
   const [{ t }, origin] = await Promise.all([getI18n(), getOrigin()]);
-  if (!PLANS[event.plan].pro) return <ProLock eventId={eventId} title={t.album.title} text={t.album.lockedText} icon="📸" />;
+  if (!PLANS[event.plan].pro) return <ProLock eventId={eventId} title={t.album.title} text={t.album.lockedText} icon={<Images aria-hidden className="size-9" strokeWidth={1.5} />} />;
 
   const url = `${origin}/invite/${eventId}/album`;
   const [qr, photos] = await Promise.all([

@@ -1,4 +1,5 @@
 "use client";
+import { X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { requestFeaturedAction, saveVendorProfile, type VendorInput } from "@/app/actions/vendor";
 import { CITIES, pick, type L10n } from "@/lib/config";
@@ -56,7 +57,7 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
         <Field label={p.category}>
           <NativeSelect value={d.category} onChange={(e) => set("category", e.target.value)} required className="h-10">
             <option value="">—</option>
-            {categories.map((c) => <option key={c.slug} value={c.slug}>{c.icon} {pick(c.name, locale)}</option>)}
+            {categories.map((c) => <option key={c.slug} value={c.slug}>{pick(c.name, locale)}</option>)}
           </NativeSelect>
         </Field>
         <Field label={p.city}>
@@ -89,7 +90,7 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
           <div key={i} className="flex gap-2">
             <Input value={s.name} onChange={(e) => set("services", d.services.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder={p.serviceName} maxLength={120} className="h-10 flex-1" />
             <Input type="number" min={0} value={s.price} onChange={(e) => set("services", d.services.map((x, j) => (j === i ? { ...x, price: Number(e.target.value) || 0 } : x)))} aria-label={p.servicePrice} className="h-10 w-28" />
-            <button type="button" aria-label={t.common.delete} onClick={() => set("services", d.services.filter((_, j) => j !== i))} className="px-2 text-muted-foreground hover:text-destructive">✕</button>
+            <button type="button" aria-label={t.common.delete} onClick={() => set("services", d.services.filter((_, j) => j !== i))} className="flex min-w-11 items-center justify-center text-muted-foreground hover:text-destructive"><X aria-hidden className="size-4" /></button>
           </div>
         ))}
         {d.services.length < 30 && (
@@ -108,9 +109,9 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
                 {d.coverUrl !== src ? (
                   <button type="button" onClick={() => set("coverUrl", src)} className="rounded-full bg-card/90 px-2 text-xs">{p.makeCover}</button>
                 ) : (
-                  <span className="rounded-full bg-gold px-2 text-xs text-foreground">{p.cover}</span>
+                  <span className="rounded-full bg-gold px-2 text-xs text-gold-foreground">{p.cover}</span>
                 )}
-                <button type="button" aria-label={t.common.delete} onClick={() => setD((x) => ({ ...x, photos: x.photos.filter((y) => y !== src), coverUrl: x.coverUrl === src ? "" : x.coverUrl }))} className="rounded-full bg-card/90 px-2 text-xs">✕</button>
+                <button type="button" aria-label={t.common.delete} onClick={() => setD((x) => ({ ...x, photos: x.photos.filter((y) => y !== src), coverUrl: x.coverUrl === src ? "" : x.coverUrl }))} className="flex size-8 items-center justify-center rounded-full bg-card/90"><X aria-hidden className="size-4" /></button>
               </div>
             </div>
           ))}
@@ -134,7 +135,7 @@ export function FeaturedRequest({ requested }: { requested: boolean }) {
   const [pending, start] = useTransition();
   return (
     <Button type="button" variant={requested ? "ghost" : "default"} disabled={pending} className="h-10 rounded-full px-5" onClick={() => start(() => requestFeaturedAction(!requested))}>
-      {requested ? t.vendorPanel.cancelFeatured : `★ ${t.vendorPanel.requestFeatured}`}
+      {requested ? t.vendorPanel.cancelFeatured : t.vendorPanel.requestFeatured}
     </Button>
   );
 }

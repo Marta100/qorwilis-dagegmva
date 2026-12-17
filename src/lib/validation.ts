@@ -2,6 +2,7 @@
 
 const LETTER = "\\u10D0-\\u10FF\\u1C90-\\u1CBFa-zA-Z\\u00C0-\\u024F\\u0400-\\u04FF";
 const WORD = new RegExp(`^[${LETTER}]+(?:[-'’][${LETTER}]+)*$`);
+const INITIAL = new RegExp(`^[${LETTER}]\\.$`); // "გ."
 
 const VOWELS = /[აეიოუaeiouyáéíóúàèìòùäëïöüаеёиоуыэюяі]/i;
 
@@ -16,6 +17,7 @@ export type NameError = "required" | "twoWords" | "letters" | "short" | "gibberi
 
 /** Checks one word: letters only, at least 2 long, not repeated characters or keyboard mash. */
 function checkWord(w: string): NameError | null {
+  if (INITIAL.test(w)) return null;
   if (!WORD.test(w)) return "letters";
   const letters = w.replace(/[-'’]/g, "");
   if (letters.length < 2) return "short";
@@ -44,17 +46,22 @@ export function validateFullName(raw: string): NameError | null {
   return null;
 }
 
-/** Name of an added family member: one or more real words. */
+/** Name of an added family member: one or more real words; an age note like "(5)" is allowed. */
 export function validateMemberName(raw: string): NameError | null {
   const name = raw.trim().replace(/\s+/g, " ");
   if (!name) return "required";
   if (name.length > 80) return "letters";
-  for (const w of name.split(" ")) {
+  const words = name.split(" ").filter((w) => !/^\(\d{1,2}\)$/.test(w));
+  if (!words.length) return "letters";
+  for (const w of words) {
     const e = checkWord(w);
     if (e) return e;
   }
   return null;
 }
+
+/** "gibberish" only asks the guest to double-check: a rare real name must never be blocked. */
+export const isHardNameError = (e: NameError | null | undefined) => !!e && e !== "gibberish";
 
 export function normalizeName(raw: string) {
   return raw.trim().replace(/\s+/g, " ");

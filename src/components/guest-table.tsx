@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
+import { ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
 
 export const STATUS_STYLE: Record<RsvpStatus, string> = {
   yes: "bg-sage-soft text-sage-ink border-sage/40",
@@ -28,6 +29,7 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
   const [pending, start] = useTransition();
   const undoable = useUndoable();
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -47,41 +49,79 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
     });
 
   // Hidden at once, deleted on the server when the undo window closes.
-  const remove = (r: GuestRow) => {
-    setHidden((h) => new Set(h).add(r.rsvpId));
+  const removeMany = (list: GuestRow[]) => {
+    const ids = list.map((r) => r.rsvpId);
+    setHidden((h) => new Set([...h, ...ids]));
+    setPicked(new Set());
     undoable({
-      text: fmt(t.guests.deletedName, { name: r.name }),
-      commit: () => succeeded(deleteGuest(eventId, r.rsvpId)),
-      restore: () => setHidden((h) => {
-        const next = new Set(h);
-        next.delete(r.rsvpId);
-        return next;
-      }),
+      text: list.length === 1 ? fmt(t.guests.deletedName, { name: list[0].name }) : fmt(t.guests.deletedMany, { n: list.length }),
+      commit: async () => (await Promise.all(ids.map((id) => succeeded(deleteGuest(eventId, id))))).every(Boolean),
+      restore: () => setHidden((h) => new Set([...h].filter((id) => !ids.includes(id)))),
     });
   };
+  const remove = (r: GuestRow) => removeMany([r]);
+
+  const heads = useMemo(() => rows.filter((r) => r.isPrimary && !hidden.has(r.rsvpId)), [rows, hidden]);
+  const pickedHeads = heads.filter((r) => picked.has(r.rsvpId));
+  const togglePick = (id: string) => setPicked((p) => {
+    const next = new Set(p);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    return next;
+  });
+  const bulkStatus = (s: RsvpStatus) =>
+    start(async () => {
+      const ok = (await Promise.all(pickedHeads.map((r) => succeeded(setGuestStatus(eventId, r.rsvpId, s))))).every(Boolean);
+      toast(ok ? t.guests.statusChanged : t.common.error, ok ? "ok" : "error");
+      if (ok) setPicked(new Set());
+    });
+
+  // Same name answered more than once: usually one guest on two devices, which inflates the paid headcount.
+  const duplicates = useMemo(() => {
+    const byName = new Map<string, GuestRow[]>();
+    for (const r of heads) {
+      const k = r.name.trim().toLowerCase();
+      byName.set(k, [...(byName.get(k) ?? []), r]);
+    }
+    return [...byName.values()].filter((g) => g.length > 1).map((g) => [...g].sort((a, b) => b.at.localeCompare(a.at)));
+  }, [heads]);
 
   const statusControl = (r: GuestRow) =>
     r.isPrimary ? (
+      <span className="relative inline-flex">
       <select
         value={r.status}
         onChange={(e) => changeStatus(r, e.target.value)}
         aria-label={`${t.guests.colStatus}: ${r.name}`}
-        className={cn("cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium outline-none max-md:h-11 max-md:text-sm", STATUS_STYLE[r.status])}
+        className={cn("cursor-pointer appearance-none rounded-full border py-1 pl-2.5 pr-7 text-xs font-medium max-md:h-11 max-md:text-sm", STATUS_STYLE[r.status])}
       >
         {RSVP_STATUSES.map((s) => <option key={s} value={s}>{t.statuses[s]}</option>)}
       </select>
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2" />
+      </span>
     ) : (
-      <span className={cn("inline-block rounded-full border px-2.5 py-1 text-xs font-medium", STATUS_STYLE[r.status])}>{t.statuses[r.status]}</span>
+      // Members follow the head's answer: plain text, so it doesn't look like a control.
+      <span className="text-xs text-muted-foreground">{t.statuses[r.status]}</span>
     );
+
+  const pickBox = (r: GuestRow) => (
+    <input
+      type="checkbox"
+      checked={picked.has(r.rsvpId)}
+      onChange={() => togglePick(r.rsvpId)}
+      aria-label={fmt(t.guests.selectRow, { name: r.name })}
+      className="size-5 accent-[var(--primary)]"
+    />
+  );
 
   const deleteButton = (r: GuestRow) => (
     <button
       type="button"
       onClick={() => remove(r)}
       aria-label={`${t.common.delete}: ${r.name}`}
-      className="rounded-lg px-2 py-1 text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta max-md:size-11"
+      className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta max-md:size-11"
     >
-      🗑
+      <Trash2 aria-hidden className="size-4" />
     </button>
   );
 
@@ -92,12 +132,24 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
     return [...map.values()];
   }, [filtered]);
 
-  if (rows.length === 0) return <p className="py-10 text-center text-muted-foreground">💌 {t.guests.empty}</p>;
+  if (rows.length === 0) return <p className="py-10 text-center text-muted-foreground">{t.guests.empty}</p>;
 
   return (
     <div className="space-y-3">
+      {duplicates.map((g) => (
+        <div key={g[0].rsvpId} role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-gold/60 bg-amber-soft p-3 text-sm">
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">{fmt(t.guests.dupTitle, { name: g[0].name })}</p>
+            <p className="text-muted-foreground">{fmt(t.guests.dupText, { n: g.length })}</p>
+          </div>
+          <Button type="button" variant="outline" className="h-11 rounded-full" onClick={() => removeMany(g.slice(1))}>{t.guests.dupKeep}</Button>
+        </div>
+      ))}
       <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`🔍 ${t.guests.searchPlaceholder}`} className="h-11" aria-label={t.common.search} />
+        <span className="relative">
+          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.guests.searchPlaceholder} className="h-11 pl-9" aria-label={t.common.search} />
+        </span>
         <NativeSelect value={status} onChange={(e) => setStatus(e.target.value as RsvpStatus | "")} aria-label={t.guests.filterStatus} className="h-11 sm:w-40">
           <option value="">{t.guests.filterStatus}: {t.common.all}</option>
           {RSVP_STATUSES.map((s) => <option key={s} value={s}>{t.statuses[s]}</option>)}
@@ -119,6 +171,7 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
             return (
               <li key={head.rsvpId} className="rounded-xl border bg-card p-3">
                 <div className="flex items-start gap-2">
+                  {head.isPrimary && <label className="-m-2 flex size-11 shrink-0 items-center justify-center">{pickBox(head)}</label>}
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{head.name}</p>
                     <p className="mt-0.5 text-sm text-muted-foreground">
@@ -150,6 +203,15 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
           <table className="w-full min-w-[52rem] text-sm">
             <thead className="bg-muted/60 text-left text-sm text-muted-foreground">
               <tr>
+                <th className="w-10 px-3 py-2.5">
+                  <input
+                    type="checkbox"
+                    checked={heads.length > 0 && pickedHeads.length === heads.length}
+                    onChange={(e) => setPicked(e.target.checked ? new Set(heads.map((r) => r.rsvpId)) : new Set())}
+                    aria-label={t.guests.selectAll}
+                    className="size-5 accent-[var(--primary)]"
+                  />
+                </th>
                 <th className="px-3 py-2.5 font-medium">{t.guests.colName}</th>
                 <th className="px-3 py-2.5 font-medium">{t.guests.colGroup}</th>
                 <th className="px-3 py-2.5 font-medium">{t.guests.colStatus}</th>
@@ -162,6 +224,7 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
             <tbody className="divide-y">
               {filtered.map((r, i) => (
                 <tr key={`${r.rsvpId}-${i}-${r.name}`} className="align-top hover:bg-muted/30">
+                  <td className="px-3 py-2.5">{r.isPrimary && pickBox(r)}</td>
                   <td className="px-3 py-2.5">
                     <span className={cn("font-medium", !r.isPrimary && "pl-3 font-normal")}>
                       {!r.isPrimary && <span className="mr-1 text-muted-foreground">↳</span>}
@@ -170,7 +233,7 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
                     {r.source === "host" && r.isPrimary && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{t.guests.byHost}</span>}
                   </td>
                   <td className="px-3 py-2.5 text-muted-foreground">
-                    <span className="rounded-full bg-champagne/70 px-2 py-0.5 text-xs text-foreground">{r.group}</span>
+                    {r.isPrimary && r.group !== r.name && <span className="rounded-full bg-champagne/70 px-2 py-0.5 text-xs text-foreground">{r.group}</span>}
                   </td>
                   <td className="px-3 py-2.5">{statusControl(r)}</td>
                   <td className="whitespace-nowrap px-3 py-2.5">{t.ageGroups[r.ageGroup]}</td>
@@ -186,6 +249,25 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
             </tbody>
           </table>
         </div>
+        {/* After the lists, so sticky keeps it at the bottom of the screen while scrolling the guests. */}
+        {pickedHeads.length > 0 && (
+          <div className="sticky bottom-4 z-30 flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-2 pl-4 text-sm shadow-lg">
+            <span className="font-medium">{fmt(t.guests.selected, { n: pickedHeads.length })}</span>
+            <Button type="button" variant="ghost" aria-label={t.guests.clearSelection} title={t.guests.clearSelection} className="ml-auto size-11 rounded-full p-0" onClick={() => setPicked(new Set())}>
+              <X aria-hidden className="size-4" />
+            </Button>
+            <span className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto">
+              {RSVP_STATUSES.map((s) => (
+                <Button key={s} type="button" variant="outline" disabled={pending} aria-label={fmt(t.guests.markAs, { status: t.statuses[s] })} className="h-11 rounded-full px-3" onClick={() => bulkStatus(s)}>
+                  {t.statuses[s]}
+                </Button>
+              ))}
+              <Button type="button" variant="outline" aria-label={t.guests.deleteSelected} className="h-11 rounded-full px-3 text-terracotta" onClick={() => removeMany(pickedHeads)}>
+                <Trash2 aria-hidden className="size-4" /> {t.common.delete}
+              </Button>
+            </span>
+          </div>
+        )}
         </>
       )}
     </div>
@@ -208,7 +290,7 @@ export function AddGuestForm({ eventId }: { eventId: string }) {
 
   return (
     <>
-      <Button type="button" className="h-11 rounded-full px-4" onClick={() => setOpen(true)}>＋ {t.guests.addTitle}</Button>
+      <Button type="button" className="h-11 rounded-full px-4" onClick={() => setOpen(true)}><Plus aria-hidden className="size-4" /> {t.guests.addTitle}</Button>
       <Modal open={open} onClose={() => setOpen(false)} title={t.guests.addTitle}>
         <form key={formKey} action={action} className="space-y-3">
           <label className="block space-y-1.5">

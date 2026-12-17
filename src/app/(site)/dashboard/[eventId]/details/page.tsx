@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PLANS } from "@/lib/config";
 import { loadHostEvent } from "@/lib/host";
 import { getI18n } from "@/lib/i18n/server";
@@ -12,7 +13,19 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
   const { date, time } = toInputs(e.date);
   return (
     <div className="space-y-5">
-      {isNew === "1" && <p className="rounded-2xl border border-sage/50 bg-sage-soft p-4 text-sm font-medium">🎉 {t.event.createdBanner}</p>}
+      {isNew === "1" && (
+        <section className="rounded-2xl border border-sage/50 bg-sage-soft p-5 text-sm">
+          <p className="font-heading text-lg font-semibold">{t.event.createdBanner}</p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5">
+            <li>{t.event.next1}</li>
+            <li>
+              {t.event.next2}{" "}
+              <Link href={`/invite/${e._id}`} target="_blank" className="font-medium text-sage-ink underline underline-offset-2">{t.event.previewInvite}</Link>
+            </li>
+            <li>{t.event.next3}</li>
+          </ol>
+        </section>
+      )}
       <h2 className="text-xl font-semibold">{t.event.detailsTitle}</h2>
       <EventDetailsForm
         key={e._id}

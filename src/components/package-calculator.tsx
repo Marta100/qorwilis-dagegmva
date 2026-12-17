@@ -100,10 +100,10 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
           {unset
             ? p.unset
             : r.level === "over"
-            ? `⚠ ${fmt(p.over, { n: extraPeople, cost: money(r.extraCost) })}`
+            ? fmt(p.over, { n: extraPeople, cost: money(r.extraCost) })
             : r.level === "near"
-              ? `⚠ ${fmt(p.near, { n: Math.max(0, r.spotsLeft ?? 0) })}`
-              : `✓ ${p.ok}`}
+              ? fmt(p.near, { n: Math.max(0, r.spotsLeft ?? 0) })
+              : p.ok}
         </div>
 
         <div className="grid grid-cols-2 gap-3">

@@ -1,4 +1,6 @@
+import { X } from "lucide-react";
 import Link from "next/link";
+import { CategoryIcon } from "@/components/category-icon";
 import { CITIES, pick } from "@/lib/config";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
@@ -47,7 +49,7 @@ export default async function VendorsPage({ searchParams }: PageProps<"/vendors"
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-semibold md:text-4xl">{activeCat ? `${activeCat.icon} ${pick(activeCat.name, locale)}` : t.catalog.title}</h1>
+      <h1 className="text-3xl font-semibold md:text-4xl">{activeCat ? pick(activeCat.name, locale) : t.catalog.title}</h1>
       <p className="mt-2 text-muted-foreground">{t.catalog.subtitle}</p>
 
       <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2">
@@ -60,11 +62,12 @@ export default async function VendorsPage({ searchParams }: PageProps<"/vendors"
               href={chipHref(slug)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm transition",
+                "flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-sm transition",
                 active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-gold",
               )}
             >
-              {c ? `${c.icon} ${pick(c.name, locale)}` : `✨ ${t.catalog.allCategories}`}
+              <CategoryIcon slug={slug} className="size-4" />
+              {c ? pick(c.name, locale) : t.catalog.allCategories}
             </Link>
           );
         })}
@@ -96,7 +99,7 @@ export default async function VendorsPage({ searchParams }: PageProps<"/vendors"
         <h2 className="text-base font-medium text-muted-foreground">{fmt(t.catalog.results, { n: vendors.length })}</h2>
         {activeCat && (
           <Link href={chipHref()} aria-label={`${t.catalog.clearFilter}: ${pick(activeCat.name, locale)}`} className="flex h-11 items-center gap-1.5 rounded-full border bg-card px-4 text-sm hover:border-gold">
-            {pick(activeCat.name, locale)} <span aria-hidden>✕</span>
+            {pick(activeCat.name, locale)} <X aria-hidden className="size-4" />
           </Link>
         )}
       </div>

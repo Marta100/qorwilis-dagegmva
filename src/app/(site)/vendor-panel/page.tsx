@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { LISTING } from "@/lib/config";
@@ -30,7 +31,7 @@ export default async function VendorPanelPage() {
       {v && (
         <section className="flex flex-col gap-3 rounded-2xl border-2 border-gold/60 bg-gradient-to-r from-champagne to-card p-5 sm:flex-row sm:items-center">
           <div className="flex-1">
-            <p className="font-semibold">★ {p.featuredTitle}</p>
+            <p className="flex items-center gap-1.5 font-semibold"><Star aria-hidden className="size-4 fill-gold text-gold" /> {p.featuredTitle}</p>
             <p className="text-sm text-muted-foreground">
               {v.featured ? p.featuredActive : v.featuredRequested ? p.featuredRequested : fmt(p.featuredText, { n: LISTING.featured.pricePerMonth })}
             </p>

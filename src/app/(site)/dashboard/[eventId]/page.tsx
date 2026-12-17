@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Download, Lock } from "lucide-react";
 import { PLANS } from "@/lib/config";
 import { loadGuests, loadHostEvent } from "@/lib/host";
 import { fmt } from "@/lib/i18n";
@@ -22,12 +23,12 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/[even
       {over > 0 ? (
         <div className="flex flex-col gap-3 rounded-2xl border-2 border-gold bg-amber-soft p-4 sm:flex-row sm:items-center">
           <p className="flex-1 text-sm font-medium">{fmt(t.guests.limitBanner, { plan: planLabel(t, event.plan), limit, n: over })}</p>
-          <Link href={`/dashboard/${eventId}/plan`} className={buttonVariants({ className: "h-10 rounded-full px-5" })}>{t.common.upgrade}</Link>
+          <Link href={`/dashboard/${eventId}/plan`} className={buttonVariants({ className: "h-11 rounded-full px-5" })}>{t.common.upgrade}</Link>
         </div>
       ) : (
         left <= 5 && (
           <p className="rounded-2xl border border-gold/60 bg-amber-soft p-3 text-sm">
-            ⚠ {fmt(t.guests.limitNear, { plan: planLabel(t, event.plan), n: Math.max(0, left) })}{" "}
+            {fmt(t.guests.limitNear, { plan: planLabel(t, event.plan), n: Math.max(0, left) })}{" "}
             <Link href={`/dashboard/${eventId}/plan`} className="font-medium text-primary underline">{t.common.upgrade}</Link>
           </p>
         )
@@ -40,11 +41,11 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/[even
             <AddGuestForm eventId={eventId} />
             {over > 0 ? (
               <Link href={`/dashboard/${eventId}/plan`} title={t.guests.exportLocked} className={buttonVariants({ variant: "outline", className: "h-11 rounded-full text-muted-foreground" })}>
-                🔒 {t.guests.export}
+                <Lock aria-hidden className="size-4" /> {t.guests.export}
               </Link>
             ) : (
               <a href={`/api/export/guests?event=${eventId}`} className={buttonVariants({ variant: "outline", className: "h-11 rounded-full" })}>
-                ⬇ {t.guests.export}
+                <Download aria-hidden className="size-4" /> {t.guests.export}
               </a>
             )}
           </div>

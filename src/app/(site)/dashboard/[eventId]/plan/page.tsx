@@ -1,3 +1,4 @@
+import { Check, Copy } from "lucide-react";
 import { PLANS, PLATFORM_BANK } from "@/lib/config";
 import { loadGuests, loadHostEvent } from "@/lib/host";
 import { fmt } from "@/lib/i18n";
@@ -37,7 +38,7 @@ export default async function PlanPage({ params }: PageProps<"/dashboard/[eventI
             <p className="font-mono text-base">{PLATFORM_BANK.iban}</p>
             <p>{fmt(t.plan.amount, { n: PLANS[req.plan].price })}</p>
             <p>{fmt(t.plan.reference, { ref })}</p>
-            <CopyButton text={PLATFORM_BANK.iban} label={`📋 ${t.common.copy}`} toastText={t.common.copied} variant="outline" className="mt-2 h-9" />
+            <CopyButton text={PLATFORM_BANK.iban} label={t.common.copy} icon={<Copy aria-hidden className="size-4" />} toastText={t.common.copied} variant="outline" className="mt-2 h-9" />
           </div>
           <div className="max-w-56">
             <PlanRequestButton eventId={eventId} plan={null} label={t.plan.cancelRequest} variant="ghost" />
@@ -50,7 +51,7 @@ export default async function PlanPage({ params }: PageProps<"/dashboard/[eventI
         current={event.plan}
         renderAction={(id) =>
           id === event.plan ? (
-            <p className="rounded-full bg-sage-soft py-2 text-center text-sm font-medium text-sage">✓ {planLabel(t, id)}</p>
+            <p className="rounded-full bg-sage-soft py-2 text-center text-sm font-medium text-sage-ink"><Check aria-hidden className="mr-1 inline size-4 align-[-3px]" />{planLabel(t, id)}</p>
           ) : id !== "free" && PLANS[id].price > PLANS[event.plan].price && req?.plan !== id ? (
             <PlanRequestButton eventId={eventId} plan={id} label={t.plan.request} variant={id === "p100" ? "default" : "outline"} />
           ) : null

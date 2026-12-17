@@ -1,4 +1,5 @@
 "use client";
+import { Check, Heart, Plus } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import Link from "next/link";
 import { submitReview, toggleFavorite } from "@/app/actions/catalog";
@@ -22,7 +23,7 @@ export function AddToEvent({ vendorId, events }: { vendorId: string; events: { i
   if (events.length === 0)
     return (
       <Link href="/dashboard" className={buttonVariants({ className: "h-11 w-full rounded-full" })}>
-        ＋ {t.vendor.noEvents}
+        <Plus aria-hidden className="size-4" /> {t.vendor.noEvents}
       </Link>
     );
 
@@ -55,7 +56,7 @@ export function AddToEvent({ vendorId, events }: { vendorId: string; events: { i
         className="h-11 w-full rounded-full"
         onClick={() => toggle(state[0].id)}
       >
-        {anySelected ? `✓ ${t.vendor.addedToEvent}` : `＋ ${t.vendor.addToEvent}`}
+        {anySelected ? <><Check aria-hidden className="size-4" /> {t.vendor.addedToEvent}</> : <><Plus aria-hidden className="size-4" /> {t.vendor.addToEvent}</>}
       </Button>
     );
 
@@ -77,7 +78,7 @@ export function AddToEvent({ vendorId, events }: { vendorId: string; events: { i
           )}
         >
           <span className="truncate">{e.title}</span>
-          <span className={e.selected ? "text-sage" : "text-primary"}>{e.selected ? "✓" : "＋"}</span>
+          {e.selected ? <Check aria-hidden className="size-4 text-sage-ink" /> : <Plus aria-hidden className="size-4 text-primary" />}
         </button>
       ))}
     </div>
@@ -106,7 +107,7 @@ export function FavoriteButton({ vendorId, initial }: { vendorId: string; initia
         })
       }
     >
-      <span className={fav ? "text-terracotta" : ""}>{fav ? "♥" : "♡"}</span> {fav ? t.vendor.favorited : t.vendor.favorite}
+      <Heart aria-hidden className={cn("size-4", fav && "fill-terracotta text-terracotta")} /> {fav ? t.vendor.favorited : t.vendor.favorite}
     </Button>
   );
 }
@@ -115,7 +116,7 @@ export function ReviewForm({ vendorId }: { vendorId: string }) {
   const { t } = useI18n();
   const [state, action, pending] = useActionState(submitReview.bind(null, vendorId), undefined);
   const [rating, setRating] = useState(0);
-  if (state?.ok) return <p className="rounded-xl bg-sage-soft p-4 text-sm">✓ {t.common.saved}</p>;
+  if (state?.ok) return <p className="flex items-center gap-1.5 rounded-xl bg-sage-soft p-4 text-sm text-sage-ink"><Check aria-hidden className="size-4" /> {t.common.saved}</p>;
   return (
     <form action={action} className="space-y-3 rounded-2xl border bg-card p-4">
       <p className="font-medium">{t.vendor.writeReview}</p>

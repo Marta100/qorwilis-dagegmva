@@ -1,4 +1,5 @@
 "use client";
+import { Check } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import { LISTING } from "@/lib/config";
@@ -25,7 +26,7 @@ export function BusinessButton({ className, children }: { className?: string; ch
             <h3 className="text-lg font-semibold">{b.freeTitle}</h3>
             <p className="my-2 text-3xl font-semibold text-sage">{b.freePrice}</p>
             <ul className="mb-5 flex-1 space-y-1.5 text-sm">
-              {[b.free1, b.free2, b.free3, b.free4].map((x) => <li key={x}>✓ {x}</li>)}
+              {[b.free1, b.free2, b.free3, b.free4].map((x) => <li key={x} className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-sage-ink" /> {x}</li>)}
             </ul>
             <Link href="/register?role=vendor" onClick={() => setOpen(false)} className={buttonVariants({ variant: "outline", className: "h-10" })}>
               {b.startFree}
@@ -36,7 +37,7 @@ export function BusinessButton({ className, children }: { className?: string; ch
             <h3 className="text-lg font-semibold">{b.featuredTitle}</h3>
             <p className="my-2 text-3xl font-semibold text-primary">{fmt(b.featuredPrice, { n: LISTING.featured.pricePerMonth })}</p>
             <ul className="mb-5 flex-1 space-y-1.5 text-sm">
-              {[b.free1, b.feat1, b.feat2, b.feat3, b.feat4].map((x) => <li key={x}>✓ {x}</li>)}
+              {[b.free1, b.feat1, b.feat2, b.feat3, b.feat4].map((x) => <li key={x} className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-sage-ink" /> {x}</li>)}
             </ul>
             <Link href="/register?role=vendor&featured=1" onClick={() => setOpen(false)} className={buttonVariants({ className: "h-10" })}>
               {b.requestFeatured}

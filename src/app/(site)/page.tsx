@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Check, Mail } from "lucide-react";
+import { CategoryIcon } from "@/components/category-icon";
+import { Ornament } from "@/components/ornament";
 import { PLANS, pick } from "@/lib/config";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
@@ -18,21 +21,21 @@ export default async function Home() {
         <div className="pointer-events-none absolute -bottom-32 right-0 size-96 rounded-full bg-sage-soft blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-[1.15fr_1fr] md:py-24">
           <div>
-            <p className="mb-4 text-sm font-semibold text-primary">{h.eyebrow}</p>
             <h1 className="text-4xl font-semibold leading-tight md:text-5xl lg:text-6xl">{h.heroTitle}</h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground">{h.heroText}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/register" className={buttonVariants({ className: "h-12 rounded-full px-7 text-base shadow-md" })}>
-                ✉ {h.ctaInvite}
+                <Mail aria-hidden className="size-5" /> {h.ctaInvite}
               </Link>
               <Link href="/vendors" className={buttonVariants({ variant: "outline", className: "h-12 rounded-full px-7 text-base" })}>
                 {h.ctaVendors}
               </Link>
             </div>
-            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-              <li>✓ {fmt(h.freeNote, { n: PLANS.free.limit })}</li>
-              <li>✓ {h.trust1}</li>
-              <li>✓ {h.trust2}</li>
+            <p className="mt-5 text-sm font-medium text-primary">{h.eyebrow}</p>
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+              <li className="flex items-center gap-1.5"><Check aria-hidden className="size-4 text-sage-ink" /> {fmt(h.freeNote, { n: PLANS.free.limit })}</li>
+              <li className="flex items-center gap-1.5"><Check aria-hidden className="size-4 text-sage-ink" /> {h.trust1}</li>
+              <li className="flex items-center gap-1.5"><Check aria-hidden className="size-4 text-sage-ink" /> {h.trust2}</li>
             </ul>
           </div>
 
@@ -41,12 +44,12 @@ export default async function Home() {
             <div className="tpl-georgian rounded-3xl p-3 shadow-xl">
               <div className="tpl-frame rounded-2xl bg-card/80 px-6 py-8 text-center">
                 <p className="text-sm tpl-accent">{t.invite.invited}</p>
-                <p className="mt-3 font-heading text-3xl font-semibold">ნინო & გიორგი</p>
+                <p className="tpl-heading mt-3 text-3xl">ნინო & გიორგი</p>
                 <p className="mt-2 text-sm">12.06 · 15:00 · თელავი</p>
-                <div className="mx-auto my-4 h-px w-16 bg-gold" />
+                <Ornament template="georgian" className="my-4" />
                 <div className="space-y-1 text-left text-xs">
                   {["13:00 ხელმოწერა", "15:00 ჯვრისწერა", "19:00 ქორწილი"].map((x) => (
-                    <p key={x} className="flex gap-2"><span className="text-gold">◆</span>{x}</p>
+                    <p key={x} className="flex items-center gap-2"><span aria-hidden className="size-1.5 rounded-full bg-[color:var(--tpl-accent)]" />{x}</p>
                   ))}
                 </div>
                 <div className="mt-5 grid grid-cols-2 gap-1.5 text-xs">
@@ -55,13 +58,13 @@ export default async function Home() {
                 </div>
               </div>
             </div>
-            <div className="absolute -bottom-5 -left-6 rounded-2xl border bg-card px-4 py-3 text-sm shadow-lg">
+            <div className="absolute -bottom-5 left-2 rounded-2xl sm:-left-6 border bg-card px-4 py-3 text-sm shadow-lg">
               <p className="font-medium">{h.previewGuest}</p>
-              <p className="text-sage">{h.previewStatus}</p>
+              <p className="text-sage-ink">{h.previewStatus}</p>
             </div>
-            <div className="absolute -right-4 -top-4 rounded-2xl border bg-card px-4 py-2 text-center shadow-lg">
+            <div className="absolute -top-4 right-2 rounded-2xl sm:-right-4 border bg-card px-4 py-2 text-center shadow-lg">
               <p className="text-2xl font-semibold text-primary">27</p>
-              <p className="text-[11px] text-muted-foreground">{t.kpi.confirmed}</p>
+              <p className="text-xs text-muted-foreground">{t.kpi.confirmed}</p>
             </div>
           </div>
         </div>
@@ -78,7 +81,7 @@ export default async function Home() {
               href={`/vendors?category=${c.slug}`}
               className="flex flex-col items-center gap-2 rounded-2xl border bg-card p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-gold"
             >
-              <span className="flex size-14 items-center justify-center rounded-full bg-champagne text-3xl">{c.icon}</span>
+              <span className="flex size-14 items-center justify-center rounded-full bg-champagne text-primary"><CategoryIcon slug={c.slug} className="size-6" strokeWidth={1.5} /></span>
               <span className="text-sm font-medium leading-snug">{pick(c.name, locale)}</span>
             </Link>
           ))}
@@ -110,15 +113,25 @@ export default async function Home() {
         <h2 className="mb-10 text-center text-3xl font-semibold">{h.featuresTitle}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            ["✅", h.f1Title, h.f1Text, "bg-sage-soft"],
-            ["🏺", h.f2Title, h.f2Text, "bg-champagne"],
-            ["🧮", h.f3Title, h.f3Text, "bg-terracotta-soft"],
-            ["📸", h.f4Title, h.f4Text, "bg-amber-soft"],
-          ].map(([icon, title, text, bg]) => (
-            <div key={title} className="rounded-2xl border bg-card p-6 shadow-sm">
-              <div className={`mb-4 flex size-12 items-center justify-center rounded-xl text-2xl ${bg}`}>{icon}</div>
+            // Each card shows a slice of the real product instead of an icon tile.
+            { title: h.f1Title, text: h.f1Text, demo: (
+              <div className="flex flex-wrap gap-1.5 text-xs">
+                <span className="rounded-full border border-sage/40 bg-sage-soft px-2.5 py-1 font-medium text-sage-ink">{t.rsvp.yes} · +2</span>
+                <span className="rounded-full border border-terracotta/40 bg-terracotta-soft px-2.5 py-1 font-medium text-terracotta">{t.rsvp.no}</span>
+              </div>
+            ) },
+            { title: h.f2Title, text: h.f2Text, demo: <p className="font-mono text-xs tracking-tight">GE29 TB00 0000 0000 0000 01</p> },
+            { title: h.f3Title, text: h.f3Text, demo: <p className="text-xs tabular-nums">16 × 120 ₾ + 3 × 60 ₾ = <b className="text-primary">2,100 ₾</b></p> },
+            { title: h.f4Title, text: h.f4Text, demo: (
+              <div aria-hidden className="grid w-28 grid-cols-3 gap-1">
+                {["bg-champagne", "bg-sage-soft", "bg-terracotta-soft", "bg-amber-soft", "bg-champagne", "bg-sage-soft"].map((bg, i) => <span key={i} className={`aspect-square rounded ${bg}`} />)}
+              </div>
+            ) },
+          ].map(({ title, text, demo }) => (
+            <div key={title} className="flex flex-col rounded-2xl border bg-card p-6 shadow-sm">
               <h3 className="mb-2 text-lg font-semibold">{title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>
+              <p className="mb-4 text-sm leading-relaxed text-muted-foreground">{text}</p>
+              <div className="mt-auto border-t pt-4">{demo}</div>
             </div>
           ))}
         </div>
@@ -153,10 +166,10 @@ export default async function Home() {
 
       {/* For business */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-sage to-[color-mix(in_oklch,var(--sage),black_15%)] p-8 text-white dark:from-[oklch(0.4_0.06_150)] dark:to-[oklch(0.33_0.05_150)] md:flex-row md:items-center md:p-10">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[color-mix(in_oklch,var(--sage),black_22%)] to-[color-mix(in_oklch,var(--sage),black_35%)] p-8 text-white dark:from-[oklch(0.4_0.06_150)] dark:to-[oklch(0.33_0.05_150)] md:flex-row md:items-center md:p-10">
           <div>
             <h2 className="text-2xl font-semibold md:text-3xl">{h.businessTitle}</h2>
-            <p className="mt-2 max-w-2xl text-white/85">{h.businessText}</p>
+            <p className="mt-2 max-w-2xl text-white/95">{h.businessText}</p>
           </div>
           <BusinessButton className="min-h-11 whitespace-normal rounded-full bg-white px-6 py-2 text-center font-medium text-sage-ink shadow dark:bg-card hover:bg-white/90">
             {t.business.title}

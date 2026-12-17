@@ -7,12 +7,14 @@ import { cn } from "@/lib/utils";
 export function CopyButton({
   text,
   label,
+  icon,
   toastText,
   variant = "default",
   className,
 }: {
   text: string;
   label: string;
+  icon?: React.ReactNode;
   toastText: string;
   variant?: "default" | "outline" | "secondary";
   className?: string;
@@ -38,6 +40,7 @@ export function CopyButton({
         toast(toastText);
       }}
     >
+      {icon}
       {label}
     </Button>
   );

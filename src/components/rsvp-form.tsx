@@ -1,10 +1,11 @@
 "use client";
+import { Check, Mail, PartyPopper, Pencil, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { loadMyRsvp, submitRsvp, type RsvpPayload } from "@/app/actions/rsvp";
 import { AGE_GROUPS, MAX_EXTRA_GUESTS, type AgeGroup, type RsvpStatus } from "@/lib/config";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
-import { validateFullName, validateMemberName, type NameError } from "@/lib/validation";
+import { isHardNameError, validateFullName, validateMemberName, type NameError } from "@/lib/validation";
 import { useToast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +38,7 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
   const [members, setMembers] = useState<Member[]>([]);
   const [note, setNote] = useState("");
   const [touched, setTouched] = useState(false);
+  const [softOk, setSoftOk] = useState("");
   const [serverError, setServerError] = useState("");
   const [done, setDone] = useState<RsvpStatus | null>(null);
   const [hasEarlier, setHasEarlier] = useState(false);
@@ -65,11 +67,18 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
   const err = (e: NameError | null) => (e ? r.errors[e] : "");
   const total = 1 + (status === "no" ? 0 : members.length);
 
+  // An unusual-looking name blocks once; sending the same names again goes through.
+  const namesKey = JSON.stringify([name, ...members.map((m) => m.name)]);
+  const hard = isHardNameError(nameError) || (status !== "no" && memberErrors.some(isHardNameError));
+  const soft = nameError === "gibberish" || (status !== "no" && memberErrors.includes("gibberish"));
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setTouched(true);
     setServerError("");
-    if (!status || nameError || (status !== "no" && memberErrors.some(Boolean))) {
+    const askToCheck = !hard && soft && softOk !== namesKey;
+    if (askToCheck) setSoftOk(namesKey);
+    if (!status || hard || askToCheck) {
       // Bring the first problem into view: otherwise a tap on the bottom button seems to do nothing.
       const form = e.currentTarget as HTMLFormElement;
       requestAnimationFrame(() => {
@@ -104,7 +113,7 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
     const thanks = done === "yes" ? r.thanksYes : r.thanksNo;
     return (
       <div className="space-y-4 text-center">
-        <p className="text-4xl">{done === "yes" ? "🎉" : "💌"}</p>
+        <div className="flex justify-center tpl-accent">{done === "yes" ? <PartyPopper aria-hidden className="size-10" strokeWidth={1.5} /> : <Mail aria-hidden className="size-10" strokeWidth={1.5} />}</div>
         <p className="font-heading text-2xl font-semibold">{thanks}</p>
         <div className="mx-auto max-w-xs rounded-2xl bg-background/70 p-4 text-sm">
           <p className="font-medium">{name}</p>
@@ -122,7 +131,7 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
         {hasEarlier && !closed && <p className="text-sm text-muted-foreground">{r.already}</p>}
         {!closed && (
           <Button type="button" variant="outline" className="h-11 rounded-full px-5" onClick={() => setDone(null)}>
-            ✎ {r.change}
+            <Pencil aria-hidden className="size-4" /> {r.change}
           </Button>
         )}
       </div>
@@ -132,7 +141,7 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
   if (closed) return <p className="text-center text-muted-foreground">{t.invite.closed}</p>;
 
   // Native radios: arrow keys and screen readers work without extra code.
-  const statusBtn = (s: RsvpStatus, label: string, icon: string, on: string) => (
+  const statusBtn = (s: RsvpStatus, label: string, Icon: typeof Check, on: string) => (
     <label
       key={s}
       className={cn(
@@ -141,7 +150,7 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
       )}
     >
       <input type="radio" name="rsvp-status" value={s} checked={status === s} onChange={() => setStatus(s)} className="sr-only" aria-describedby={touched && !status ? "rsvp-status-error" : undefined} />
-      <span aria-hidden className="text-xl leading-none">{icon}</span>
+      <Icon aria-hidden className="size-6" />
       {label}
     </label>
   );
@@ -174,8 +183,8 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
       <div className="space-y-1.5">
         <p id="rsvp-status-label" className="text-sm font-medium">{r.status} <span className="text-terracotta">*</span></p>
         <div role="radiogroup" aria-labelledby="rsvp-status-label" className="grid grid-cols-2 gap-2">
-          {statusBtn("yes", r.yes, "✓", "border-sage bg-sage-soft text-sage-ink")}
-          {statusBtn("no", r.no, "✕", "border-terracotta bg-terracotta-soft text-terracotta")}
+          {statusBtn("yes", r.yes, Check, "border-sage bg-sage-soft text-sage-ink")}
+          {statusBtn("no", r.no, X, "border-terracotta bg-terracotta-soft text-terracotta")}
         </div>
         {touched && !status && <p id="rsvp-status-error" role="alert" className="text-sm text-destructive">{r.errors.required}</p>}
       </div>

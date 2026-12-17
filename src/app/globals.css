@@ -10,6 +10,8 @@
   --font-sans: var(--font-geo-sans), var(--font-inter), system-ui, sans-serif;
   --font-heading: var(--font-geo-serif), var(--font-cormorant), Georgia, serif;
   --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-champagne: var(--champagne);
   --color-sage: var(--sage);
   --color-sage-soft: var(--sage-soft);
@@ -72,10 +74,12 @@
   --accent: oklch(0.935 0.035 85);
   --accent-foreground: oklch(0.32 0.04 60);
   --destructive: oklch(0.55 0.17 30);
+  --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.9 0.02 82);
   --input: oklch(0.66 0.03 75);
   --ring: oklch(0.52 0.085 72);
   --gold: oklch(0.74 0.11 80);
+  --gold-foreground: oklch(0.25 0.03 60);
   --champagne: oklch(0.93 0.04 85);
   --sage: oklch(0.55 0.07 150);
   --sage-soft: oklch(0.93 0.035 150);
@@ -118,10 +122,12 @@
   --accent: oklch(0.32 0.02 70);
   --accent-foreground: oklch(0.93 0.015 80);
   --destructive: oklch(0.72 0.15 30);
+  --destructive-foreground: oklch(0.2 0.02 30);
   --border: oklch(0.36 0.015 65);
   --input: oklch(0.55 0.02 70);
   --ring: oklch(0.8 0.1 80);
   --gold: oklch(0.8 0.11 80);
+  --gold-foreground: oklch(0.22 0.02 60);
   --champagne: oklch(0.35 0.04 75);
   --sage: oklch(0.76 0.08 150);
   --sage-soft: oklch(0.31 0.04 150);
@@ -170,6 +176,9 @@
   h1, h2, h3, .font-heading {
     font-family: var(--font-heading);
   }
+  /* Long Georgian words leave single words on the last line; balance headings, tidy paragraphs. */
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
 }
 
 /* Invitation templates */
@@ -235,24 +244,32 @@
   --tpl-accent: oklch(0.8 0.12 45);
   --tpl-text: oklch(0.93 0.02 60);
 }
+/*
+ * Each template has its own frame and heading voice, not only a background:
+ * classic = double rule + serif, georgian = embroidered stitch + serif,
+ * floral = hairline + airy serif, kids = dashed rounded frame + bold sans.
+ */
 .tpl-frame {
-  border: 1px solid var(--tpl-accent);
-  outline: 1px solid color-mix(in oklch, var(--tpl-accent) 40%, transparent);
-  outline-offset: 6px;
   color: var(--tpl-text);
+  border: var(--tpl-border, 3px double var(--tpl-accent));
+  outline: var(--tpl-outline, 1px solid color-mix(in oklch, var(--tpl-accent) 40%, transparent));
+  outline-offset: 6px;
 }
-.tpl-georgian .tpl-kids {
-  background:
-    radial-gradient(circle at 10% 15%, oklch(0.9 0.08 90 / 0.8) 0 40px, transparent 41px),
-    radial-gradient(circle at 90% 25%, oklch(0.88 0.07 200 / 0.7) 0 30px, transparent 31px),
-    radial-gradient(circle at 80% 90%, oklch(0.9 0.07 20 / 0.7) 0 50px, transparent 51px),
-    oklch(0.985 0.012 90);
-  --tpl-accent: oklch(0.58 0.14 40);
-  --tpl-text: oklch(0.3 0.04 50);
+.tpl-heading { font-family: var(--tpl-heading, var(--font-heading)); font-weight: var(--tpl-heading-weight, 600); }
+.tpl-georgian {
+  --tpl-border: 2px solid var(--tpl-accent);
+  --tpl-outline: 2px dashed color-mix(in oklch, var(--tpl-accent) 45%, transparent);
 }
-.tpl-frame {
-  border-width: 3px;
-  border-style: double;
+.tpl-floral {
+  --tpl-border: 1px solid color-mix(in oklch, var(--tpl-accent) 70%, transparent);
+  --tpl-outline: 1px solid color-mix(in oklch, var(--tpl-accent) 25%, transparent);
+  --tpl-heading-weight: 500;
+}
+.tpl-kids {
+  --tpl-border: 3px dashed var(--tpl-accent);
+  --tpl-outline: none;
+  --tpl-heading: var(--font-sans);
+  --tpl-heading-weight: 800;
 }
 .tpl-accent { color: var(--tpl-accent); }
 
@@ -261,5 +278,7 @@
   @page { margin: 14mm; }
   body * { visibility: hidden; }
   .print-area, .print-area * { visibility: visible; }
+  /* Paper is always light, even when the screen is in dark mode. */
+  .dark .print-area { --card: oklch(1 0 0); --card-foreground: oklch(0.2 0 0); --foreground: oklch(0.2 0 0); --muted-foreground: oklch(0.45 0 0); --border: oklch(0.88 0 0); }
   .print-area { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none !important; border: 0 !important; }
 }

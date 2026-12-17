@@ -1,4 +1,5 @@
 "use client";
+import { Check, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { deleteBudgetItem, deleteTask, requestPlanAction, toggleEventVendor, toggleTask, updateBudgetItem } from "@/app/actions/events";
 import type { PlanId } from "@/lib/config";
@@ -46,7 +47,7 @@ export function BudgetCell({ eventId, itemId, field, value, title }: { eventId: 
   const [saved, setSaved] = useState(false);
   return (
     <div className="flex items-center justify-end gap-1.5">
-      <span aria-hidden className={cn("text-sm text-sage transition-opacity", saved ? "opacity-100" : "opacity-0")}>✓</span>
+      <span aria-hidden className={cn("text-sm text-sage-ink transition-opacity", saved ? "opacity-100" : "opacity-0")}><Check className="size-4" /></span>
       <Input
         type="number"
         inputMode="numeric"
@@ -67,7 +68,7 @@ export function BudgetCell({ eventId, itemId, field, value, title }: { eventId: 
             }
           });
         }}
-        className="h-11 w-28 text-right tabular-nums"
+        className="h-11 w-full text-right tabular-nums sm:w-28"
       />
     </div>
   );
@@ -78,11 +79,11 @@ export function BudgetRow({ eventId, item, children }: { eventId: string; item: 
   const [gone, remove] = useRemovable(fmt(t.common.removedName, { name: item.title }), () => deleteBudgetItem(eventId, item._id));
   if (gone) return null;
   return (
-    <tr>
+    <tr className="max-sm:grid max-sm:grid-cols-[1fr_1fr_auto] max-sm:items-end max-sm:gap-x-2">
       {children}
       <td className="py-2 text-right">
         <button type="button" aria-label={`${t.common.delete}: ${item.title}`} onClick={remove} className="size-11 rounded-lg text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta">
-          ✕
+          <X aria-hidden className="size-4" />
         </button>
       </td>
     </tr>
@@ -111,7 +112,7 @@ export function TaskRow({ eventId, task }: { eventId: string; task: { _id: strin
         <span className={cn("text-sm", task.done && "text-muted-foreground line-through")}>{task.title}</span>
       </label>
       <button type="button" aria-label={`${t.common.delete}: ${task.title}`} onClick={remove} className="size-11 shrink-0 rounded-lg text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta">
-        ✕
+        <X aria-hidden className="size-4" />
       </button>
     </li>
   );
