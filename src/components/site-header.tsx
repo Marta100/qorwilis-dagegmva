@@ -6,11 +6,12 @@ import { getI18n } from "@/lib/i18n/server";
 import { logout, setLanguage } from "@/app/actions/auth";
 import { buttonVariants } from "@/components/ui/button";
 import { BusinessButton } from "@/components/business-modal";
+import { MobileMenu } from "@/components/mobile-menu";
 import { cn } from "@/lib/utils";
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn("font-heading text-2xl font-semibold tracking-wide text-primary", className)}>
+    <Link href="/" className={cn("flex h-11 items-center font-heading text-2xl font-semibold tracking-wide text-primary", className)}>
       {BRAND.name}
       <span className="text-gold">.</span>
     </Link>
@@ -21,11 +22,11 @@ export async function SiteHeader() {
   const [{ t, locale }, session] = await Promise.all([getI18n(), getSession()]);
   const panelLabel =
     session?.role === "admin" ? t.nav.admin : session?.role === "vendor" ? t.nav.vendorPanel : t.nav.dashboard;
-  const links = (
+  const links = (cls: string) => (
     <>
-      <Link href="/vendors" className="hover:text-primary">{t.nav.vendors}</Link>
-      <Link href="/pricing" className="hover:text-primary">{t.nav.pricing}</Link>
-      <BusinessButton className="hover:text-primary">{t.nav.business}</BusinessButton>
+      <Link href="/vendors" className={cls}>{t.nav.vendors}</Link>
+      <Link href="/pricing" className={cls}>{t.nav.pricing}</Link>
+      <BusinessButton className={cls}>{t.nav.business}</BusinessButton>
     </>
   );
 
@@ -38,7 +39,7 @@ export async function SiteHeader() {
           value={l}
           aria-pressed={l === locale}
           className={cn(
-            "min-w-10 rounded-full px-2 py-2 uppercase",
+            "h-10 min-w-11 flex-1 rounded-full px-2 uppercase",
             l === locale ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
@@ -50,52 +51,42 @@ export async function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur print:hidden">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 md:gap-4">
         <Logo />
-        <nav className="hidden items-center gap-5 text-sm md:flex">{links}</nav>
+        <nav className="hidden items-center gap-1 text-sm md:flex">{links("flex h-11 items-center rounded-full px-3 hover:text-primary")}</nav>
         <div className="ml-auto flex items-center gap-2">
-          {languageSwitch("hidden sm:flex")}
+          {languageSwitch("hidden md:flex")}
           {session ? (
             <>
-              <Link href={homeFor(session.role)} className={buttonVariants({ className: "h-10 rounded-full px-4" })}>
+              <Link href={homeFor(session.role)} className={buttonVariants({ className: "h-11 rounded-full px-4" })}>
                 {panelLabel}
               </Link>
-              <form action={logout} className="hidden sm:block">
-                <button className={buttonVariants({ variant: "ghost", className: "h-10" })}>{t.nav.logout}</button>
+              <form action={logout} className="hidden md:block">
+                <button className={buttonVariants({ variant: "ghost", className: "h-11" })}>{t.nav.logout}</button>
               </form>
             </>
           ) : (
             <>
-              <Link href="/login" className={buttonVariants({ size: "sm", variant: "ghost" })}>
+              <Link href="/login" className={buttonVariants({ variant: "ghost", className: "h-11 px-3" })}>
                 {t.nav.login}
               </Link>
-              <Link href="/register" className={cn(buttonVariants({ size: "sm" }), "hidden rounded-full px-3 sm:inline-flex")}>
+              <Link href="/register" className={cn(buttonVariants(), "hidden h-11 rounded-full px-4 sm:inline-flex")}>
                 {t.nav.register}
               </Link>
             </>
           )}
-          {/* Phones: language and logout live in a small menu so the header never overflows. */}
-          <details className="group relative sm:hidden">
-            <summary
-              aria-label={t.nav.menu}
-              className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full border bg-card text-muted-foreground [&::-webkit-details-marker]:hidden"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            </summary>
-            <div className="absolute right-0 top-12 z-50 w-48 space-y-2 rounded-2xl border bg-card p-3 shadow-lg">
-              {languageSwitch("w-full justify-between")}
-              {session && (
-                <form action={logout}>
-                  <button className={buttonVariants({ variant: "ghost", className: "h-10 w-full justify-start" })}>{t.nav.logout}</button>
-                </form>
-              )}
-            </div>
-          </details>
+          {/* Phones: one header row; links, language and logout live in the menu. */}
+          <MobileMenu label={t.nav.menu}>
+            <nav className="flex flex-col text-sm">{links("flex h-11 w-full items-center rounded-xl px-3 text-left hover:bg-muted")}</nav>
+            <div className="border-t pt-2">{languageSwitch("w-full justify-between")}</div>
+            {session && (
+              <form action={logout}>
+                <button className={buttonVariants({ variant: "ghost", className: "h-11 w-full justify-start" })}>{t.nav.logout}</button>
+              </form>
+            )}
+          </MobileMenu>
         </div>
       </div>
-      <nav className="flex gap-5 overflow-x-auto border-t px-4 py-2 text-sm md:hidden">{links}</nav>
     </header>
   );
 }

@@ -108,9 +108,9 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
               <img src={src} alt="" className="aspect-square w-full object-cover" />
               <div className="absolute inset-x-1 bottom-1 flex justify-between gap-1">
                 {d.coverUrl !== src ? (
-                  <button type="button" onClick={() => set("coverUrl", src)} className="rounded-full bg-card/90 px-2 text-[11px]">{p.makeCover}</button>
+                  <button type="button" onClick={() => set("coverUrl", src)} className="rounded-full bg-card/90 px-2 text-xs">{p.makeCover}</button>
                 ) : (
-                  <span className="rounded-full bg-gold px-2 text-[11px] text-white">{p.cover}</span>
+                  <span className="rounded-full bg-gold px-2 text-xs text-foreground">{p.cover}</span>
                 )}
                 <button type="button" aria-label={t.common.delete} onClick={() => setD((x) => ({ ...x, photos: x.photos.filter((y) => y !== src), coverUrl: x.coverUrl === src ? "" : x.coverUrl }))} className="rounded-full bg-card/90 px-2 text-xs">✕</button>
               </div>

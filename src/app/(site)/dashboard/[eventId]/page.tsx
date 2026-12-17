@@ -39,11 +39,11 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/[even
           <div className="flex flex-wrap gap-2">
             <AddGuestForm eventId={eventId} />
             {over > 0 ? (
-              <Link href={`/dashboard/${eventId}/plan`} title={t.guests.exportLocked} className={buttonVariants({ variant: "outline", className: "h-9 rounded-full text-muted-foreground" })}>
+              <Link href={`/dashboard/${eventId}/plan`} title={t.guests.exportLocked} className={buttonVariants({ variant: "outline", className: "h-11 rounded-full text-muted-foreground" })}>
                 🔒 {t.guests.export}
               </Link>
             ) : (
-              <a href={`/api/export/guests?event=${eventId}`} className={buttonVariants({ variant: "outline", className: "h-9 rounded-full" })}>
+              <a href={`/api/export/guests?event=${eventId}`} className={buttonVariants({ variant: "outline", className: "h-11 rounded-full" })}>
                 ⬇ {t.guests.export}
               </a>
             )}

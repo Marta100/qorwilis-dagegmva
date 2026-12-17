@@ -1,7 +1,7 @@
 import { addBudgetItem } from "@/app/actions/events";
 import { loadHostEvent } from "@/lib/host";
 import { getI18n } from "@/lib/i18n/server";
-import { BudgetCell, DeleteBudgetButton } from "@/components/dashboard-actions";
+import { BudgetCell, BudgetRow } from "@/components/dashboard-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -23,7 +23,7 @@ export default async function BudgetPage({ params }: PageProps<"/dashboard/[even
           [t.budget.left, planned - spent, planned - spent < 0 ? "text-terracotta" : "text-sage"],
         ].map(([label, n, cls]) => (
           <div key={label as string} className="rounded-xl bg-muted/50 p-3">
-            <p className="text-xs text-muted-foreground">{label}</p>
+            <p className="text-sm text-muted-foreground">{label}</p>
             <p className={`text-xl font-semibold ${cls}`}>{money(n as number)}</p>
           </div>
         ))}
@@ -40,20 +40,19 @@ export default async function BudgetPage({ params }: PageProps<"/dashboard/[even
           </thead>
           <tbody className="divide-y">
             {event.budget.map((b) => (
-              <tr key={b._id}>
+              <BudgetRow key={b._id} eventId={eventId} item={b}>
                 <td className="py-2">{b.title}</td>
-                <td className="py-2"><div className="flex justify-end"><BudgetCell key={`p${b.planned}`} eventId={eventId} itemId={b._id} field="planned" value={b.planned} /></div></td>
-                <td className="py-2"><div className="flex justify-end"><BudgetCell key={`s${b.spent}`} eventId={eventId} itemId={b._id} field="spent" value={b.spent} /></div></td>
-                <td className="py-2 text-right"><DeleteBudgetButton eventId={eventId} itemId={b._id} /></td>
-              </tr>
+                <td className="py-2"><BudgetCell key={`p${b.planned}`} eventId={eventId} itemId={b._id} title={b.title} field="planned" value={b.planned} /></td>
+                <td className="py-2"><BudgetCell key={`s${b.spent}`} eventId={eventId} itemId={b._id} title={b.title} field="spent" value={b.spent} /></td>
+              </BudgetRow>
             ))}
           </tbody>
         </table>
       </div>
       <form action={addBudgetItem.bind(null, eventId)} className="flex flex-wrap gap-2">
-        <Input name="title" required maxLength={100} placeholder={t.budget.addPlaceholder} className="h-10 min-w-48 flex-1" />
-        <Input name="planned" type="number" min={0} placeholder={t.budget.planned} className="h-10 w-32" />
-        <Button type="submit" className="h-10 rounded-full px-5">＋ {t.common.add}</Button>
+        <Input name="title" required maxLength={100} placeholder={t.budget.addPlaceholder} aria-label={t.budget.item} className="h-11 min-w-48 flex-1" />
+        <Input name="planned" type="number" min={0} placeholder={t.budget.planned} aria-label={t.budget.planned} className="h-11 w-32" />
+        <Button type="submit" className="h-11 rounded-full px-5">＋ {t.common.add}</Button>
       </form>
     </section>
   );

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { useI18n } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 /** Accessible modal built on the native <dialog> element (focus trap and Esc come for free). */
@@ -16,6 +17,7 @@ export function Modal({
   children: React.ReactNode;
   className?: string;
 }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -36,7 +38,7 @@ export function Modal({
     >
       <div className="flex items-center justify-between border-b px-5 py-4">
         <h2 className="text-lg font-semibold">{title}</h2>
-        <button type="button" onClick={onClose} aria-label="×" className="rounded-full px-2 text-xl text-muted-foreground hover:bg-muted">
+        <button type="button" onClick={onClose} aria-label={t.common.close} className="size-10 rounded-full text-xl text-muted-foreground hover:bg-muted">
           ×
         </button>
       </div>

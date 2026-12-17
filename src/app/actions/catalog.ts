@@ -8,10 +8,11 @@ import type { FormState } from "./auth";
 
 export async function toggleFavorite(vendorId: string) {
   const s = await assertRole("host");
-  if (!isId(vendorId)) return;
+  if (!isId(vendorId)) return { ok: false };
   await toggleFav(s.userId, vendorId);
   revalidatePath(`/vendors/${vendorId}`);
   revalidatePath("/dashboard/favorites");
+  return { ok: true };
 }
 
 export async function submitReview(vendorId: string, _: FormState, formData: FormData): Promise<FormState> {

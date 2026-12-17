@@ -5,7 +5,7 @@ import { submitReview, toggleFavorite } from "@/app/actions/catalog";
 import { toggleEventVendor } from "@/app/actions/events";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
-import { useToast } from "@/components/toast";
+import { succeeded, useToast, useUndoable } from "@/components/toast";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,7 @@ export function AddToEvent({ vendorId, events }: { vendorId: string; events: { i
   const [state, setState] = useState(events);
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
+  const undoable = useUndoable();
 
   if (events.length === 0)
     return (
@@ -25,14 +26,24 @@ export function AddToEvent({ vendorId, events }: { vendorId: string; events: { i
       </Link>
     );
 
-  const toggle = (id: string) =>
+  const setSelected = (id: string, selected: boolean) => setState((s) => s.map((x) => (x.id === id ? { ...x, selected } : x)));
+  const toggle = (id: string) => {
+    const e = state.find((x) => x.id === id)!;
+    if (e.selected) {
+      setSelected(id, false);
+      return undoable({
+        text: fmt(t.vendor.removed, { event: e.title }),
+        commit: () => succeeded(toggleEventVendor(id, vendorId)),
+        restore: () => setSelected(id, true),
+      });
+    }
     start(async () => {
-      const e = state.find((x) => x.id === id)!;
       const res = await toggleEventVendor(id, vendorId);
       if (!res.ok) return toast(t.common.error, "error");
-      setState((s) => s.map((x) => (x.id === id ? { ...x, selected: !x.selected } : x)));
-      toast(fmt(e.selected ? t.vendor.removed : t.vendor.added, { event: e.title }));
+      setSelected(id, true);
+      toast(fmt(t.vendor.added, { event: e.title }));
     });
+  };
 
   const anySelected = state.some((e) => e.selected);
   if (state.length === 1 && !open)
@@ -61,7 +72,7 @@ export function AddToEvent({ vendorId, events }: { vendorId: string; events: { i
             toggle(e.id);
           }}
           className={cn(
-            "flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition",
+            "flex w-full items-center justify-between gap-2 flex min-h-11 rounded-xl border px-3 py-2.5 text-left text-sm transition",
             e.selected ? "border-sage bg-sage-soft" : "hover:border-gold",
           )}
         >
@@ -75,18 +86,23 @@ export function AddToEvent({ vendorId, events }: { vendorId: string; events: { i
 
 export function FavoriteButton({ vendorId, initial }: { vendorId: string; initial: boolean }) {
   const { t } = useI18n();
+  const toast = useToast();
   const [fav, setFav] = useState(initial);
   const [pending, start] = useTransition();
   return (
     <Button
       type="button"
       variant="outline"
-      className="h-10 w-full rounded-full"
+      className="h-11 w-full rounded-full"
       disabled={pending}
       onClick={() =>
         start(async () => {
-          setFav((f) => !f);
-          await toggleFavorite(vendorId);
+          const was = fav;
+          setFav(!was);
+          if (!(await succeeded(toggleFavorite(vendorId)))) {
+            setFav(was);
+            toast(t.common.error, "error");
+          }
         })
       }
     >
@@ -98,7 +114,7 @@ export function FavoriteButton({ vendorId, initial }: { vendorId: string; initia
 export function ReviewForm({ vendorId }: { vendorId: string }) {
   const { t } = useI18n();
   const [state, action, pending] = useActionState(submitReview.bind(null, vendorId), undefined);
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
   if (state?.ok) return <p className="rounded-xl bg-sage-soft p-4 text-sm">✓ {t.common.saved}</p>;
   return (
     <form action={action} className="space-y-3 rounded-2xl border bg-card p-4">
@@ -113,15 +129,15 @@ export function ReviewForm({ vendorId }: { vendorId: string }) {
             aria-checked={rating === n}
             aria-label={String(n)}
             onClick={() => setRating(n)}
-            className={cn(n <= rating ? "text-gold" : "text-muted-foreground/40")}
+            className={cn("size-11", n <= rating ? "text-gold" : "text-muted-foreground/40")}
           >
             ★
           </button>
         ))}
       </div>
-      <Textarea name="text" placeholder={t.vendor.reviewText} maxLength={2000} />
+      <Textarea name="text" placeholder={t.vendor.reviewText} aria-label={t.vendor.reviewText} maxLength={2000} />
       {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
-      <Button type="submit" disabled={pending}>{t.vendor.submitReview}</Button>
+      <Button type="submit" disabled={pending || rating === 0} className="h-11 rounded-full px-6">{t.vendor.submitReview}</Button>
     </form>
   );
 }

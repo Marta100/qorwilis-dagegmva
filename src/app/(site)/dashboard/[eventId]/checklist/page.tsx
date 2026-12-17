@@ -32,7 +32,7 @@ export default async function ChecklistPage({ params }: PageProps<"/dashboard/[e
         </div>
       ))}
       <form action={addTask.bind(null, eventId)} className="flex flex-wrap gap-2 border-t pt-4">
-        <Input name="title" required maxLength={160} placeholder={t.checklist.addPlaceholder} className="h-10 min-w-48 flex-1" />
+        <Input name="title" required maxLength={160} placeholder={t.checklist.addPlaceholder} aria-label={t.checklist.addPlaceholder} className="h-10 min-w-48 flex-1" />
         <Input name="monthsBefore" type="number" min={0} max={24} defaultValue={1} aria-label={t.checklist.months} className="h-10 w-20" />
         <Button type="submit" className="h-10 rounded-full px-5">＋ {t.common.add}</Button>
       </form>

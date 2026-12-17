@@ -34,9 +34,9 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
   return (
     <div className={cn("min-h-screen px-3 py-6 sm:py-10", `tpl-${e.template}`)}>
       <div className="mx-auto max-w-xl space-y-5">
-        <form action={setLanguage} className="flex justify-end gap-1 text-xs">
+        <form action={setLanguage} className="flex justify-end gap-1 text-sm">
           {LOCALES.map((l) => (
-            <button key={l} name="lang" value={l} aria-pressed={l === locale} className={cn("rounded-full px-2 py-1 uppercase", l === locale ? "bg-foreground/80 text-background" : "opacity-60 hover:opacity-100")}>
+            <button key={l} name="lang" value={l} aria-pressed={l === locale} className={cn("size-11 rounded-full uppercase", l === locale ? "bg-foreground/80 text-background" : "opacity-75 hover:opacity-100")}>
               {l}
             </button>
           ))}
@@ -50,20 +50,21 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
           )}
           <div className="p-3">
             <div className="tpl-frame rounded-[1.5rem] px-6 py-8 text-center">
-              <p className="text-xs uppercase tracking-[0.35em] tpl-accent">{t.eventTypes[e.type]} · {t.invite.invited}</p>
-              {e.hosts && <p className="mt-4 font-heading text-4xl font-semibold leading-tight sm:text-5xl">{e.hosts}</p>}
-              <h1 className={cn("font-heading font-semibold", e.hosts ? "mt-2 text-lg opacity-80" : "mt-4 text-3xl")}>{e.title}</h1>
+              <p className="text-sm tpl-accent">{t.eventTypes[e.type]} · {t.invite.invited}</p>
+              {/* At a wedding the couple's names lead and the title only repeats them; other events lead with the title. */}
+              <h1 className="mt-4 text-balance font-heading text-4xl font-semibold leading-tight sm:text-5xl">{e.type === "wedding" && e.hosts ? e.hosts : e.title}</h1>
+              {e.type !== "wedding" && e.hosts && <p className="mt-2 text-lg opacity-80">{e.hosts}</p>}
               <div className="mx-auto my-6 flex items-center justify-center gap-3 tpl-accent">
                 <span className="h-px w-10 bg-current opacity-50" />❦<span className="h-px w-10 bg-current opacity-50" />
               </div>
               <div className="grid gap-4 text-sm sm:grid-cols-2">
                 <div>
-                  <p className="text-xs uppercase tracking-widest opacity-60">{t.invite.when}</p>
+                  <p className="text-sm font-medium tpl-accent">{t.invite.when}</p>
                   <p className="mt-1 font-medium capitalize">{date}</p>
                   <p className="text-2xl font-semibold tpl-accent">{time}</p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-widest opacity-60">{t.invite.where}</p>
+                  <p className="text-sm font-medium tpl-accent">{t.invite.where}</p>
                   <p className="mt-1 font-medium">{e.locationName}</p>
                   {e.address && <p className="opacity-75">{e.address}</p>}
                 </div>
@@ -139,8 +140,10 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
             <h2 className="mt-2 font-heading text-2xl font-semibold">{fundTitle(e, t)}</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm opacity-80">{t.invite.fundText}</p>
             <div className="mx-auto mt-5 max-w-sm rounded-2xl bg-card p-4 text-left shadow-sm">
-              <p className="text-xs text-muted-foreground">{t.banks[e.gift.bank]}</p>
-              <p className="mt-1 break-all font-mono text-lg font-semibold tracking-wide">{e.gift.iban.replace(/(.{4})/g, "$1 ").trim()}</p>
+              <p className="text-sm text-muted-foreground">{t.banks[e.gift.bank]}</p>
+              <p className="mt-1 flex flex-wrap gap-x-2 font-mono text-base font-semibold">
+                {e.gift.iban.match(/.{1,4}/g)?.map((g, i) => <span key={i} className="whitespace-nowrap">{g}</span>)}
+              </p>
               {e.gift.holder && (
                 <p className="mt-1 text-sm">
                   <span className="text-muted-foreground">{t.invite.holder}:</span> {e.gift.holder}
@@ -155,7 +158,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
           <section className="rounded-[2rem] bg-card/85 p-6 text-center shadow-lg">
             <h2 className="font-heading text-xl font-semibold">📸 {t.invite.album}</h2>
             <p className="mt-1 text-sm opacity-75">{t.invite.albumText}</p>
-            <Link href={`/invite/${e._id}/album`} className={buttonVariants({ variant: "outline", className: "mt-4 h-10 rounded-full bg-card px-5" })}>
+            <Link href={`/invite/${e._id}/album`} className={buttonVariants({ variant: "outline", className: "mt-4 h-11 rounded-full bg-card px-5" })}>
               {t.invite.albumOpen}
             </Link>
           </section>

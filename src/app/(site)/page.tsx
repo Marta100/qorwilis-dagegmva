@@ -4,12 +4,11 @@ import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { featuredVendors, listCategories } from "@/lib/dataService";
 import { buttonVariants } from "@/components/ui/button";
-import { PricingCards } from "@/components/pricing-cards";
 import { VendorCard } from "@/components/vendor-card";
 import { BusinessButton } from "@/components/business-modal";
 
 export default async function Home() {
-  const [{ t, locale }, categories, featured] = await Promise.all([getI18n(), listCategories(), featuredVendors(6)]);
+  const [{ t, locale }, categories, featured] = await Promise.all([getI18n(), listCategories(), featuredVendors(3)]);
   const h = t.home;
   return (
     <>
@@ -19,7 +18,7 @@ export default async function Home() {
         <div className="pointer-events-none absolute -bottom-32 right-0 size-96 rounded-full bg-sage-soft blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-[1.15fr_1fr] md:py-24">
           <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-primary">{h.eyebrow}</p>
+            <p className="mb-4 text-sm font-semibold text-primary">{h.eyebrow}</p>
             <h1 className="text-4xl font-semibold leading-tight md:text-5xl lg:text-6xl">{h.heroTitle}</h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground">{h.heroText}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -41,7 +40,7 @@ export default async function Home() {
           <div className="relative mx-auto w-full max-w-sm">
             <div className="tpl-georgian rounded-3xl p-3 shadow-xl">
               <div className="tpl-frame rounded-2xl bg-card/80 px-6 py-8 text-center">
-                <p className="text-xs uppercase tracking-[0.3em] tpl-accent">{t.invite.invited}</p>
+                <p className="text-sm tpl-accent">{t.invite.invited}</p>
                 <p className="mt-3 font-heading text-3xl font-semibold">ნინო & გიორგი</p>
                 <p className="mt-2 text-sm">12.06 · 15:00 · თელავი</p>
                 <div className="mx-auto my-4 h-px w-16 bg-gold" />
@@ -131,7 +130,7 @@ export default async function Home() {
         <section className="mx-auto max-w-6xl px-4 pb-16">
           <div className="mb-6 flex items-end justify-between gap-4">
             <h2 className="text-3xl font-semibold">{h.featuredTitle}</h2>
-            <Link href="/vendors" className="text-sm font-medium text-primary hover:underline">{h.seeAll}</Link>
+            <Link href="/vendors" className="flex h-11 items-center text-sm font-medium text-primary hover:underline">{h.seeAll}</Link>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((v) => (
@@ -145,9 +144,11 @@ export default async function Home() {
       <section className="border-t bg-card/60">
         <div className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="text-center text-3xl font-semibold">{t.pricing.title}</h2>
-          <p className="mb-8 mt-2 text-center text-muted-foreground">{t.pricing.subtitle}</p>
-          <PricingCards t={t} />
-          <p className="mt-4 text-center text-xs text-muted-foreground">{t.pricing.countNote}</p>
+          <p className="mt-3 text-center text-lg">{fmt(h.pricingTeaser, { free: PLANS.free.limit, from: PLANS.p100.price })}</p>
+          <p className="mt-1 text-center text-muted-foreground">{t.pricing.subtitle}</p>
+          <div className="mt-6 text-center">
+            <Link href="/pricing" className={buttonVariants({ variant: "outline", className: "h-11 rounded-full px-6" })}>{h.pricingLink}</Link>
+          </div>
         </div>
       </section>
 
@@ -158,7 +159,7 @@ export default async function Home() {
             <h2 className="text-2xl font-semibold md:text-3xl">{h.businessTitle}</h2>
             <p className="mt-2 max-w-2xl text-white/85">{h.businessText}</p>
           </div>
-          <BusinessButton className="h-11 rounded-full bg-white px-6 font-medium text-sage shadow hover:bg-white/90">
+          <BusinessButton className="min-h-11 whitespace-normal rounded-full bg-white px-6 py-2 text-center font-medium text-sage shadow hover:bg-white/90">
             {t.business.title}
           </BusinessButton>
         </div>

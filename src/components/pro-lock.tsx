@@ -7,7 +7,7 @@ export async function ProLock({ eventId, title, text, icon, children }: { eventI
   const { t } = await getI18n();
   return (
     <section className="relative overflow-hidden rounded-2xl border-2 border-gold/60 bg-gradient-to-br from-champagne/80 to-card p-6 shadow-sm">
-      <span className="absolute right-4 top-4 rounded-full bg-gold px-3 py-1 text-xs font-bold text-white">★ {t.common.pro}</span>
+      <span className="absolute right-4 top-4 rounded-full bg-gold px-3 py-1 text-xs font-bold text-foreground">★ {t.common.pro}</span>
       <p className="text-4xl">{icon}</p>
       <h2 className="mt-2 text-xl font-semibold">{title}</h2>
       <p className="mt-1 max-w-lg text-sm text-muted-foreground">🔒 {text}</p>

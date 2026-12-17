@@ -50,3 +50,11 @@ export function mapLink(e: Pick<EventDoc, "mapUrl" | "address" | "locationName">
   const q = [e.locationName, e.address].filter(Boolean).join(", ");
   return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null;
 }
+
+/** "02.12.2026 20:55" in Tbilisi time. Numeric on purpose: same output on server and in every browser. */
+export function stamp(iso: string | Date) {
+  return new Date(iso)
+    .toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tbilisi" })
+    .replace(/\//g, ".")
+    .replace(",", "");
+}

@@ -69,7 +69,17 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
     e.preventDefault();
     setTouched(true);
     setServerError("");
-    if (!status || nameError || (status !== "no" && memberErrors.some(Boolean))) return;
+    if (!status || nameError || (status !== "no" && memberErrors.some(Boolean))) {
+      // Bring the first problem into view: otherwise a tap on the bottom button seems to do nothing.
+      const form = e.currentTarget as HTMLFormElement;
+      requestAnimationFrame(() => {
+        const first = form.querySelector<HTMLElement>('[aria-invalid="true"], input[name="rsvp-status"]:not(:checked)');
+        const target = nameError ? form.querySelector<HTMLElement>("#rsvp-name") : !status ? form.querySelector<HTMLElement>('input[name="rsvp-status"]') : first;
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+      return;
+    }
     const payload: RsvpPayload = {
       deviceId: deviceId(),
       name,
@@ -102,16 +112,16 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
             {t.statuses[done]} · {fmt(r.total, { n: done === "no" ? 1 : 1 + members.length })}
           </p>
           {done !== "no" && members.length > 0 && (
-            <ul className="mt-2 space-y-0.5 text-left text-xs text-muted-foreground">
+            <ul className="mt-2 space-y-0.5 text-left text-sm text-muted-foreground">
               {members.map((m) => (
                 <li key={m.key}>• {m.name} — {t.ageGroups[m.ageGroup]}</li>
               ))}
             </ul>
           )}
         </div>
-        {hasEarlier && !closed && <p className="text-xs text-muted-foreground">{r.already}</p>}
+        {hasEarlier && !closed && <p className="text-sm text-muted-foreground">{r.already}</p>}
         {!closed && (
-          <Button type="button" variant="outline" className="rounded-full" onClick={() => setDone(null)}>
+          <Button type="button" variant="outline" className="h-11 rounded-full px-5" onClick={() => setDone(null)}>
             ✎ {r.change}
           </Button>
         )}
@@ -121,21 +131,19 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
 
   if (closed) return <p className="text-center text-muted-foreground">{t.invite.closed}</p>;
 
+  // Native radios: arrow keys and screen readers work without extra code.
   const statusBtn = (s: RsvpStatus, label: string, icon: string, on: string) => (
-    <button
+    <label
       key={s}
-      type="button"
-      role="radio"
-      aria-checked={status === s}
-      onClick={() => setStatus(s)}
       className={cn(
-        "flex flex-col items-center gap-1 rounded-2xl border-2 px-2 py-3 text-sm font-medium transition",
+        "flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 px-2 py-3 text-sm font-medium transition has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/60",
         status === s ? on : "border-border bg-card hover:border-gold",
       )}
     >
-      <span className="text-xl">{icon}</span>
+      <input type="radio" name="rsvp-status" value={s} checked={status === s} onChange={() => setStatus(s)} className="sr-only" aria-describedby={touched && !status ? "rsvp-status-error" : undefined} />
+      <span aria-hidden className="text-xl leading-none">{icon}</span>
       {label}
-    </button>
+    </label>
   );
 
   return (
@@ -154,23 +162,23 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
           autoComplete="name"
           maxLength={80}
           aria-invalid={touched && !!nameError}
-          aria-describedby="rsvp-name-error"
+          aria-describedby={touched && nameError ? "rsvp-name-error" : undefined}
           className="h-11 bg-card text-base"
         />
         {touched && nameError && (
-          <p id="rsvp-name-error" className="text-sm text-destructive">{err(nameError)}</p>
+          <p id="rsvp-name-error" role="alert" className="text-sm text-destructive">{err(nameError)}</p>
         )}
       </div>
 
       {/* Status */}
       <div className="space-y-1.5">
-        <p className="text-sm font-medium">{r.status} <span className="text-terracotta">*</span></p>
-        <div role="radiogroup" aria-label={r.status} className="grid grid-cols-3 gap-2">
-          {statusBtn("yes", r.yes, "💃", "border-sage bg-sage-soft text-[color-mix(in_oklch,var(--sage),black_25%)]")}
-          {statusBtn("maybe", r.maybe, "🤔", "border-gold bg-amber-soft")}
-          {statusBtn("no", r.no, "😔", "border-terracotta bg-terracotta-soft text-terracotta")}
+        <p id="rsvp-status-label" className="text-sm font-medium">{r.status} <span className="text-terracotta">*</span></p>
+        <div role="radiogroup" aria-labelledby="rsvp-status-label" className="grid grid-cols-3 gap-2">
+          {statusBtn("yes", r.yes, "✓", "border-sage bg-sage-soft text-[color-mix(in_oklch,var(--sage),black_25%)]")}
+          {statusBtn("maybe", r.maybe, "?", "border-gold bg-amber-soft")}
+          {statusBtn("no", r.no, "✕", "border-terracotta bg-terracotta-soft text-terracotta")}
         </div>
-        {touched && !status && <p className="text-sm text-destructive">{r.errors.required}</p>}
+        {touched && !status && <p id="rsvp-status-error" role="alert" className="text-sm text-destructive">{r.errors.required}</p>}
       </div>
 
       {status !== "no" && (
@@ -194,6 +202,7 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
                     placeholder={fmt(r.memberN, { n: i + 1 })}
                     aria-label={fmt(r.memberN, { n: i + 1 })}
                     aria-invalid={touched && !!memberErrors[i]}
+                    aria-describedby={touched && memberErrors[i] ? `rsvp-member-${m.key}-error` : undefined}
                     maxLength={80}
                     className="h-11 w-full bg-card text-base"
                   />
@@ -209,14 +218,14 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
                   <button
                     type="button"
                     onClick={() => setMembers((ms) => ms.filter((x) => x.key !== m.key))}
-                    aria-label={r.removeMember}
+                    aria-label={`${r.removeMember}: ${m.name || fmt(r.memberN, { n: i + 1 })}`}
                     className="h-11 shrink-0 rounded-lg border px-4 text-sm text-muted-foreground hover:bg-muted hover:text-destructive"
                   >
                     {r.removeMember}
                   </button>
                   </div>
                 </div>
-                {touched && memberErrors[i] && <p className="mt-1 text-sm text-destructive">{err(memberErrors[i])}</p>}
+                {touched && memberErrors[i] && <p id={`rsvp-member-${m.key}-error`} role="alert" className="mt-1 text-sm text-destructive">{err(memberErrors[i])}</p>}
               </div>
             ))}
             {members.length < MAX_EXTRA_GUESTS ? (
@@ -241,7 +250,7 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
         <Textarea id="rsvp-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder={r.notePlaceholder} maxLength={500} rows={3} className="bg-card" />
       </div>
 
-      {serverError && <p className="rounded-xl bg-terracotta-soft p-3 text-sm text-terracotta">{serverError}</p>}
+      {serverError && <p role="alert" className="rounded-xl bg-terracotta-soft p-3 text-sm text-terracotta">{serverError}</p>}
 
       <Button type="submit" disabled={pending} className="h-12 w-full rounded-full text-base shadow-md">
         {pending ? r.sending : hasEarlier ? r.update : r.submit}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BusinessButton } from "@/components/business-modal";
 import { BRAND } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 
@@ -14,7 +15,7 @@ export async function SiteFooter() {
         <div className="flex gap-4">
           <Link href="/vendors">{t.nav.vendors}</Link>
           <Link href="/pricing">{t.nav.pricing}</Link>
-          <Link href="/register?role=vendor">{t.nav.business}</Link>
+          <BusinessButton className="text-left">{t.nav.business}</BusinessButton>
         </div>
       </div>
     </footer>

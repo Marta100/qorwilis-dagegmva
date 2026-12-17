@@ -1,6 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CITIES, pick } from "@/lib/config";
+import { CITIES, EVENT_ICONS, pick } from "@/lib/config";
 import { getSession } from "@/lib/auth";
 import { getUser, getVendor, isId, listCategories, listEvents, listReviews } from "@/lib/dataService";
 import { fmt, formatDate } from "@/lib/i18n";
@@ -10,6 +11,13 @@ import { AddToEvent, FavoriteButton, ReviewForm } from "@/components/vendor-acti
 import { priceRange } from "@/components/vendor-card";
 
 const digits = (s?: string) => (s ?? "").replace(/\D/g, "");
+
+export async function generateMetadata({ params }: PageProps<"/vendors/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const [v, { locale }] = await Promise.all([isId(id) ? getVendor(id) : null, getI18n()]);
+  if (!v || v.status !== "approved") return {};
+  return { title: v.name, description: pick(v.description, locale).slice(0, 160), openGraph: v.coverUrl ? { images: [v.coverUrl] } : undefined };
+}
 
 export default async function VendorPage({ params }: PageProps<"/vendors/[id]">) {
   const { id } = await params;
@@ -33,7 +41,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <Link href={`/vendors?category=${v.category}`} className="text-sm text-muted-foreground hover:text-primary">
+      <Link href={`/vendors?category=${v.category}`} className="inline-flex h-11 items-center text-sm text-muted-foreground hover:text-primary">
         ← {category ? pick(category.name, locale) : t.nav.vendors}
       </Link>
 
@@ -67,7 +75,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
             </p>
             <h1 className="mt-1 text-3xl font-semibold md:text-4xl">
               {v.name}
-              {v.featured && <span className="ml-3 align-middle rounded-full bg-gold px-2.5 py-0.5 text-xs font-semibold text-white">★ {t.catalog.featured}</span>}
+              {v.featured && <span className="ml-3 align-middle rounded-full border border-gold bg-card px-2.5 py-0.5 text-xs font-semibold text-foreground">{t.catalog.featured}</span>}
             </h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               {price && <span className="text-lg font-semibold text-primary">{price}</span>}
@@ -147,7 +155,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
             {isHost ? (
               <AddToEvent
                 vendorId={id}
-                events={events.map((e) => ({ id: e._id, title: e.title, selected: e.selectedVendors.includes(id) }))}
+                events={events.map((e) => ({ id: e._id, title: `${EVENT_ICONS[e.type]} ${e.title}`, selected: e.selectedVendors.includes(id) }))}
               />
             ) : (
               <Link href={`/login?next=/vendors/${id}`} className={buttonVariants({ className: "h-11 w-full rounded-full" })}>
@@ -159,23 +167,23 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
             <div className="space-y-2 border-t pt-4">
               <p className="text-sm font-medium">{t.vendor.contact}</p>
               {v.phone && (
-                <a href={`tel:${v.phone.replace(/\s/g, "")}`} className={buttonVariants({ variant: "outline", className: "h-10 w-full justify-start" })}>
+                <a href={`tel:${v.phone.replace(/\s/g, "")}`} className={buttonVariants({ variant: "outline", className: "h-11 w-full justify-start" })}>
                   📞 {t.vendor.call} · {v.phone}
                 </a>
               )}
               <div className="grid grid-cols-2 gap-2">
                 {v.whatsapp && (
-                  <a href={`https://wa.me/${digits(v.whatsapp)}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "h-10" })}>
+                  <a href={`https://wa.me/${digits(v.whatsapp)}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "h-11" })}>
                     {t.vendor.whatsapp}
                   </a>
                 )}
                 {v.viber && (
-                  <a href={`viber://chat?number=%2B${digits(v.viber)}`} className={buttonVariants({ variant: "outline", className: "h-10" })}>
+                  <a href={`viber://chat?number=%2B${digits(v.viber)}`} className={buttonVariants({ variant: "outline", className: "h-11" })}>
                     {t.vendor.viber}
                   </a>
                 )}
                 {v.instagram && (
-                  <a href={`https://instagram.com/${encodeURIComponent(v.instagram)}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "col-span-2 h-10" })}>
+                  <a href={`https://instagram.com/${encodeURIComponent(v.instagram)}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "col-span-2 h-11" })}>
                     {t.vendor.instagram}
                   </a>
                 )}
@@ -187,7 +195,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
                 <p className="font-medium">{t.vendor.address}</p>
                 {v.address && <p className="text-muted-foreground">{v.address}</p>}
                 {v.mapUrl && (
-                  <a href={v.mapUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline">
+                  <a href={v.mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center text-primary underline">
                     📍 {t.vendor.map}
                   </a>
                 )}

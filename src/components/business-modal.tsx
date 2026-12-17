@@ -32,7 +32,7 @@ export function BusinessButton({ className, children }: { className?: string; ch
             </Link>
           </div>
           <div className="relative flex flex-col rounded-2xl border-2 border-gold bg-gradient-to-b from-champagne/70 to-card p-5">
-            <span className="absolute -top-3 right-4 rounded-full bg-gold px-3 py-0.5 text-xs font-semibold text-white">★ {t.catalog.featured}</span>
+            <span className="absolute -top-3 right-4 rounded-full border border-gold bg-card px-3 py-0.5 text-xs font-semibold text-foreground">{t.catalog.featured}</span>
             <h3 className="text-lg font-semibold">{b.featuredTitle}</h3>
             <p className="my-2 text-3xl font-semibold text-primary">{fmt(b.featuredPrice, { n: LISTING.featured.pricePerMonth })}</p>
             <ul className="mb-5 flex-1 space-y-1.5 text-sm">

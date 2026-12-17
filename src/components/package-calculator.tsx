@@ -32,7 +32,7 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
         onChange={(e) => setS((x) => ({ ...x, [k]: Math.max(0, Number(e.target.value) || 0) }))}
         className="h-11 text-lg"
       />
-      {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+      {hint && <span className="text-sm text-muted-foreground">{hint}</span>}
     </label>
   );
   const toggle = (k: "includeMaybe" | "babiesFree", label: string) => (
@@ -51,6 +51,9 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
   );
 
   const extraPeople = r.extraAdults + r.extraKids;
+  // No price yet: show what to fill in, not a green "all fine, 0 ₾".
+  const unset = s.basePrice === 0;
+  const freeBabies = s.babiesFree ? stats.ages.yes.child0_3 + (s.includeMaybe ? stats.ages.maybe.child0_3 : 0) : 0;
   const bar = (used: number, limit: number) => (limit > 0 ? Math.min(100, (used / limit) * 100) : 0);
 
   return (
@@ -89,12 +92,15 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
           role="status"
           className={cn(
             "rounded-2xl border-2 p-4 text-sm font-medium",
-            r.level === "over" && "border-terracotta bg-terracotta-soft text-terracotta",
-            r.level === "near" && "border-gold bg-amber-soft",
-            r.level === "ok" && "border-sage/50 bg-sage-soft text-[color-mix(in_oklch,var(--sage),black_25%)]",
+            unset && "border-dashed border-border bg-card text-muted-foreground",
+            !unset && r.level === "over" && "border-terracotta bg-terracotta-soft text-terracotta",
+            !unset && r.level === "near" && "border-gold bg-amber-soft",
+            !unset && r.level === "ok" && "border-sage/50 bg-sage-soft text-[color-mix(in_oklch,var(--sage),black_25%)]",
           )}
         >
-          {r.level === "over"
+          {unset
+            ? p.unset
+            : r.level === "over"
             ? `⚠ ${fmt(p.over, { n: extraPeople, cost: money(r.extraCost) })}`
             : r.level === "near"
               ? `⚠ ${fmt(p.near, { n: Math.max(0, r.spotsLeft ?? 0) })}`
@@ -117,12 +123,13 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
                   <div className={cn("h-full rounded-full", x.extra > 0 ? "bg-terracotta" : x.limit - x.used <= 2 ? "bg-gold" : "bg-sage")} style={{ width: `${bar(x.used, x.limit)}%` }} />
                 </div>
               )}
-              {x.extra > 0 && <p className="mt-2 text-xs font-medium text-terracotta">+{x.extra} {p.extra}</p>}
+              {x.extra > 0 && <p className="mt-2 text-sm font-medium text-terracotta">+{x.extra} {p.extra}</p>}
+              {x.label === p.kids && freeBabies > 0 && <p className="mt-2 text-sm text-muted-foreground">{fmt(p.babiesNote, { n: freeBabies })}</p>}
             </div>
           ))}
         </div>
 
-        <div className="rounded-2xl border bg-card p-5 shadow-sm">
+        {!unset && <div className="rounded-2xl border bg-card p-5 shadow-sm">
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-muted-foreground">{p.base}</dt><dd>{money(s.basePrice)} ₾</dd></div>
             {r.extraAdults > 0 && (
@@ -137,7 +144,7 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
               <dd className="text-3xl font-semibold text-primary">{money(r.total)} ₾</dd>
             </div>
           </dl>
-        </div>
+        </div>}
       </section>
     </div>
   );

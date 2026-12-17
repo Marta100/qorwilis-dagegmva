@@ -1,17 +1,18 @@
 import { BRAND, EVENT_ICONS, pick, type Locale } from "@/lib/config";
 import { listCategories, listRsvps, getVendorsByIds, type EventDoc } from "@/lib/dataService";
 import { fmt, type Dict } from "@/lib/i18n";
-import { formatEventDate } from "@/lib/event-utils";
+import { formatEventDate, stamp } from "@/lib/event-utils";
 import { calcPackage, flattenGuests, guestStats } from "@/lib/stats";
 
 /** Printable one-page summary for the venue manager: headcount, kids by age, timeline, services. */
-export async function ManagerSummary({ event, t, locale }: { event: EventDoc; t: Dict; locale: Locale }) {
+export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { event: EventDoc; t: Dict; locale: Locale; heading?: "h1" | "h2" }) {
   const [rsvps, vendors, categories] = await Promise.all([listRsvps(event._id), getVendorsByIds(event.selectedVendors), listCategories()]);
   const rows = flattenGuests(rsvps);
   const stats = guestStats(rows);
   const y = stats.ages.yes;
   const pkg = calcPackage(stats, event.package);
-  const hasPackage = event.package.basePrice > 0 || event.package.includedAdults > 0 || event.package.includedKids > 0;
+  // A package without a price is not set up yet: printing "0 ₾" would mislead the venue.
+  const hasPackage = event.package.basePrice > 0;
   const notes = rsvps.filter((r) => r.note && r.status !== "no" && rows.some((x) => x.rsvpId === r._id));
   const { date, time } = formatEventDate(event.date, locale);
   const s = t.summary;
@@ -20,29 +21,30 @@ export async function ManagerSummary({ event, t, locale }: { event: EventDoc; t:
     <article className="print-area mx-auto max-w-3xl rounded-2xl border bg-white p-6 text-[13px] text-neutral-900 shadow-sm md:p-8">
       <header className="flex items-start justify-between gap-4 border-b-2 border-neutral-800 pb-4">
         <div>
-          <p className="text-xs uppercase tracking-widest text-neutral-500">{s.title}</p>
-          <h1 className="mt-1 text-2xl font-semibold">{EVENT_ICONS[event.type]} {event.title}</h1>
+          <H className="text-2xl font-semibold">{EVENT_ICONS[event.type]} {event.title}</H>
           <p className="mt-1 capitalize">{date} · {time}</p>
           <p>{event.locationName}{event.address ? `, ${event.address}` : ""}</p>
         </div>
         <div className="text-right text-xs text-neutral-500">
           {event.hosts && <p><span className="font-medium text-neutral-800">{s.host}:</span> {event.hosts}</p>}
           <p className="mt-1 font-heading text-base text-neutral-800">{BRAND.name}</p>
+          <p>{s.title}</p>
         </div>
       </header>
 
       <section className="mt-5">
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-500">{s.headcount}</h2>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <h2 className="mb-2 text-base font-semibold text-neutral-700">{s.headcount}</h2>
+        {/* Same counting as the guest list and package: teens count as adults. */}
+        <div className="grid grid-cols-3 gap-2">
           {[
-            [s.totalPeople, stats.byStatus.yes],
-            [s.adults, y.adult],
-            [s.teens, y.teen11],
-            [s.kids, y.child0_3 + y.child4_10],
-          ].map(([label, n]) => (
+            [s.totalPeople, stats.byStatus.yes, ""],
+            [s.adults, stats.adultsYes, y.teen11 ? fmt(t.kpi.teens, { n: y.teen11 }) : ""],
+            [s.kids, stats.kidsYes, ""],
+          ].map(([label, n, sub]) => (
             <div key={label} className="rounded-lg border border-neutral-300 p-3 text-center">
               <p className="text-3xl font-bold">{n}</p>
-              <p className="text-xs text-neutral-600">{label}</p>
+              <p className="text-sm text-neutral-700">{label}</p>
+              {sub && <p className="text-xs text-neutral-600">{sub}</p>}
             </div>
           ))}
         </div>
@@ -61,7 +63,7 @@ export async function ManagerSummary({ event, t, locale }: { event: EventDoc; t:
 
       {hasPackage && (
         <section className="mt-5">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-500">{s.package}</h2>
+          <h2 className="mb-2 text-base font-semibold text-neutral-700">{s.package}</h2>
           <p>
             {t.pkg.base}: <b>{event.package.basePrice} ₾</b>
             {event.package.includedAdults > 0 && <> · {t.pkg.includedAdults}: <b>{event.package.includedAdults}</b></>}
@@ -75,7 +77,7 @@ export async function ManagerSummary({ event, t, locale }: { event: EventDoc; t:
 
       {event.timeline.length > 0 && (
         <section className="mt-5">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-500">{s.timeline}</h2>
+          <h2 className="mb-2 text-base font-semibold text-neutral-700">{s.timeline}</h2>
           <table className="w-full border-collapse">
             <tbody>
               {event.timeline.map((i, k) => (
@@ -91,7 +93,7 @@ export async function ManagerSummary({ event, t, locale }: { event: EventDoc; t:
       )}
 
       <section className="mt-5">
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-500">{s.services}</h2>
+        <h2 className="mb-2 text-base font-semibold text-neutral-700">{s.services}</h2>
         {vendors.length === 0 ? (
           <p className="text-neutral-500">{s.noServices}</p>
         ) : (
@@ -111,7 +113,7 @@ export async function ManagerSummary({ event, t, locale }: { event: EventDoc; t:
 
       {notes.length > 0 && (
         <section className="mt-5">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-500">{s.notes}</h2>
+          <h2 className="mb-2 text-base font-semibold text-neutral-700">{s.notes}</h2>
           <ul className="space-y-1">
             {notes.map((r) => (
               <li key={r._id}><b>{r.name}:</b> {r.note}</li>
@@ -120,7 +122,7 @@ export async function ManagerSummary({ event, t, locale }: { event: EventDoc; t:
         </section>
       )}
 
-      <p className="mt-6 text-right text-[11px] text-neutral-400">{fmt(s.generated, { date: new Date().toLocaleString("en-GB", { timeZone: "Asia/Tbilisi" }) })}</p>
+      <p className="mt-6 text-right text-xs text-neutral-600">{fmt(s.generated, { date: stamp(new Date()) })}</p>
     </article>
   );
 }

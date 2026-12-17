@@ -30,7 +30,7 @@ export default async function AlbumPage({ params }: PageProps<"/dashboard/[event
         <img src={qr} alt={url} className="mx-auto w-56 rounded-xl border p-2" />
         <p className="font-heading text-lg">{event.title}</p>
         <p className="text-sm text-muted-foreground">{t.album.guestTitle}</p>
-        <p className="break-all font-mono text-[11px] text-muted-foreground">{url}</p>
+        <p className="break-all font-mono text-xs text-muted-foreground">{url}</p>
         <div className="flex flex-wrap justify-center gap-2 print:hidden">
           <a href={qr} download={`qr-${eventId}.png`} className="inline-flex h-10 items-center rounded-full border px-4 text-sm hover:bg-muted">⬇ {t.album.downloadQr}</a>
           <PrintButton label={t.common.print} />

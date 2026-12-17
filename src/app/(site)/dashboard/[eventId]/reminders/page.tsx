@@ -29,7 +29,7 @@ export default async function RemindersPage({ params }: PageProps<"/dashboard/[e
     <section className="rounded-2xl border bg-card p-6 shadow-sm">
       <div className="flex items-center gap-2">
         <h2 className="text-xl font-semibold">{r.title}</h2>
-        <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-white">{t.common.pro}</span>
+        <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-foreground">{t.common.pro}</span>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">{r.subtitle}</p>
       {list}

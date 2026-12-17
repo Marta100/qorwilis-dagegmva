@@ -3,9 +3,11 @@ import { startTransition, useActionState, useEffect, useState, useTransition } f
 import { createEventAction, deleteEventAction, saveEventDetails } from "@/app/actions/events";
 import { BANKS, EVENT_ICONS, EVENT_TYPES, TEMPLATES, type BankId, type EventType, type TemplateId } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
+import { formatEventDate } from "@/lib/event-utils";
 import type { TimelineItem } from "@/lib/data/types";
 import { useToast } from "@/components/toast";
 import { ImageUploader } from "@/components/uploader";
+import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,6 +28,27 @@ function Field({ label, children, className, hint }: { label: string; children: 
  * Submits through the action without React's automatic form reset,
  * so what the user typed stays in the fields after saving or after an error.
  */
+/** Native date inputs follow the browser's locale (06/12 can read as 6 December), so echo the date in words. */
+function DateInput({ defaultValue = "", className }: { defaultValue?: string; className?: string }) {
+  const { t, locale } = useI18n();
+  const [v, setV] = useState(defaultValue);
+  const words = v ? formatEventDate(`${v}T12:00:00+04:00`, locale).date : "";
+  return (
+    <span className="block space-y-1">
+      <Input name="date" type="date" required value={v} onChange={(e) => setV(e.target.value)} aria-label={t.event.date} className={className} />
+      {words && <span className="block text-sm capitalize text-muted-foreground">{words}</span>}
+    </span>
+  );
+}
+
+/** 24-hour time as text: native time inputs show AM/PM on many phones. */
+function TimeInput({ defaultValue, className }: { defaultValue?: string; className?: string }) {
+  const { t } = useI18n();
+  return (
+    <Input name="time" type="text" inputMode="numeric" pattern="[0-2][0-9]:[0-5][0-9]" maxLength={5} placeholder="18:00" defaultValue={defaultValue} aria-label={t.event.time} className={className} />
+  );
+}
+
 function keepValues(action: (fd: FormData) => void) {
   return (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -48,21 +71,21 @@ export function CreateEventForm() {
             type="button"
             onClick={() => setType(x)}
             aria-pressed={type === x}
-            className={cn("rounded-full border px-3 py-1.5 text-xs transition", type === x ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-gold")}
+            className={cn("min-h-11 rounded-full border px-4 text-sm transition", type === x ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-gold")}
           >
             {EVENT_ICONS[x]} {t.eventTypes[x]}
           </button>
         ))}
       </div>
-      <Input name="title" required placeholder={t.event.titlePlaceholder} aria-label={t.event.title} className="h-10 bg-card" />
-      <Input name="hosts" placeholder={t.event.hostsPlaceholder} aria-label={t.event.hosts} className="h-10 bg-card" />
-      <div className="grid grid-cols-[1fr_7rem] gap-2">
-        <Input name="date" type="date" required aria-label={t.event.date} className="h-10 bg-card" />
-        <Input name="time" type="time" defaultValue="18:00" aria-label={t.event.time} className="h-10 bg-card" />
+      <Field label={t.event.title}><Input name="title" required placeholder={t.event.titlePlaceholder} className="h-11 bg-card" /></Field>
+      <Field label={t.event.hosts}><Input name="hosts" placeholder={t.event.hostsPlaceholder} className="h-11 bg-card" /></Field>
+      <div className="grid grid-cols-[1fr_6rem] gap-2">
+        <Field label={t.event.date}><DateInput className="h-11 bg-card" /></Field>
+        <Field label={t.event.time}><TimeInput defaultValue="18:00" className="h-11 bg-card" /></Field>
       </div>
-      <Input name="locationName" placeholder={t.event.locationPlaceholder} aria-label={t.event.locationName} className="h-10 bg-card" />
+      <Field label={t.event.locationName}><Input name="locationName" placeholder={t.event.locationPlaceholder} className="h-11 bg-card" /></Field>
       {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
-      <Button type="submit" disabled={pending} className="h-10 w-full rounded-full">{pending ? t.common.loading : `＋ ${t.dash.create}`}</Button>
+      <Button type="submit" disabled={pending} className="h-11 w-full rounded-full">{pending ? t.common.loading : `＋ ${t.dash.create}`}</Button>
     </form>
   );
 }
@@ -100,14 +123,33 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
   const [timeline, setTimeline] = useState<(TimelineItem & { key: number })[]>(initial.timeline.map((x, i) => ({ ...x, key: i })));
   const [giftEnabled, setGiftEnabled] = useState(initial.giftEnabled);
 
+  // Remembers which save result the last edit came after: a later successful save clears it, a failed one keeps it.
+  const [editedAfter, setEditedAfter] = useState<typeof state | "none">("none");
+  const edited = editedAfter !== "none" && (editedAfter === state || !state?.ok);
+  const dirty =
+    edited ||
+    type !== initial.type ||
+    template !== initial.template ||
+    cover !== initial.coverUrl ||
+    JSON.stringify(timeline.map(({ time, title, place }) => [time, title, place || ""])) !== JSON.stringify(initial.timeline.map(({ time, title, place }) => [time, title, place || ""]));
+
   useEffect(() => {
     if (state?.ok) toast(t.common.saved);
   }, [state, toast, t.common.saved]);
 
+  // Warn before a reload or tab close drops unsaved edits.
+  // shortcut: in-app link clicks are not intercepted; add a router guard if hosts lose edits that way.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (ev: BeforeUnloadEvent) => ev.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
   const setItem = (key: number, k: keyof TimelineItem, v: string) => setTimeline((tl) => tl.map((x) => (x.key === key ? { ...x, [k]: v } : x)));
 
   return (
-    <form onSubmit={keepValues(action)} className="space-y-6">
+    <form onSubmit={keepValues(action)} onChange={() => setEditedAfter(state)} className="space-y-6">
       <input type="hidden" name="type" value={type} />
       <input type="hidden" name="template" value={template} />
       <input type="hidden" name="coverUrl" value={cover} />
@@ -118,21 +160,21 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
           <div className="flex flex-wrap gap-1.5">
             {EVENT_TYPES.map((x) => (
               <button key={x} type="button" onClick={() => setType(x)} aria-pressed={type === x}
-                className={cn("rounded-full border px-3 py-1.5 text-sm transition", type === x ? "border-primary bg-primary text-primary-foreground" : "hover:border-gold")}>
+                className={cn("min-h-11 rounded-full border px-4 text-sm transition", type === x ? "border-primary bg-primary text-primary-foreground" : "hover:border-gold")}>
                 {EVENT_ICONS[x]} {t.eventTypes[x]}
               </button>
             ))}
           </div>
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={e.title}><Input name="title" defaultValue={initial.title} required maxLength={120} className="h-10" /></Field>
-          <Field label={e.hosts}><Input name="hosts" defaultValue={initial.hosts} placeholder={e.hostsPlaceholder} maxLength={120} className="h-10" /></Field>
-          <Field label={e.date}><Input name="date" type="date" defaultValue={initial.date} required className="h-10" /></Field>
-          <Field label={e.time}><Input name="time" type="time" defaultValue={initial.time} className="h-10" /></Field>
-          <Field label={e.locationName}><Input name="locationName" defaultValue={initial.locationName} placeholder={e.locationPlaceholder} maxLength={160} className="h-10" /></Field>
-          <Field label={e.address}><Input name="address" defaultValue={initial.address} maxLength={200} className="h-10" /></Field>
-          <Field label={e.mapUrl} className="sm:col-span-2"><Input name="mapUrl" defaultValue={initial.mapUrl} placeholder="https://maps.app.goo.gl/…" className="h-10" /></Field>
-          <Field label={e.deadline}><Input name="rsvpDeadline" type="date" defaultValue={initial.rsvpDeadline} className="h-10" /></Field>
+          <Field label={e.title}><Input name="title" defaultValue={initial.title} required maxLength={120} className="h-11" /></Field>
+          <Field label={e.hosts}><Input name="hosts" defaultValue={initial.hosts} placeholder={e.hostsPlaceholder} maxLength={120} className="h-11" /></Field>
+          <Field label={e.date}><DateInput defaultValue={initial.date} className="h-11" /></Field>
+          <Field label={e.time}><TimeInput defaultValue={initial.time} className="h-11" /></Field>
+          <Field label={e.locationName}><Input name="locationName" defaultValue={initial.locationName} placeholder={e.locationPlaceholder} maxLength={160} className="h-11" /></Field>
+          <Field label={e.address}><Input name="address" defaultValue={initial.address} maxLength={200} className="h-11" /></Field>
+          <Field label={e.mapUrl} className="sm:col-span-2"><Input name="mapUrl" defaultValue={initial.mapUrl} placeholder="https://maps.app.goo.gl/…" className="h-11" /></Field>
+          <Field label={e.deadline}><Input name="rsvpDeadline" type="date" defaultValue={initial.rsvpDeadline} className="h-11" /></Field>
         </div>
         <Field label={e.message}><Textarea name="message" defaultValue={initial.message} placeholder={e.messagePlaceholder} rows={4} maxLength={1500} /></Field>
       </section>
@@ -141,9 +183,9 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
         <h3 className="font-semibold">{e.timeline}</h3>
         {timeline.map((item) => (
           <div key={item.key} className="grid grid-cols-[6rem_1fr_auto] gap-2 sm:grid-cols-[6rem_1fr_1fr_auto]">
-            <Input type="time" value={item.time} onChange={(ev) => setItem(item.key, "time", ev.target.value)} aria-label={e.timelineTime} className="h-10" />
-            <Input value={item.title} onChange={(ev) => setItem(item.key, "title", ev.target.value)} placeholder={e.timelineTitle} aria-label={e.timelineTitle} maxLength={120} className="h-10" />
-            <Input value={item.place ?? ""} onChange={(ev) => setItem(item.key, "place", ev.target.value)} placeholder={e.timelinePlace} aria-label={e.timelinePlace} maxLength={120} className="col-span-2 h-10 sm:col-span-1" />
+            <Input type="time" value={item.time} onChange={(ev) => setItem(item.key, "time", ev.target.value)} aria-label={e.timelineTime} className="h-11" />
+            <Input value={item.title} onChange={(ev) => setItem(item.key, "title", ev.target.value)} placeholder={e.timelineTitle} aria-label={e.timelineTitle} maxLength={120} className="h-11" />
+            <Input value={item.place ?? ""} onChange={(ev) => setItem(item.key, "place", ev.target.value)} placeholder={e.timelinePlace} aria-label={e.timelinePlace} maxLength={120} className="col-span-2 h-11 sm:col-span-1" />
             <button type="button" onClick={() => setTimeline((tl) => tl.filter((x) => x.key !== item.key))} aria-label={t.common.delete} className="row-start-1 rounded-lg px-2 text-muted-foreground hover:text-destructive sm:row-start-auto [grid-column:3] sm:[grid-column:auto]">✕</button>
           </div>
         ))}
@@ -179,7 +221,7 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
           </div>
         </Field>
         <Field label={e.video} hint={pro ? undefined : e.videoPro}>
-          <Input name="videoUrl" defaultValue={initial.videoUrl} placeholder="https://youtu.be/…" disabled={!pro} className="h-10" />
+          <Input name="videoUrl" defaultValue={initial.videoUrl} placeholder="https://youtu.be/…" disabled={!pro} className="h-11" />
         </Field>
       </section>
 
@@ -188,40 +230,49 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
           <input type="checkbox" name="giftEnabled" checked={giftEnabled} onChange={(ev) => setGiftEnabled(ev.target.checked)} className="size-4 accent-[var(--primary)]" />
           <span className="font-semibold">🏺 {e.giftEnabled}</span>
         </label>
-        <div className={cn("grid gap-4 sm:grid-cols-2", !giftEnabled && "opacity-50")}>
+        <div inert={!giftEnabled} className={cn("grid gap-4 sm:grid-cols-2", !giftEnabled && "opacity-50")}>
           <Field label={e.giftTitle}>
-            <Input name="giftTitle" defaultValue={initial.giftTitle} placeholder={type === "wedding" ? e.giftTitlePlaceholderWedding : e.giftTitlePlaceholderOther} maxLength={80} className="h-10" />
+            <Input name="giftTitle" defaultValue={initial.giftTitle} placeholder={type === "wedding" ? e.giftTitlePlaceholderWedding : e.giftTitlePlaceholderOther} maxLength={80} className="h-11" />
           </Field>
           <Field label={e.bank}>
-            <NativeSelect name="giftBank" defaultValue={initial.giftBank} className="h-10">
+            <NativeSelect name="giftBank" defaultValue={initial.giftBank} className="h-11">
               {BANKS.map((b) => <option key={b} value={b}>{t.banks[b]}</option>)}
             </NativeSelect>
           </Field>
-          <Field label={e.iban}><Input name="giftIban" defaultValue={initial.giftIban} placeholder="GE00TB0000000000000000" className="h-10 font-mono uppercase" /></Field>
-          <Field label={e.holder}><Input name="giftHolder" defaultValue={initial.giftHolder} maxLength={120} className="h-10" /></Field>
+          <Field label={e.iban}><Input name="giftIban" defaultValue={initial.giftIban} placeholder="GE00TB0000000000000000" className="h-11 font-mono uppercase" /></Field>
+          <Field label={e.holder}><Input name="giftHolder" defaultValue={initial.giftHolder} maxLength={120} className="h-11" /></Field>
         </div>
       </section>
 
       <div className="sticky bottom-3 z-10 flex items-center gap-3 rounded-full border bg-card/95 p-2 pl-5 shadow-lg backdrop-blur">
-        <span className="flex-1 text-sm text-destructive">{state?.error}</span>
-        <Button type="submit" disabled={pending} className="h-10 rounded-full px-8">{pending ? t.common.saving : t.common.save}</Button>
+        <span role="alert" className="flex-1 text-sm text-destructive">
+          {state?.error || (dirty && !pending && <span className="text-muted-foreground">● {t.common.unsaved}</span>)}
+        </span>
+        <Button type="submit" disabled={pending} className="h-11 rounded-full px-8">{pending ? t.common.saving : t.common.save}</Button>
       </div>
     </form>
   );
 }
 
-export function DeleteEventButton({ eventId }: { eventId: string }) {
+export function DeleteEventButton({ eventId, title }: { eventId: string; title: string }) {
   const { t } = useI18n();
+  const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   return (
-    <Button
-      type="button"
-      variant="destructive"
-      disabled={pending}
-      className="rounded-full"
-      onClick={() => confirm(t.event.deleteConfirm) && start(() => deleteEventAction(eventId))}
-    >
-      {t.event.deleteEvent}
-    </Button>
+    <>
+      <Button type="button" variant="destructive" className="h-11 rounded-full px-5" onClick={() => setOpen(true)}>
+        {t.event.deleteEvent}
+      </Button>
+      <Modal open={open} onClose={() => setOpen(false)} title={t.event.deleteEvent}>
+        <p className="font-medium">{title}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t.event.deleteConfirm}</p>
+        <div className="mt-5 flex justify-end gap-2">
+          <Button type="button" variant="ghost" className="h-11" onClick={() => setOpen(false)}>{t.common.cancel}</Button>
+          <Button type="button" variant="destructive" disabled={pending} className="h-11 rounded-full px-5" onClick={() => start(() => deleteEventAction(eventId))}>
+            {pending ? t.common.saving : t.event.deleteEvent}
+          </Button>
+        </div>
+      </Modal>
+    </>
   );
 }

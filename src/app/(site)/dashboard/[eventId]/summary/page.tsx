@@ -18,11 +18,11 @@ export default async function SummaryPage({ params }: PageProps<"/dashboard/[eve
           <p className="text-sm text-muted-foreground">{t.summary.subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <CopyButton text={shareUrl} label={`🔗 ${t.summary.shareLink}`} toastText={t.common.copied} variant="outline" className="h-10" />
+          <CopyButton text={shareUrl} label={`🔗 ${t.summary.shareLink}`} toastText={t.common.copied} variant="outline" className="h-11" />
           <PrintButton label={t.common.print} />
         </div>
       </div>
-      <ManagerSummary event={event} t={t} locale={locale} />
+      <ManagerSummary event={event} t={t} locale={locale} heading="h2" />
     </div>
   );
 }

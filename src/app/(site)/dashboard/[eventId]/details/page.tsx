@@ -41,7 +41,7 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
         }}
       />
       <div className="flex justify-end border-t pt-5">
-        <DeleteEventButton eventId={e._id} />
+        <DeleteEventButton eventId={e._id} title={e.title} />
       </div>
     </div>
   );

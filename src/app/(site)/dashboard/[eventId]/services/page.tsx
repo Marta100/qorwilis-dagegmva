@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getVendorsByIds, listCategories } from "@/lib/dataService";
 import { loadHostEvent } from "@/lib/host";
 import { getI18n } from "@/lib/i18n/server";
-import { RemoveServiceButton } from "@/components/dashboard-actions";
+import { ServiceItem } from "@/components/dashboard-actions";
 import { priceRange } from "@/components/vendor-card";
 import { pick } from "@/lib/config";
 import { buttonVariants } from "@/components/ui/button";
@@ -27,7 +27,7 @@ export default async function ServicesPage({ params }: PageProps<"/dashboard/[ev
           {vendors.map((v) => {
             const c = categories.find((x) => x.slug === v.category);
             return (
-              <li key={v._id} className="flex gap-3 rounded-xl border p-3">
+              <ServiceItem key={v._id} eventId={eventId} vendorId={v._id} name={v.name}>
                 {v.coverUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={v.coverUrl} alt="" className="size-20 shrink-0 rounded-lg object-cover" />
@@ -36,10 +36,9 @@ export default async function ServicesPage({ params }: PageProps<"/dashboard/[ev
                   <p className="text-xs text-muted-foreground">{c ? `${c.icon} ${pick(c.name, locale)}` : v.category}</p>
                   <Link href={`/vendors/${v._id}`} className="font-medium hover:text-primary">{v.name}</Link>
                   <p className="text-sm text-primary">{priceRange(v, t)}</p>
-                  {v.phone && <a href={`tel:${v.phone.replace(/\s/g, "")}`} className="text-xs text-muted-foreground">📞 {v.phone}</a>}
+                  {v.phone && <a href={`tel:${v.phone.replace(/\s/g, "")}`} className="inline-block py-1 text-sm text-muted-foreground">📞 {v.phone}</a>}
                 </div>
-                <RemoveServiceButton eventId={eventId} vendorId={v._id} />
-              </li>
+              </ServiceItem>
             );
           })}
         </ul>

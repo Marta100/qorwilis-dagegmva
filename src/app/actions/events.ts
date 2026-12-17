@@ -191,17 +191,20 @@ export async function addGuestAction(eventId: string, _: FormState, formData: Fo
 
 export async function setGuestStatus(eventId: string, rsvpId: string, status: string) {
   await own(eventId);
-  const st = z.enum(RSVP_STATUSES).parse(status);
-  if (!isId(rsvpId)) return;
-  await updateRsvp(eventId, rsvpId, { status: st });
+  const st = z.enum(RSVP_STATUSES).safeParse(status);
+  if (!st.success) return { ok: false };
+  if (!isId(rsvpId)) return { ok: false };
+  await updateRsvp(eventId, rsvpId, { status: st.data });
   refresh(eventId);
+  return { ok: true };
 }
 
 export async function deleteGuest(eventId: string, rsvpId: string) {
   await own(eventId);
-  if (!isId(rsvpId)) return;
+  if (!isId(rsvpId)) return { ok: false };
   await deleteRsvp(eventId, rsvpId);
   refresh(eventId);
+  return { ok: true };
 }
 
 // ---------- Services, plan ----------
@@ -239,12 +242,14 @@ export async function updateBudgetItem(eventId: string, itemId: string, field: "
   const v = Math.max(0, Math.min(10_000_000, Number(value) || 0));
   await updateEvent(eventId, { budget: event.budget.map((b) => (b._id === itemId ? { ...b, [field]: v } : b)) });
   refresh(eventId);
+  return { ok: true };
 }
 
 export async function deleteBudgetItem(eventId: string, itemId: string) {
   const { event } = await own(eventId);
   await updateEvent(eventId, { budget: event.budget.filter((b) => b._id !== itemId) });
   refresh(eventId);
+  return { ok: true };
 }
 
 export async function addTask(eventId: string, formData: FormData) {
@@ -260,20 +265,23 @@ export async function toggleTask(eventId: string, taskId: string) {
   const { event } = await own(eventId);
   await updateEvent(eventId, { checklist: event.checklist.map((c) => (c._id === taskId ? { ...c, done: !c.done } : c)) });
   refresh(eventId);
+  return { ok: true };
 }
 
 export async function deleteTask(eventId: string, taskId: string) {
   const { event } = await own(eventId);
   await updateEvent(eventId, { checklist: event.checklist.filter((c) => c._id !== taskId) });
   refresh(eventId);
+  return { ok: true };
 }
 
 // ---------- Album ----------
 
 export async function deletePhotoAction(eventId: string, photoId: string) {
   await own(eventId);
-  if (!isId(photoId)) return;
+  if (!isId(photoId)) return { ok: false };
   const p = await deletePhoto(eventId, photoId);
   if (p) await deleteLocalImage(p.url);
   refresh(eventId);
+  return { ok: true };
 }

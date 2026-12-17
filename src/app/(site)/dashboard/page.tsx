@@ -25,7 +25,7 @@ export default async function DashboardPage() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl font-semibold md:text-4xl">{t.dash.title}</h1>
-        <Link href="/dashboard/favorites" className="text-sm font-medium text-primary hover:underline">♡ {t.dash.favorites}</Link>
+        <Link href="/dashboard/favorites" className="flex h-11 items-center text-sm font-medium text-primary hover:underline">♡ {t.dash.favorites}</Link>
       </div>
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">

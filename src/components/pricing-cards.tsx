@@ -6,6 +6,15 @@ export function planLabel(t: Dict, id: PlanId) {
   return t.pricing[id];
 }
 
+/** Features every plan has, shown once. */
+export function PlanBasics({ t }: { t: Dict }) {
+  return (
+    <p className="mb-8 text-center text-sm">
+      <span className="font-medium">{t.pricing.allPlans}</span> ✓ {t.pricing.fRsvp} · ✓ {t.pricing.fFund} · ✓ {t.pricing.fCalc}
+    </p>
+  );
+}
+
 export function PricingCards({
   t,
   current,
@@ -20,7 +29,10 @@ export function PricingCards({
       {PLAN_IDS.map((id) => {
         const p = PLANS[id];
         const feature = (on: boolean, text: string) => (
-          <li className={on ? "" : "text-muted-foreground/70 line-through"}>{on ? "✓" : "—"} {text}</li>
+          <li className={on ? "" : "text-muted-foreground"}>
+            {on ? "✓" : "✕"} {text}
+            {!on && <span className="sr-only"> ({t.pricing.notIncluded})</span>}
+          </li>
         );
         return (
           <div
@@ -32,15 +44,13 @@ export function PricingCards({
             )}
           >
             {id === "p100" && (
-              <span className="absolute -top-3 left-5 rounded-full bg-gold px-3 py-0.5 text-xs font-semibold text-white">{t.pricing.popular}</span>
+              <span className="absolute -top-3 left-5 rounded-full bg-gold px-3 py-0.5 text-xs font-semibold text-foreground">{t.pricing.popular}</span>
             )}
             <h3 className="font-heading text-xl font-semibold">{planLabel(t, id)}</h3>
-            <p className="my-3 text-3xl font-semibold text-primary">{p.price === 0 ? t.pricing.free : `${p.price} ₾`}</p>
-            <ul className="mb-4 flex-1 space-y-1.5 text-sm">
-              <li className="font-medium">✓ {Number.isFinite(p.limit) ? fmt(t.pricing.guests, { n: p.limit }) : t.pricing.unlimitedGuests}</li>
-              {feature(true, t.pricing.fRsvp)}
-              {feature(true, t.pricing.fFund)}
-              {feature(true, t.pricing.fCalc)}
+            <p className="my-2 text-3xl font-semibold text-primary">{p.price} ₾</p>
+            <p className="mb-3 text-lg font-medium">{Number.isFinite(p.limit) ? fmt(t.pricing.guests, { n: p.limit }) : t.pricing.unlimitedGuests}</p>
+            {/* Shared features are listed once above the cards; each card shows only what differs. */}
+            <ul className="mb-4 flex-1 space-y-1.5 border-t pt-3 text-sm">
               {feature(p.pro, t.pricing.fAlbum)}
               {feature(p.pro, t.pricing.fVideo)}
               {feature(p.pro, t.pricing.fReminders)}

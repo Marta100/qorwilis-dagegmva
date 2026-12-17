@@ -1,9 +1,9 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { deletePhotoAction } from "@/app/actions/events";
 import { useI18n } from "@/lib/i18n/client";
-import { useToast } from "@/components/toast";
+import { succeeded, useToast, useUndoable } from "@/components/toast";
 import { ImageUploader } from "@/components/uploader";
 import { Input } from "@/components/ui/input";
 
@@ -15,7 +15,7 @@ export function GuestAlbumUpload({ eventId }: { eventId: string }) {
   const [name, setName] = useState("");
   return (
     <div className="mx-auto mt-5 max-w-sm space-y-3">
-      <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.album.yourName} maxLength={60} className="h-10 bg-card text-center" />
+      <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.album.yourName} aria-label={t.album.yourName} maxLength={60} className="h-10 bg-card text-center" />
       <ImageUploader
         multiple
         endpoint={`/api/album/${eventId}`}
@@ -35,15 +35,29 @@ export function GuestAlbumUpload({ eventId }: { eventId: string }) {
 export function HostAlbum({ eventId, photos }: { eventId: string; photos: { _id: string; url: string; uploaderName?: string }[] }) {
   const { t } = useI18n();
   const router = useRouter();
-  const [pending, start] = useTransition();
+  const undoable = useUndoable();
+  const [hidden, setHidden] = useState<Set<string>>(() => new Set());
+  const shown = photos.filter((p) => !hidden.has(p._id));
+  const remove = (id: string) => {
+    setHidden((h) => new Set(h).add(id));
+    undoable({
+      text: t.common.removed,
+      commit: () => succeeded(deletePhotoAction(eventId, id)),
+      restore: () => setHidden((h) => {
+        const next = new Set(h);
+        next.delete(id);
+        return next;
+      }),
+    });
+  };
   return (
     <div className="space-y-4">
       <ImageUploader multiple endpoint={`/api/album/${eventId}`} extra={{ name: "" }} onUploaded={() => router.refresh()} />
-      {photos.length === 0 ? (
+      {shown.length === 0 ? (
         <p className="py-8 text-center text-muted-foreground">{t.album.empty}</p>
       ) : (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-          {photos.map((p) => (
+          {shown.map((p) => (
             <figure key={p._id} className="group relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.url} alt="" loading="lazy" className="aspect-square w-full rounded-xl object-cover" />
@@ -52,10 +66,9 @@ export function HostAlbum({ eventId, photos }: { eventId: string; photos: { _id:
               )}
               <button
                 type="button"
-                disabled={pending}
                 aria-label={t.common.delete}
-                onClick={() => confirm(t.common.confirmDelete) && start(() => deletePhotoAction(eventId, p._id))}
-                className="absolute right-1.5 top-1.5 rounded-full bg-card/90 px-2 text-sm opacity-0 shadow transition group-hover:opacity-100 focus:opacity-100"
+                onClick={() => remove(p._id)}
+                className="absolute right-1.5 top-1.5 size-10 rounded-full bg-card/90 text-sm shadow transition md:size-8 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
               >
                 ✕
               </button>
