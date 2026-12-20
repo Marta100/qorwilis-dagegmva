@@ -46,3 +46,5 @@ data/*.tmp
 
 # uploaded photos (local storage when Cloudinary is not configured)
 /data/uploads/
+
+.vercel
