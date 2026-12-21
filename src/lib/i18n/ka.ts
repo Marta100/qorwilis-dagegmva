@@ -234,12 +234,6 @@ const ka = {
     invalidEmail: "შეიყვანეთ სწორი ელ-ფოსტა.",
     passwordMin: "პაროლი მინიმუმ 8 სიმბოლო უნდა იყოს.",
     nameRequired: "შეიყვანეთ სახელი.",
-    or: "ან",
-    demoTitle: "სწრაფი დემო შესვლა",
-    demoHost: "დემო მასპინძელი",
-    demoVendor: "დემო ბიზნესი",
-    demoMissing: "დემო მონაცემები ვერ მოიძებნა. გაუშვით: npm run seed",
-    google: "Google-ით შესვლა — მალე",
   },
   dash: {
     planUsage: "{n} / {limit} სტუმრის ლიმიტი",
@@ -671,7 +665,7 @@ const ka = {
     storage: "მონაცემები: {mode}",
     storageFile: "ფაილი data/data.json",
     storageMemory: "სერვერის მეხსიერება (გადატვირთვისას განულდება)",
-    storageRedis: "Upstash Redis (საერთო, მუდმივი)",
+    storageMongo: "MongoDB",
     allVendors: "ყველა ბიზნესი",
   },
   footer: {

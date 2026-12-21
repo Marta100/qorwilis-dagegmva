@@ -236,12 +236,6 @@ const en: Dict = {
     invalidEmail: "Enter a valid email.",
     passwordMin: "Password must be at least 8 characters.",
     nameRequired: "Enter your name.",
-    or: "or",
-    demoTitle: "Quick demo login",
-    demoHost: "Demo host",
-    demoVendor: "Demo business",
-    demoMissing: "Demo data not found. Run: npm run seed",
-    google: "Sign in with Google — coming soon",
   },
   dash: {
     planUsage: "{n} / {limit} guest limit",
@@ -673,7 +667,7 @@ const en: Dict = {
     storage: "Data: {mode}",
     storageFile: "File data/data.json",
     storageMemory: "Server memory (resets on restart)",
-    storageRedis: "Upstash Redis (shared, persistent)",
+    storageMongo: "MongoDB",
     allVendors: "All businesses",
   },
   footer: {

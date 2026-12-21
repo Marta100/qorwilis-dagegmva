@@ -5,15 +5,13 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { createUser, findUserByEmail } from "@/lib/dataService";
+import { isDuplicateKey } from "@/lib/data/mongo";
 import { clearSessionCookie, setSessionCookie } from "@/lib/auth";
 import { homeFor } from "@/lib/jwt";
 import { getI18n } from "@/lib/i18n/server";
 import { LOCALE_COOKIE, isLocale } from "@/lib/i18n";
 
 export type FormState = { error?: string; ok?: boolean; message?: string } | undefined;
-
-// Mock accounts from scripts/seed.ts; used by the "demo sign-in" buttons.
-const DEMO_ACCOUNTS = { host: "host@gvewvie.test", vendor: "vendor@gvewvie.test" } as const;
 
 function safeNext(next: unknown, fallback: string) {
   return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
@@ -38,7 +36,12 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
   const { name, password, role, email } = parsed.data;
 
   if (await findUserByEmail(email)) return { error: t.auth.emailTaken };
-  const user = await createUser({ name, email, passwordHash: await bcrypt.hash(password, 10), role });
+  // The unique email index catches two sign-ups with the same email racing past the check above.
+  const user = await createUser({ name, email, passwordHash: await bcrypt.hash(password, 10), role }).catch((e) => {
+    if (isDuplicateKey(e)) return null;
+    throw e;
+  });
+  if (!user) return { error: t.auth.emailTaken };
   await setSessionCookie({ userId: user._id, role, name });
   redirect(safeNext(formData.get("next"), homeFor(role)));
 }
@@ -59,15 +62,6 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
 
   const user = await findUserByEmail(email);
   if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) return { error: t.auth.invalid };
-  await setSessionCookie({ userId: user._id, role: user.role, name: user.name });
-  redirect(safeNext(formData.get("next"), homeFor(user.role)));
-}
-
-/** One-click sign-in to a mock account, so the app can be tried without registering. */
-export async function demoLogin(formData: FormData) {
-  const role = formData.get("role") === "vendor" ? "vendor" : "host";
-  const user = await findUserByEmail(DEMO_ACCOUNTS[role]);
-  if (!user || !user.isDemo) redirect("/login?demo=missing");
   await setSessionCookie({ userId: user._id, role: user.role, name: user.name });
   redirect(safeNext(formData.get("next"), homeFor(user.role)));
 }

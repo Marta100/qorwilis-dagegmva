@@ -4,42 +4,36 @@ Weddings, birthdays, christenings and other celebrations: invitations with smart
 package calculator, a printable summary for the venue manager, a gift fund and a vendor marketplace.
 UI in Georgian (default) and English. Spec: [MVP_SPEC.md](MVP_SPEC.md).
 
-## Run locally (no database needed)
+## Run locally
 
 ```bash
 npm install
-cp .env.example .env.local   # then set JWT_SECRET (and ADMIN_EMAIL / ADMIN_PASSWORD for the admin panel)
-npm run seed                 # optional: rebuild data/data.json with fresh Georgian mock data
+cp .env.example .env.local   # then set JWT_SECRET, MONGODB_URI (and ADMIN_EMAIL / ADMIN_PASSWORD for the admin panel)
 npm run dev
 ```
 
-Open http://localhost:3000 and use **დემო მასპინძელი** / **დემო ბიზნესი** on the sign-in page.
-
-### Mock data
-`npm run seed` rewrites `data/data.json` and draws mock images into `public/mock/`:
-18 vendors in 7 categories (including bridal dress shops), a host with three events (a wedding and a corporate party on the 100-guest plan, and a
-child's birthday on the free plan, already at its 30-guest limit), 34 RSVPs with family members,
-reviews and album photos. Mock accounts end in `@gvewvie.test`; their password is `DEMO_PASSWORD` in
-[scripts/seed.ts](scripts/seed.ts). The admin signs in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from the environment.
+Open http://localhost:3000/register to create an account. The admin signs in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`
+from the environment.
 
 ## Data
 Every page and action goes through [src/lib/dataService.ts](src/lib/dataService.ts). Under it,
-[src/lib/data/store.ts](src/lib/data/store.ts) keeps everything in `data/data.json`:
+[src/lib/data/store.ts](src/lib/data/store.ts) picks the storage:
 
-| Where | Writes go to |
+| `MONGODB_URI` | Writes go to |
 |---|---|
-| Local (`npm run dev`) | `data/data.json` |
-| Vercel | server memory (read-only disk) — reset on every redeploy / cold start |
+| set | MongoDB ([src/lib/data/mongo.ts](src/lib/data/mongo.ts)), database `MONGODB_DB` (default `gvewvie`) |
+| not set, local | `data/data.json` |
+| not set, Vercel | server memory — per instance, reset on redeploy (don't run production this way) |
 
-Moving to MongoDB later means replacing `store.ts` with a MongoDB implementation of the same `Repo` interface
-([src/lib/data/types.ts](src/lib/data/types.ts)); nothing else changes.
+On first connect MongoDB gets a unique index on `users.email` and the 7 service categories from `data/data.json`.
 
 Photos: Cloudinary when its keys are set, otherwise `data/uploads/` (served at `/files/…`).
 
 ## Deploy to Vercel
 1. Import the GitHub repo in Vercel.
-2. Add `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, the `CLOUDINARY_*` keys and the `PLATFORM_*` bank details.
-3. Deploy. Remember: data changes on Vercel live in memory only until MongoDB is connected.
+2. Add `MONGODB_URI`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, the `CLOUDINARY_*` keys and the `PLATFORM_*` bank details.
+   In MongoDB Atlas → Network Access, allow `0.0.0.0/0` (Vercel has no fixed IPs).
+3. Deploy.
 
 ## Where things are
 - `src/app/(site)/` — pages with header and footer: landing, marketplace, vendor page, pricing, auth, host dashboard, vendor panel, admin

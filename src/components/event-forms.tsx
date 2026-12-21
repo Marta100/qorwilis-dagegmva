@@ -52,7 +52,7 @@ function TimeInput(props: React.ComponentProps<typeof Input>) {
   return <Input name="time" type="text" inputMode="numeric" pattern="[0-2][0-9]:[0-5][0-9]" maxLength={5} placeholder="18:00" aria-label={t.event.time} {...props} />;
 }
 
-function keepValues(action: (fd: FormData) => void) {
+export function keepValues(action: (fd: FormData) => void) {
   return (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);

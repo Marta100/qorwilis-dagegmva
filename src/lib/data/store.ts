@@ -3,15 +3,14 @@ import path from "node:path";
 import seed from "../../../data/data.json";
 import type { CollectionName, Collections, Filter, Repo, Sort, Store } from "./types";
 import { newId } from "./util";
+import { mongoStore } from "./mongo";
 
 /*
- * JSON storage adapter.
+ * Storage. With MONGODB_URI set, everything lives in MongoDB (see mongo.ts). Otherwise the JSON adapter:
  *  - "file" mode (local development): reads and writes data/data.json, shared by every browser and device.
- *  - "redis" mode (Vercel with Upstash Redis): the same document lives in Redis, shared by every server instance
- *    and kept across deploys. Seeded once from the bundled data.json; writes are compare-and-set on a version key.
- *  - "memory" mode (DATA_MODE=memory, or Vercel without Redis): changes live in one server's memory, starting from
- *    the bundled data.json. Other instances don't see them and they reset on redeploy, so a new event can 404.
- * MongoDB will replace this file later; nothing above src/lib/dataService.ts needs to change.
+ *  - "memory" mode (Vercel, or DATA_MODE=memory): Vercel's disk is read-only, so changes live in server
+ *    memory, starting from the bundled data.json. They reset on redeploy or when the server restarts.
+ * Nothing above src/lib/dataService.ts depends on which one runs.
  */
 
 type Data = { [K in CollectionName]: Collections[K][] };
@@ -22,69 +21,21 @@ export function dataFilePath() {
   return path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.DATA_FILE || "data/data.json");
 }
 
-// Vercel's Upstash integration names these KV_REST_API_*; Upstash's own docs use UPSTASH_REDIS_REST_*.
-const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const KEY = process.env.DATA_KEY || "gvewvie:data";
-const VER = `${KEY}:ver`;
-
-type Mode = "file" | "memory" | "redis";
-function pickMode(): Mode {
-  const m = process.env.DATA_MODE;
-  if (m === "file" || m === "memory" || m === "redis") return m;
-  if (REDIS_URL && REDIS_TOKEN) return "redis";
-  return process.env.VERCEL ? "memory" : "file";
-}
-
 const g = globalThis as unknown as {
-  _store?: { mode: Mode; data: Data | null; mtimeMs: number; ver: string; queue: Promise<unknown> };
+  _store?: { mode: "file" | "memory"; data: Data | null; mtimeMs: number; queue: Promise<unknown> };
 };
-const state = (g._store ??= { mode: pickMode(), data: null, mtimeMs: 0, ver: "", queue: Promise.resolve() });
-
-async function redis(cmd: (string | number)[]): Promise<unknown> {
-  if (!REDIS_URL || !REDIS_TOKEN) throw new Error("Redis storage selected but KV_REST_API_URL / KV_REST_API_TOKEN are not set");
-  const res = await fetch(REDIS_URL, {
-    method: "POST",
-    headers: { authorization: `Bearer ${REDIS_TOKEN}`, "content-type": "application/json" },
-    body: JSON.stringify(cmd),
-    cache: "no-store",
-  });
-  const body = (await res.json().catch(() => ({}))) as { result?: unknown; error?: string };
-  if (!res.ok || body.error) throw new Error(`Redis: ${body.error ?? res.status}`);
-  return body.result;
-}
-
-// One round trip: the version, plus the document only when it changed since our cached copy.
-const READ = `local v = redis.call('GET', KEYS[2]) or '0'
-if v == ARGV[1] then return {v} end
-return {v, redis.call('GET', KEYS[1])}`;
-// Write only if nobody else wrote since we read; returns the new version, or 0 on a conflict.
-const CAS = `if (redis.call('GET', KEYS[2]) or '0') ~= ARGV[1] then return 0 end
-redis.call('SET', KEYS[1], ARGV[2])
-return redis.call('INCR', KEYS[2])`;
-const SEED = `if redis.call('EXISTS', KEYS[1]) == 0 then redis.call('SET', KEYS[1], ARGV[1]); redis.call('SET', KEYS[2], '1') end
-return 1`;
-
-async function loadRedis(): Promise<Data> {
-  const [ver, raw] = (await redis(["EVAL", READ, 2, KEY, VER, state.data ? state.ver : ""])) as [string, string | null | undefined];
-  if (raw === undefined && state.data) return state.data;
-  if (raw == null) {
-    // First run on this database: start from the bundled data.json.
-    await redis(["EVAL", SEED, 2, KEY, VER, JSON.stringify({ ...EMPTY, ...(seed as unknown as Partial<Data>) })]);
-    state.data = null;
-    return loadRedis();
-  }
-  state.data = { ...EMPTY, ...(JSON.parse(raw) as Partial<Data>) };
-  state.ver = String(ver);
-  return state.data;
-}
+const state = (g._store ??= {
+  mode: process.env.DATA_MODE === "memory" || process.env.VERCEL ? "memory" : "file",
+  data: null,
+  mtimeMs: 0,
+  queue: Promise.resolve(),
+});
 
 export function storageMode() {
-  return state.mode;
+  return process.env.MONGODB_URI ? "mongo" : state.mode;
 }
 
 async function load(): Promise<Data> {
-  if (state.mode === "redis") return loadRedis();
   if (state.mode === "memory") {
     state.data ??= { ...EMPTY, ...structuredClone(seed as unknown as Partial<Data>) };
     return state.data;
@@ -124,26 +75,9 @@ async function save(data: Data) {
   }
 }
 
-/** Redis: apply the change to the latest copy; if another instance wrote in between, re-read and apply again. */
-async function writeRedis<R>(fn: (data: Data) => R | Promise<R>): Promise<R> {
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const data = structuredClone(await loadRedis());
-    const result = await fn(data);
-    const ver = Number(await redis(["EVAL", CAS, 2, KEY, VER, state.ver, JSON.stringify(data)]));
-    if (ver) {
-      state.data = data;
-      state.ver = String(ver);
-      return result;
-    }
-    state.data = null;
-  }
-  throw new Error("Redis: too many concurrent writes, try again");
-}
-
 /** Serializes writes so concurrent requests don't overwrite each other. */
 function write<R>(fn: (data: Data) => R | Promise<R>): Promise<R> {
   const run = state.queue.then(async () => {
-    if (state.mode === "redis") return writeRedis(fn);
     const data = structuredClone(await load());
     const result = await fn(data);
     await save(data);
@@ -251,6 +185,7 @@ function repo<K extends CollectionName>(name: K): Repo<Collections[K]> {
 let store: Store | null = null;
 
 export function getStore(): Store {
+  if (process.env.MONGODB_URI) return (store ??= mongoStore());
   store ??= {
     users: repo("users"),
     categories: repo("categories"),
