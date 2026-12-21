@@ -192,7 +192,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl }: { eventId
           <Field label={e.mapUrl} className="sm:col-span-2"><Input name="mapUrl" defaultValue={initial.mapUrl} placeholder="https://maps.app.goo.gl/…" className="h-11" /></Field>
           <Field label={e.deadline}><DateInput name="rsvpDeadline" required={false} label={e.deadline} defaultValue={initial.rsvpDeadline} className="h-11" /></Field>
         </div>
-        <Field label={e.message}><Textarea name="message" defaultValue={initial.message} placeholder={e.messagePlaceholder} rows={4} maxLength={1500} /></Field>
+        <Field label={type === "wedding" ? e.messageWedding : e.message}><Textarea name="message" defaultValue={initial.message} placeholder={e.messagePlaceholder} rows={4} maxLength={1500} /></Field>
         {type === "wedding" && (
           <label className="flex items-start gap-3 rounded-xl border p-3">
             <input type="checkbox" name="adultsOnly" defaultChecked={initial.adultsOnly} className="mt-1 size-4 accent-[var(--primary)]" />
