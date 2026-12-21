@@ -10,6 +10,8 @@ import path from "node:path";
  * The browser shrinks photos before sending them, so uploads stay small.
  */
 
+import { MAX_VIDEO_MB } from "./config";
+
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
 
@@ -56,6 +58,42 @@ export async function saveImage(file: File, folder: string): Promise<string> {
     await fs.writeFile(path.join(uploadDir(), name), Buffer.from(await file.arrayBuffer()));
   } catch {
     // Read-only disk (Vercel without Cloudinary).
+    throw new UploadError("unavailable");
+  }
+  return `/files/${name}`;
+}
+
+const VIDEO_EXT: Record<string, string> = { "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };
+
+/**
+ * Signed fields for a browser-to-Cloudinary video upload: Vercel functions cap request bodies at 4.5 MB,
+ * so videos never pass through this server there. null = no Cloudinary (local disk via saveLocalVideo).
+ */
+export function videoUploadTicket() {
+  const c = cloudinary();
+  if (!c) return null;
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = "gvewvie/videos";
+  const signature = createHash("sha1").update(`folder=${folder}&timestamp=${timestamp}${c.secret}`).digest("hex");
+  return { url: `https://api.cloudinary.com/v1_1/${c.cloud}/video/upload`, fields: { api_key: c.key, timestamp: String(timestamp), folder, signature } };
+}
+
+/** Only our own uploads are accepted as a video URL (a Cloudinary URL must be on this account's cloud). */
+export function isOwnVideoUrl(url: string) {
+  if (/^\/files\/[a-z0-9-]+\.(mp4|webm|mov)$/i.test(url)) return true;
+  const c = cloudinary();
+  return !!c && url.startsWith(`https://res.cloudinary.com/${c.cloud}/video/upload/`);
+}
+
+export async function saveLocalVideo(file: File): Promise<string> {
+  const ext = VIDEO_EXT[file.type];
+  if (!ext) throw new UploadError("type");
+  if (file.size > MAX_VIDEO_MB * 1024 * 1024) throw new UploadError("size");
+  const name = `video-${randomBytes(8).toString("hex")}.${ext}`;
+  try {
+    await fs.mkdir(uploadDir(), { recursive: true });
+    await fs.writeFile(path.join(uploadDir(), name), Buffer.from(await file.arrayBuffer()));
+  } catch {
     throw new UploadError("unavailable");
   }
   return `/files/${name}`;

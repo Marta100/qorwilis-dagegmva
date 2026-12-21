@@ -1,5 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { isOwnVideoUrl } from "@/lib/upload";
+import { youtubeId } from "@/lib/event-utils";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { assertRole } from "@/lib/auth";
@@ -84,7 +86,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
       message: z.string().trim().max(1500),
       template: z.enum(TEMPLATES),
       coverUrl: optLocalOrUrl,
-      videoUrl: optUrl,
+      videoUrl: z.string().max(500),
       rsvpDeadline: z.iso.date().or(z.literal("")),
       timeline: z.string().max(10_000),
       giftEnabled: z.enum(["on"]).optional(),
@@ -108,6 +110,9 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
   } catch {
     return { error: t.common.error };
   }
+
+  // Video: our own upload or a YouTube link, nothing else.
+  if (d.videoUrl && !youtubeId(d.videoUrl) && !isOwnVideoUrl(d.videoUrl)) return { error: t.event.videoInvalid };
 
   const iban = normalizeIban(d.giftIban);
   if (d.giftEnabled && iban && !IBAN_RE.test(iban)) return { error: t.event.ibanInvalid };

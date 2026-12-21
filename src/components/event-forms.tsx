@@ -4,13 +4,14 @@ import { startTransition, useActionState, useEffect, useState, useTransition } f
 import { createEventAction, deleteEventAction, saveEventDetails } from "@/app/actions/events";
 import { BANKS, EVENT_ICONS, EVENT_TYPES, TEMPLATES, type BankId, type EventType, type TemplateId } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
-import { formatEventDate } from "@/lib/event-utils";
+import { formatEventDate, isVideoFile, videoSrc } from "@/lib/event-utils";
 import type { TimelineItem } from "@/lib/data/types";
 import { useToast } from "@/components/toast";
 import { Ornament } from "@/components/ornament";
 import { GuestPreview } from "@/components/guest-preview";
 import { WeddingNames } from "@/components/wedding-names";
 import { ImageUploader } from "@/components/uploader";
+import { VideoUploader } from "@/components/video-uploader";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -128,6 +129,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl }: { eventId
   // The playful kids template is for birthdays and other parties, never weddings.
   const templates = TEMPLATES.filter((x) => x !== "kids" || type !== "wedding");
   const [cover, setCover] = useState(initial.coverUrl);
+  const [video, setVideo] = useState(initial.videoUrl);
   const [timeline, setTimeline] = useState<(TimelineItem & { key: number })[]>(initial.timeline.map((x, i) => ({ ...x, key: i })));
   const [giftEnabled, setGiftEnabled] = useState(initial.giftEnabled);
 
@@ -172,6 +174,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl }: { eventId
     <form onSubmit={keepValues(action)} onChange={() => setEditedAfter(state)} className="space-y-6">
       <input type="hidden" name="template" value={template} />
       <input type="hidden" name="coverUrl" value={cover} />
+      <input type="hidden" name="videoUrl" value={video} />
       <input type="hidden" name="timeline" value={JSON.stringify(timeline.map(({ time, title, place }) => ({ time, title, place: place || undefined })))} />
 
       <section className="space-y-4 rounded-2xl border bg-card p-5">
@@ -275,9 +278,31 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl }: { eventId
             </div>
           )}
         </Field>
-        <Field label={e.video} hint={pro ? undefined : e.videoPro}>
-          <Input name="videoUrl" defaultValue={initial.videoUrl} placeholder="https://youtu.be/…" disabled={!pro} className="h-11" />
-        </Field>
+        {/* Not a <label>: it holds buttons and a player. */}
+        <div className="space-y-2">
+          <p className="text-sm font-medium">{e.video}</p>
+          {isVideoFile(video) ? (
+            <div className="space-y-3">
+              <video src={videoSrc(video)} controls playsInline preload="metadata" className="aspect-video w-full max-w-md rounded-xl border border-gold/40 bg-black/85" />
+              <div className="flex flex-wrap items-start gap-2">
+                <VideoUploader onUploaded={setVideo} label={e.videoReplace} disabled={!pro} />
+                <Button type="button" variant="outline" onClick={() => setVideo("")}
+                  className="border-border text-muted-foreground hover:border-destructive/50 hover:bg-destructive/5 hover:text-destructive">
+                  <X aria-hidden className="size-4" /> {e.videoRemove}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <VideoUploader onUploaded={setVideo} label={e.videoUpload} disabled={!pro} />
+          )}
+          <p className="text-sm text-muted-foreground">{pro ? e.videoHint : e.videoPro}</p>
+          {pro && (
+            <details className="text-sm" open={!!video && !isVideoFile(video)}>
+              <summary className="cursor-pointer text-muted-foreground hover:text-foreground">{e.videoLink}</summary>
+              <Input value={isVideoFile(video) ? "" : video} onChange={(ev) => setVideo(ev.target.value)} placeholder="https://youtu.be/…" className="mt-2 h-11" aria-label={e.videoLink} />
+            </details>
+          )}
+        </div>
       </section>
 
       <section className="space-y-4 rounded-2xl border bg-card p-5">

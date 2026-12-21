@@ -72,3 +72,9 @@ export function stamp(iso: string | Date) {
 
 /** Demo events ship a drawn placeholder cover (/mock/event-*.svg); treat it as "no cover yet". */
 export const realCover = (url?: string) => (url && !url.startsWith("/mock/event-") ? url : undefined);
+
+/** An uploaded clip (ours or on Cloudinary), as opposed to a YouTube link. */
+export const isVideoFile = (url?: string) => !!url && (/^\/files\/[a-z0-9-]+\.(mp4|webm|mov)$/i.test(url) || /^https:\/\/res\.cloudinary\.com\/[\w-]+\/video\/upload\//.test(url));
+
+/** Cloudinary converts on delivery (e.g. an iPhone .mov to a format every browser plays). */
+export const videoSrc = (url: string) => url.replace("/video/upload/", "/video/upload/f_auto,q_auto/");
