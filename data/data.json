@@ -1832,6 +1832,160 @@
       "summaryToken": "kgUCKPFGW8pSqaDf",
       "isDemo": true,
       "createdAt": "2026-12-08T20:30:46.067Z"
+    },
+    {
+      "type": "wedding",
+      "title": "გიწვევთ ჩვენს ქორწილში",
+      "hosts": "ნათია და გიორგი",
+      "date": "2026-12-23T14:00:00.000Z",
+      "locationName": "რესტორანი",
+      "owner": "0000000000000000000000a1",
+      "timeline": [],
+      "template": "floral",
+      "gift": {
+        "enabled": true,
+        "bank": "tbc",
+        "iban": "",
+        "holder": ""
+      },
+      "package": {
+        "basePrice": 0,
+        "includedAdults": 0,
+        "includedKids": 0,
+        "extraAdult": 0,
+        "extraKid": 0,
+        "babiesFree": true
+      },
+      "plan": "free",
+      "selectedVendors": [],
+      "budget": [
+        {
+          "_id": "6b28d8e2447e705aa4b7edd6",
+          "title": "რესტორანი",
+          "planned": 0,
+          "spent": 0
+        },
+        {
+          "_id": "6b28d8e269ec93a71ec7199d",
+          "title": "ფოტო და ვიდეო",
+          "planned": 0,
+          "spent": 0
+        },
+        {
+          "_id": "6b28d8e2e211534214c28e9b",
+          "title": "მუსიკა",
+          "planned": 0,
+          "spent": 0
+        },
+        {
+          "_id": "6b28d8e25669ef8c31bfaa6f",
+          "title": "კაბა და კოსტიუმი",
+          "planned": 0,
+          "spent": 0
+        },
+        {
+          "_id": "6b28d8e27c225875e148dd26",
+          "title": "ყვავილები და დეკორი",
+          "planned": 0,
+          "spent": 0
+        },
+        {
+          "_id": "6b28d8e279b108ee093c8045",
+          "title": "ბეჭდები",
+          "planned": 0,
+          "spent": 0
+        }
+      ],
+      "checklist": [
+        {
+          "_id": "6b28d8e2f4e5a61e700a3f92",
+          "title": "ბიუჯეტის განსაზღვრა",
+          "monthsBefore": 12,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e2827b0ed9ce6801f6",
+          "title": "სტუმრების სავარაუდო სიის შედგენა",
+          "monthsBefore": 12,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e29ce9ed4196dd440b",
+          "title": "რესტორნის / დარბაზის დაჯავშნა",
+          "monthsBefore": 10,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e27dd25cd2d546f7e6",
+          "title": "ეკლესიისა და მღვდლის შეთანხმება ჯვრისწერისთვის",
+          "monthsBefore": 10,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e2b1258b1bb565e21d",
+          "title": "ფოტოგრაფისა და ვიდეოგრაფის დაჯავშნა",
+          "monthsBefore": 9,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e249f2c5f8385998c6",
+          "title": "კაბისა და კოსტიუმის შერჩევა",
+          "monthsBefore": 6,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e2813d935aac827a6b",
+          "title": "მეჯვარეების არჩევა",
+          "monthsBefore": 6,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e2b914b0187f8ff144",
+          "title": "იუსტიციის სახლში ხელმოწერის დაჯავშნა",
+          "monthsBefore": 5,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e2074bd145e20f1b3a",
+          "title": "გვირგვინებისა და სანთლების შეკვეთა",
+          "monthsBefore": 4,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e27e4d90e701186c3f",
+          "title": "მოსაწვევის ბმულის გაგზავნა",
+          "monthsBefore": 3,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e2435b127939f21e7f",
+          "title": "თამადის შერჩევა",
+          "monthsBefore": 3,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e2547d5a88374c87b5",
+          "title": "ყვავილებისა და დეკორის შეთანხმება",
+          "monthsBefore": 2,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e2e234dd490853689d",
+          "title": "მენიუს დამტკიცება",
+          "monthsBefore": 1,
+          "done": false
+        },
+        {
+          "_id": "6b28d8e21f6f86d96a367592",
+          "title": "საბოლოო რაოდენობის შეტყობინება რესტორნისთვის",
+          "monthsBefore": 0,
+          "done": false
+        }
+      ],
+      "summaryToken": "NCCDd4JVj5zlyJhR",
+      "_id": "6b28d8e24592542532cc7cf8",
+      "createdAt": "2026-12-21T07:44:34.867Z",
+      "adultsOnly": true
     }
   ],
   "rsvps": [
