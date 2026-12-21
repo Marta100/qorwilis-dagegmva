@@ -120,12 +120,11 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl }: { eventId
   const toast = useToast();
   const e = t.event;
   const [state, action, pending] = useActionState(saveEventDetails.bind(null, eventId), undefined);
-  const [type, setType] = useState(initial.type);
+  // The type is chosen once, at creation: switching it later would silently change age groups, rules and templates.
+  const type = initial.type;
   const [template, setTemplate] = useState(initial.template);
   const [hosts, setHosts] = useState(initial.hosts);
   const [title, setTitle] = useState(initial.title);
-  // Kids template set aside when switching to wedding, restored if the type changes back.
-  const [setAside, setSetAside] = useState<TemplateId | null>(null);
   // The playful kids template is for birthdays and other parties, never weddings.
   const templates = TEMPLATES.filter((x) => x !== "kids" || type !== "wedding");
   const [cover, setCover] = useState(initial.coverUrl);
@@ -171,26 +170,18 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl }: { eventId
   return (
     <>
     <form onSubmit={keepValues(action)} onChange={() => setEditedAfter(state)} className="space-y-6">
-      <input type="hidden" name="type" value={type} />
       <input type="hidden" name="template" value={template} />
       <input type="hidden" name="coverUrl" value={cover} />
       <input type="hidden" name="timeline" value={JSON.stringify(timeline.map(({ time, title, place }) => ({ time, title, place: place || undefined })))} />
 
       <section className="space-y-4 rounded-2xl border bg-card p-5">
-        <Field label={e.type}>
-          <div className="flex flex-wrap gap-1.5">
-            {EVENT_TYPES.map((x) => (
-              <button key={x} type="button" onClick={() => {
-                setType(x);
-                if (x === "wedding" && template === "kids") { setSetAside("kids"); setTemplate("classic"); }
-                else if (x !== "wedding" && setAside) { setTemplate(setAside); setSetAside(null); }
-              }} aria-pressed={type === x}
-                className={cn("min-h-11 rounded-full border px-4 text-sm transition", type === x ? "border-primary bg-primary text-primary-foreground" : "hover:border-gold")}>
-                {EVENT_ICONS[x]} {t.eventTypes[x]}
-              </button>
-            ))}
-          </div>
-        </Field>
+        {/* Read-only: not a form control, so a plain block instead of a <label>. */}
+        <div className="space-y-1.5">
+          <p className="text-sm font-medium">{e.type}</p>
+          <p className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-gold/50 bg-champagne px-4 text-sm font-medium">
+            {EVENT_ICONS[type]} {t.eventTypes[type]}
+          </p>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={e.title}><Input name="title" defaultValue={initial.title} onChange={(ev) => setTitle(ev.target.value)} required maxLength={120} className="h-11" /></Field>
           <Field label={e.hosts}><Input name="hosts" defaultValue={initial.hosts} onChange={(ev) => setHosts(ev.target.value)} placeholder={e.hostsPlaceholder} maxLength={120} className="h-11" /></Field>
@@ -234,7 +225,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl }: { eventId
         <Field label={e.template}>
           <div className={cn("grid grid-cols-2 gap-2", templates.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
             {templates.map((x) => (
-              <button key={x} type="button" onClick={() => { setTemplate(x); setSetAside(null); }} aria-pressed={template === x}
+              <button key={x} type="button" onClick={() => setTemplate(x)} aria-pressed={template === x}
                 className={cn("overflow-hidden rounded-xl border-2 text-sm transition", template === x ? "border-primary" : "border-transparent hover:border-gold")}>
                 <div className={`tpl-${x} p-2`}>
                   <div className="tpl-frame tpl-mini flex h-24 flex-col items-center justify-center rounded-md bg-card/70">

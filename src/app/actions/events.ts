@@ -74,7 +74,6 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
   };
   const parsed = z
     .object({
-      type: z.enum(EVENT_TYPES),
       title: z.string().trim().min(2, t.event.titleRequired).max(120),
       hosts: z.string().trim().max(120),
       date: z.iso.date(t.event.dateRequired),
@@ -113,8 +112,9 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
   const iban = normalizeIban(d.giftIban);
   if (d.giftEnabled && iban && !IBAN_RE.test(iban)) return { error: t.event.ibanInvalid };
 
+  // The type is fixed after creation; any "type" sent with the form is ignored.
+  const wedding = event.type === "wedding";
   await updateEvent(eventId, {
-    type: d.type,
     title: d.title,
     hosts: d.hosts,
     date: tbilisi(d.date, d.time),
@@ -123,13 +123,13 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
     mapUrl: d.mapUrl || undefined,
     message: d.message || undefined,
     // Kids template is not offered for weddings.
-    template: d.type === "wedding" && d.template === "kids" ? "classic" : d.template,
+    template: wedding && d.template === "kids" ? "classic" : d.template,
     coverUrl: d.coverUrl || undefined,
     // Video is a paid-plan feature.
     videoUrl: PLANS[event.plan].pro ? d.videoUrl || undefined : event.videoUrl,
     rsvpDeadline: d.rsvpDeadline ? tbilisi(d.rsvpDeadline, "23:59") : undefined,
     timeline,
-    adultsOnly: d.type === "wedding" && !!d.adultsOnly,
+    adultsOnly: wedding && !!d.adultsOnly,
     gift: { enabled: !!d.giftEnabled, title: d.giftTitle || undefined, bank: d.giftBank, iban, holder: d.giftHolder },
   });
   refresh(eventId);
