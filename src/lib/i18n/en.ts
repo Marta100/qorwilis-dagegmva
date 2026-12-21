@@ -372,6 +372,9 @@ const en: Dict = {
     saved: "Package terms saved",
   },
   summary: {
+    under6Extra: "+ {n} under 6 — no seat",
+    inclTeens: "incl. teens 11+: {n}",
+    noSeat: "no seat, not counted",
     title: "Summary for the manager",
     subtitle: "Print it or send the link to the venue manager — no login needed.",
     shareLink: "Link for the manager",

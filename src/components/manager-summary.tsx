@@ -1,4 +1,4 @@
-import { AGE_GROUPS, BRAND, EVENT_ICONS, ageGroupsFor, pick, type Locale } from "@/lib/config";
+import { AGE_GROUPS, BRAND, EVENT_ICONS, NO_SEAT, ageGroupsFor, pick, type AgeGroup, type Locale } from "@/lib/config";
 import { listCategories, listRsvps, getVendorsByIds, type EventDoc } from "@/lib/dataService";
 import { fmt, type Dict } from "@/lib/i18n";
 import { formatEventDate, stamp } from "@/lib/event-utils";
@@ -9,7 +9,11 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
   const [rsvps, vendors, categories] = await Promise.all([listRsvps(event._id), getVendorsByIds(event.selectedVendors), listCategories()]);
   const rows = flattenGuests(rsvps);
   const stats = guestStats(rows, event.type === "wedding");
-  const y = stats.ages.yes;
+  const wedding = event.type === "wedding";
+  // Weddings use one schema: legacy 0-3 guests are under 6 (no seat), legacy 4-10 are seated like 6-10.
+  const y: Record<AgeGroup, number> = wedding
+    ? { ...stats.ages.yes, under6: stats.ages.yes.under6 + stats.ages.yes.child0_3, child6_10: stats.ages.yes.child6_10 + stats.ages.yes.child4_10, child0_3: 0, child4_10: 0 }
+    : stats.ages.yes;
   const pkg = calcPackage(stats, event.package);
   // A package without a price is not set up yet: printing "0 ₾" would mislead the venue.
   const hasPackage = event.package.basePrice > 0;
@@ -34,12 +38,13 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
 
       <section className="mt-5">
         <h2 className="mb-2 text-base font-semibold text-foreground/85">{s.headcount}</h2>
-        {/* Same counting as the guest list and package: teens count as adults. */}
+        {/* Same counting as the guest list and package: teens count as adults; at weddings under-6s take no seat,
+            so the cards add up to the seated total and the under-6s are shown beside it, not inside it. */}
         <div className="grid grid-cols-3 gap-2">
           {[
-            [s.totalPeople, stats.byStatus.yes, ""],
-            [s.adults, stats.adultsYes, y.teen11 ? fmt(t.kpi.teens, { n: y.teen11 }) : ""],
-            [s.kids, stats.kidsYes, ""],
+            [s.totalPeople, wedding ? stats.counted : stats.byStatus.yes, wedding && y.under6 ? fmt(s.under6Extra, { n: y.under6 }) : ""],
+            [s.adults, stats.adultsYes, y.teen11 ? (wedding ? fmt(s.inclTeens, { n: y.teen11 }) : fmt(t.kpi.teens, { n: y.teen11 })) : ""],
+            [s.kids, wedding ? y.child6_10 : stats.kidsYes, ""],
           ].map(([label, n, sub]) => (
             <div key={label} className="rounded-lg border border-border p-3 text-center">
               <p className="text-3xl font-bold">{n}</p>
@@ -51,8 +56,8 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
         <table className="mt-3 w-full border-collapse text-left">
           <tbody>
             {AGE_GROUPS.filter((a) => ageGroupsFor(event.type, event.adultsOnly).includes(a) || y[a] > 0).map((a) => (
-              <tr key={a} className="border-b border-border">
-                <td className="py-1.5">{t.ageGroups[a]}</td>
+              <tr key={a} className={wedding && a === NO_SEAT ? "border-b border-border text-muted-foreground" : "border-b border-border"}>
+                <td className="py-1.5">{t.ageGroups[a]}{wedding && a === NO_SEAT && <span className="text-xs"> · {s.noSeat}</span>}</td>
                 <td className="py-1.5 text-right font-semibold">{y[a]}</td>
               </tr>
             ))}
