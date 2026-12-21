@@ -18,7 +18,7 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/[even
 
   return (
     <div className="space-y-6">
-      <KpiCards stats={stats} t={t} wedding={event.type === "wedding"} />
+      <KpiCards stats={stats} t={t} wedding={event.type === "wedding"} eventId={eventId} expected={event.expectedGuests} />
 
       {over > 0 ? (
         <div className="flex flex-col gap-3 rounded-2xl border-2 border-gold bg-amber-soft p-4 sm:flex-row sm:items-center">

@@ -15,7 +15,7 @@ import type {
   UserDoc,
   VendorDoc,
 } from "./data/types";
-import type { AgeGroup, EventType, Locale, PlanId, RsvpStatus } from "./config";
+import type { AgeGroup, EventType, GuestStatus, Locale, PlanId } from "./config";
 import { defaultBudget, defaultChecklist } from "./defaults";
 
 /*
@@ -266,7 +266,7 @@ export function getRsvpByDevice(eventId: string, deviceId: string) {
 export type RsvpInput = {
   name: string;
   ageGroup: AgeGroup;
-  status: RsvpStatus;
+  status: GuestStatus;
   members: RsvpMember[];
   note?: string;
   group?: string;

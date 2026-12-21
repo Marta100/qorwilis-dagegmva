@@ -69,6 +69,7 @@ const ka = {
     teen11: "მოზარდი 11+",
   },
   statuses: {
+    pending: "მოლოდინში",
     yes: "მოდის",
     no: "არ მოდის",
   },
@@ -241,6 +242,7 @@ const ka = {
     google: "Google-ით შესვლა — მალე",
   },
   dash: {
+    planUsage: "{n} / {limit} სტუმრის ლიმიტი",
     newToday: "+{n} ახალი პასუხი დღეს",
     declinedCount: "{n} ვერ მოდის",
     deadlineUntil: "პასუხები {date}-მდე",
@@ -282,6 +284,11 @@ const ka = {
     shareMessage: "გეპატიჟებით! {title} — დეტალები და პასუხი აქ:",
   },
   kpi: {
+    pending: "უპასუხო / მოლოდინში",
+    pendingOf: "{n} მოწვეულიდან",
+    pendingListed: "სიაში დამატებული",
+    invited: "მოწვეულია სულ",
+    invitedHint: "მიუთითეთ, რამდენი ადამიანი მოიწვიეთ",
     kidsBreakdownWedding: "6 წლამდე: {a} (ადგილის გარეშე) · 6-10: {b}",
     confirmed: "სულ დადასტურებული",
     declined: "უარი",
@@ -292,6 +299,7 @@ const ka = {
     people: "ადამიანი",
   },
   guests: {
+    filterAll: "ყველა",
     dupTitle: "შესაძლო დუბლიკატი: {name}",
     dupText: "{n} პასუხი ერთი სახელით — ალბათ ერთი სტუმარი, ორი მოწყობილობიდან. ორივე ითვლება ლიმიტში.",
     dupKeep: "უახლესის დატოვება",

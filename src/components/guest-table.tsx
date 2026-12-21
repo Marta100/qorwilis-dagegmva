@@ -2,7 +2,7 @@
 import { useActionState, useMemo, useState, useTransition } from "react";
 import { addGuestAction, deleteGuest, setGuestStatus } from "@/app/actions/events";
 import type { FormState } from "@/app/actions/auth";
-import { AGE_GROUPS, RSVP_STATUSES, type AgeGroup, type RsvpStatus } from "@/lib/config";
+import { AGE_GROUPS, GUEST_STATUSES, type AgeGroup, type GuestStatus } from "@/lib/config";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import type { GuestRow } from "@/lib/stats";
@@ -15,15 +15,16 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 import { ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
 
-export const STATUS_STYLE: Record<RsvpStatus, string> = {
+export const STATUS_STYLE: Record<GuestStatus, string> = {
   yes: "bg-sage-soft text-sage-ink border-sage/40",
   no: "bg-terracotta-soft text-terracotta border-terracotta/40",
+  pending: "bg-amber-soft text-foreground border-gold/50",
 };
 
 export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[] }) {
   const { t } = useI18n();
   const toast = useToast();
-  const [status, setStatus] = useState<"" | RsvpStatus>("");
+  const [status, setStatus] = useState<"" | GuestStatus>("");
   const [age, setAge] = useState<"" | AgeGroup>("");
   const [q, setQ] = useState("");
   const [pending, start] = useTransition();
@@ -69,7 +70,7 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
     else next.add(id);
     return next;
   });
-  const bulkStatus = (s: RsvpStatus) =>
+  const bulkStatus = (s: GuestStatus) =>
     start(async () => {
       const ok = (await Promise.all(pickedHeads.map((r) => succeeded(setGuestStatus(eventId, r.rsvpId, s))))).every(Boolean);
       toast(ok ? t.guests.statusChanged : t.common.error, ok ? "ok" : "error");
@@ -95,7 +96,7 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
         aria-label={`${t.guests.colStatus}: ${r.name}`}
         className={cn("cursor-pointer appearance-none rounded-full border py-1 pl-2.5 pr-7 text-xs font-medium max-md:h-11 max-md:text-sm", STATUS_STYLE[r.status])}
       >
-        {RSVP_STATUSES.map((s) => <option key={s} value={s}>{t.statuses[s]}</option>)}
+        {GUEST_STATUSES.map((s) => <option key={s} value={s}>{t.statuses[s]}</option>)}
       </select>
       <ChevronDown aria-hidden className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2" />
       </span>
@@ -145,15 +146,21 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
           <Button type="button" variant="outline" className="h-11 rounded-full" onClick={() => removeMany(g.slice(1))}>{t.guests.dupKeep}</Button>
         </div>
       ))}
-      <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+      {/* Status pills with counts: who hasn't answered is one tap away. */}
+      <div role="group" aria-label={t.guests.filterStatus} className="flex flex-wrap gap-2">
+        {(["", ...GUEST_STATUSES] as const).map((st) => (
+          <button key={st || "all"} type="button" aria-pressed={status === st} onClick={() => setStatus(st)}
+            className={cn("h-10 rounded-full border px-4 text-sm font-medium transition", status === st ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
+            {st ? t.statuses[st] : t.guests.filterAll}
+            <span className="ml-1.5 tabular-nums opacity-70">{rows.filter((r) => !hidden.has(r.rsvpId) && (!st || r.status === st)).length}</span>
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         <span className="relative">
           <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.guests.searchPlaceholder} className="h-11 pl-9" aria-label={t.common.search} />
         </span>
-        <NativeSelect value={status} onChange={(e) => setStatus(e.target.value as RsvpStatus | "")} aria-label={t.guests.filterStatus} className="h-11 sm:w-40">
-          <option value="">{t.guests.filterStatus}: {t.common.all}</option>
-          {RSVP_STATUSES.map((s) => <option key={s} value={s}>{t.statuses[s]}</option>)}
-        </NativeSelect>
         <NativeSelect value={age} onChange={(e) => setAge(e.target.value as AgeGroup | "")} aria-label={t.guests.filterAge} className="h-11 sm:w-44">
           <option value="">{t.guests.filterAge}: {t.common.all}</option>
           {AGE_GROUPS.filter((a) => rows.some((r) => r.ageGroup === a)).map((a) => <option key={a} value={a}>{t.ageGroups[a]}</option>)}
@@ -257,7 +264,7 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
               <X aria-hidden className="size-4" />
             </Button>
             <span className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto">
-              {RSVP_STATUSES.map((s) => (
+              {GUEST_STATUSES.map((s) => (
                 <Button key={s} type="button" variant="outline" disabled={pending} aria-label={fmt(t.guests.markAs, { status: t.statuses[s] })} className="h-11 rounded-full px-3" onClick={() => bulkStatus(s)}>
                   {t.statuses[s]}
                 </Button>
@@ -305,7 +312,7 @@ export function AddGuestForm({ eventId, ageGroups }: { eventId: string; ageGroup
             <label className="block space-y-1.5">
               <span className="text-sm font-medium">{t.guests.colStatus}</span>
               <NativeSelect name="status" defaultValue="yes" className="h-10">
-                {RSVP_STATUSES.map((s) => <option key={s} value={s}>{t.statuses[s]}</option>)}
+                {GUEST_STATUSES.map((s) => <option key={s} value={s}>{t.statuses[s]}</option>)}
               </NativeSelect>
             </label>
             <label className="block space-y-1.5">

@@ -71,6 +71,7 @@ const en: Dict = {
     teen11: "Teen 11+",
   },
   statuses: {
+    pending: "Pending",
     yes: "Attending",
     no: "Not attending",
   },
@@ -243,6 +244,7 @@ const en: Dict = {
     google: "Sign in with Google — coming soon",
   },
   dash: {
+    planUsage: "{n} / {limit} guest limit",
     newToday: "+{n} new today",
     declinedCount: "{n} declined",
     deadlineUntil: "Replies until {date}",
@@ -284,6 +286,11 @@ const en: Dict = {
     shareMessage: "You're invited! {title} — details and RSVP here:",
   },
   kpi: {
+    pending: "No reply yet",
+    pendingOf: "of {n} invited",
+    pendingListed: "added to the list",
+    invited: "Invited in total",
+    invitedHint: "Enter how many people you invited",
     kidsBreakdownWedding: "Under 6: {a} (no seat) · 6-10: {b}",
     confirmed: "Total confirmed",
     declined: "Declined",
@@ -294,6 +301,7 @@ const en: Dict = {
     people: "people",
   },
   guests: {
+    filterAll: "All",
     dupTitle: "Possible duplicate: {name}",
     dupText: "{n} answers under one name, probably one guest on two devices. Both count toward your limit.",
     dupKeep: "Keep the newest",

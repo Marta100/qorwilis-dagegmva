@@ -1,4 +1,4 @@
-import type { AgeGroup, BankId, EventType, L10n, PlanId, RsvpStatus, TemplateId } from "../config";
+import type { AgeGroup, BankId, EventType, GuestStatus, L10n, PlanId, TemplateId } from "../config";
 
 // All documents are plain JSON: ids are 24-char hex strings, dates are ISO strings.
 // These types are the contract between the app and storage (data.json today, MongoDB later).
@@ -141,6 +141,8 @@ export interface EventDoc {
   package: PackageSettings;
   /** Weddings only: no children invited. */
   adultsOnly?: boolean;
+  /** How many people the host invited; the "no reply yet" card shows the rest. Unset = only listed pending guests. */
+  expectedGuests?: number;
   plan: PlanId;
   planRequest?: { plan: PlanId; requestedAt: string };
   selectedVendors: string[];
@@ -164,7 +166,7 @@ export interface RsvpDoc {
   deviceId?: string;
   name: string;
   ageGroup: AgeGroup;
-  status: RsvpStatus;
+  status: GuestStatus;
   members: RsvpMember[];
   note?: string;
   /** Family / group tag set by the host; defaults to the guest's name. */

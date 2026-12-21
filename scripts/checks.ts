@@ -2,7 +2,7 @@
 import assert from "node:assert";
 import { formatEventDate } from "../src/lib/event-utils";
 import { validateFullName, validateMemberName } from "../src/lib/validation";
-import { calcPackage, flattenGuests, guestStats, overLimit } from "../src/lib/stats";
+import { calcPackage, dropAnswered, flattenGuests, guestStats, overLimit } from "../src/lib/stats";
 import { ageGroupsFor } from "../src/lib/config";
 
 assert.deepStrictEqual(formatEventDate("2027-06-12T11:00:00.000Z", "ka"), { date: "შაბათი, 12 ივნისი, 2027", time: "15:00" });
@@ -47,4 +47,15 @@ assert.equal(calcPackage(guestStats(rows, false), { ...pk, includedKids: 1 }).mo
 assert.equal(calcPackage(guestStats(rows, false), { ...pk, includedKids: 1 }).total, 50 + 30); // 2 seated kids, 1 included
 assert.deepStrictEqual(ageGroupsFor("birthday"), ["adult", "child0_3", "child4_10", "teen11"]); // other events unchanged
 assert.deepStrictEqual(ageGroupsFor("wedding", true), ["adult"]);
+// Pending: a listed guest takes no seat, and once they answer the pending entry drops out.
+{
+  const base = { event: "e", ageGroup: "adult" as const, source: "host" as const, createdAt: at, members: [] };
+  const list = [{ ...base, _id: "p1", name: "მარიამ კაპანაძე", status: "pending" as const }, { ...base, _id: "p2", name: "დათო გელაშვილი", status: "pending" as const }];
+  const pst = guestStats(flattenGuests(list), true);
+  assert.equal(pst.byStatus.pending, 2);
+  assert.equal(pst.counted, 0);
+  assert.equal(overLimit(flattenGuests(list), "free", true), 0);
+  const kept = dropAnswered([...list, { ...base, _id: "a1", name: " მარიამ კაპანაძე", status: "yes" as const, source: "guest" as const }]);
+  assert.deepEqual(kept.map((r) => r._id), ["p2", "a1"]);
+}
 console.log("checks ok");

@@ -19,7 +19,7 @@ import {
   updateRsvp,
 } from "@/lib/dataService";
 import { deleteLocalImage } from "@/lib/upload";
-import { AGE_GROUPS, BANKS, ageGroupsFor, EVENT_TYPES, PLANS, PLAN_IDS, RSVP_STATUSES, TEMPLATES, type PlanId } from "@/lib/config";
+import { AGE_GROUPS, BANKS, ageGroupsFor, EVENT_TYPES, GUEST_STATUSES, PLANS, PLAN_IDS, TEMPLATES, type PlanId } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 import { IBAN_RE, isHardNameError, normalizeIban, normalizeName, validateMemberName } from "@/lib/validation";
 import type { EventDoc, PackageSettings } from "@/lib/data/types";
@@ -173,7 +173,7 @@ export async function addGuestAction(eventId: string, _: FormState, formData: Fo
       name: z.string().max(80),
       group: z.string().trim().max(80),
       ageGroup: z.enum(AGE_GROUPS),
-      status: z.enum(RSVP_STATUSES),
+      status: z.enum(GUEST_STATUSES),
       note: z.string().trim().max(500),
     })
     .safeParse(Object.fromEntries(formData));
@@ -196,10 +196,19 @@ export async function addGuestAction(eventId: string, _: FormState, formData: Fo
 
 export async function setGuestStatus(eventId: string, rsvpId: string, status: string) {
   await own(eventId);
-  const st = z.enum(RSVP_STATUSES).safeParse(status);
+  const st = z.enum(GUEST_STATUSES).safeParse(status);
   if (!st.success) return { ok: false };
   if (!isId(rsvpId)) return { ok: false };
   await updateRsvp(eventId, rsvpId, { status: st.data });
+  refresh(eventId);
+  return { ok: true };
+}
+
+export async function setExpectedGuests(eventId: string, n: number) {
+  await own(eventId);
+  const parsed = z.number().int().min(0).max(100_000).safeParse(n);
+  if (!parsed.success) return { ok: false };
+  await updateEvent(eventId, { expectedGuests: parsed.data });
   refresh(eventId);
   return { ok: true };
 }

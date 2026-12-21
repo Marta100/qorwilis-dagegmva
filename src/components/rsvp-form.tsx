@@ -58,11 +58,13 @@ export function RsvpForm({ eventId, closed, ageGroups, under6Note }: { eventId: 
       if (!alive || !prev) return;
       setName(prev.name);
       setAgeGroup(prev.ageGroup);
-      setStatus(prev.status);
+      // A host may mark an answer "pending"; the guest then simply answers again.
+      const answered = prev.status === "pending" ? null : prev.status;
+      setStatus(answered);
       setMembers(prev.members.map((m, i) => ({ key: i, ...m })));
       setNote(prev.note);
       setHasEarlier(true);
-      setDone(prev.status);
+      setDone(answered);
     });
     return () => {
       alive = false;

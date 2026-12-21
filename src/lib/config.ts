@@ -63,6 +63,9 @@ export function ageGroupsFor(type: string, adultsOnly?: boolean): AgeGroup[] {
 
 export const RSVP_STATUSES = ["yes", "no"] as const;
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];
+/** Host-side statuses: a guest the host listed who hasn't answered yet is "pending". Guests only answer yes/no. */
+export const GUEST_STATUSES = ["yes", "no", "pending"] as const;
+export type GuestStatus = (typeof GUEST_STATUSES)[number];
 
 export const MAX_EXTRA_GUESTS = 5;
 

@@ -1,5 +1,5 @@
 // Pure guest statistics and package math. Used on the server and in client components.
-import { KID_GROUPS, NO_SEAT, PLANS, type AgeGroup, type PlanId, type RsvpStatus } from "./config";
+import { KID_GROUPS, NO_SEAT, PLANS, type AgeGroup, type GuestStatus, type PlanId } from "./config";
 import type { PackageSettings, RsvpDoc } from "./data/types";
 
 export type GuestRow = {
@@ -8,13 +8,20 @@ export type GuestRow = {
   /** Family / group tag: the name of the person who answered. */
   group: string;
   isPrimary: boolean;
-  status: RsvpStatus;
+  status: GuestStatus;
   ageGroup: AgeGroup;
   note?: string;
   source: RsvpDoc["source"];
   at: string;
   createdAt: string;
 };
+
+/** A guest the host listed as pending who has since answered shows once: the answer wins. */
+export function dropAnswered(rsvps: RsvpDoc[]) {
+  const key = (n: string) => n.trim().toLowerCase();
+  const answered = new Set(rsvps.filter((r) => r.status !== "pending").map((r) => key(r.name)));
+  return rsvps.filter((r) => r.status !== "pending" || !answered.has(key(r.name)));
+}
 
 /** One row per person: the guest who answered plus each added family member. */
 export function flattenGuests(rsvps: RsvpDoc[]): GuestRow[] {
@@ -30,8 +37,8 @@ export type AgeCounts = Record<AgeGroup, number>;
 const zero = (): AgeCounts => ({ adult: 0, child0_3: 0, child4_10: 0, teen11: 0, under6: 0, child6_10: 0 });
 
 export type GuestStats = {
-  byStatus: Record<RsvpStatus, number>;
-  ages: Record<RsvpStatus, AgeCounts>;
+  byStatus: Record<GuestStatus, number>;
+  ages: Record<GuestStatus, AgeCounts>;
   adultsYes: number;
   kidsYes: number;
   wedding: boolean;
@@ -48,8 +55,8 @@ const noSeatAt = (a: AgeGroup, wedding: boolean) => wedding && (a === NO_SEAT ||
 
 /** wedding: only weddings let under-6s go without a seat; elsewhere (e.g. a wedding later retyped) they count. */
 export function guestStats(rows: GuestRow[], wedding: boolean): GuestStats {
-  const byStatus = { yes: 0, no: 0 };
-  const ages = { yes: zero(), no: zero() };
+  const byStatus = { yes: 0, no: 0, pending: 0 };
+  const ages = { yes: zero(), no: zero(), pending: zero() };
   for (const r of rows) {
     byStatus[r.status]++;
     ages[r.status][r.ageGroup]++;
@@ -107,7 +114,7 @@ export function planLimit(plan: PlanId) {
 }
 
 /** Attending people beyond the plan's limit. Every reply stays visible; extras such as Excel export lock instead. */
-export const seated = (r: GuestRow, wedding: boolean) => r.status !== "no" && !noSeatAt(r.ageGroup, wedding);
+export const seated = (r: GuestRow, wedding: boolean) => r.status === "yes" && !noSeatAt(r.ageGroup, wedding);
 
 export function overLimit(rows: GuestRow[], plan: PlanId, wedding: boolean) {
   return Math.max(0, rows.filter((r) => seated(r, wedding)).length - planLimit(plan));

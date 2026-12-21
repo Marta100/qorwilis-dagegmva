@@ -3,7 +3,7 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { requireRole } from "./auth";
 import { getOwnedEvent, isId, listEvents, listRsvps } from "./dataService";
-import { flattenGuests, guestStats, overLimit, seated } from "./stats";
+import { dropAnswered, flattenGuests, guestStats, overLimit, seated } from "./stats";
 
 /** Signed-in host's event (404 if it isn't theirs). Cached per request so layout and page share it. */
 export const loadHostEvent = cache(async (eventId: string) => {
@@ -19,7 +19,7 @@ export const loadHostEvents = cache(async (userId: string) => listEvents(userId)
 /** Guests as one row per person, plus totals and how far the event is over its plan's limit. */
 export const loadGuests = cache(async (eventId: string) => {
   const { event } = await loadHostEvent(eventId);
-  const all = flattenGuests(await listRsvps(eventId));
+  const all = flattenGuests(dropAnswered(await listRsvps(eventId)));
   const wedding = event.type === "wedding";
   return { rows: all, over: overLimit(all, event.plan, wedding), stats: guestStats(all, wedding), countedAll: all.filter((r) => seated(r, wedding)).length };
 });

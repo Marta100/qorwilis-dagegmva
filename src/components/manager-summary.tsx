@@ -2,12 +2,12 @@ import { AGE_GROUPS, BRAND, EVENT_ICONS, NO_SEAT, ageGroupsFor, pick, type AgeGr
 import { listCategories, listRsvps, getVendorsByIds, type EventDoc } from "@/lib/dataService";
 import { fmt, type Dict } from "@/lib/i18n";
 import { formatEventDate, stamp } from "@/lib/event-utils";
-import { calcPackage, flattenGuests, guestStats } from "@/lib/stats";
+import { calcPackage, dropAnswered, flattenGuests, guestStats } from "@/lib/stats";
 
 /** Printable one-page summary for the venue manager: headcount, kids by age, timeline, services. */
 export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { event: EventDoc; t: Dict; locale: Locale; heading?: "h1" | "h2" }) {
   const [rsvps, vendors, categories] = await Promise.all([listRsvps(event._id), getVendorsByIds(event.selectedVendors), listCategories()]);
-  const rows = flattenGuests(rsvps);
+  const rows = flattenGuests(dropAnswered(rsvps));
   const stats = guestStats(rows, event.type === "wedding");
   const wedding = event.type === "wedding";
   // Weddings use one schema: legacy 0-3 guests are under 6 (no seat), legacy 4-10 are seated like 6-10.
@@ -17,7 +17,7 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
   const pkg = calcPackage(stats, event.package);
   // A package without a price is not set up yet: printing "0 ₾" would mislead the venue.
   const hasPackage = event.package.basePrice > 0;
-  const notes = rsvps.filter((r) => r.note && r.status !== "no" && rows.some((x) => x.rsvpId === r._id));
+  const notes = rsvps.filter((r) => r.note && r.status === "yes" && rows.some((x) => x.rsvpId === r._id));
   const { date, time } = formatEventDate(event.date, locale);
   const s = t.summary;
 

@@ -3,7 +3,8 @@ import QRCode from "qrcode";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { EVENT_ICONS, PLANS } from "@/lib/config";
-import { loadHostEvent, loadHostEvents } from "@/lib/host";
+import { loadGuests, loadHostEvent, loadHostEvents } from "@/lib/host";
+import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { getOrigin } from "@/lib/origin";
 import { formatEventDate } from "@/lib/event-utils";
@@ -22,6 +23,8 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
   const [{ t, locale }, events, origin] = await Promise.all([getI18n(), loadHostEvents(session.userId), getOrigin()]);
   const base = `/dashboard/${eventId}`;
   const pro = PLANS[event.plan].pro;
+  const limit = PLANS[event.plan].limit;
+  const { countedAll } = await loadGuests(eventId);
   const tabs: Tab[] = [
     { href: base, label: t.dash.tabs.guests, icon: "guests" },
     { href: `${base}/details`, label: t.dash.tabs.details, icon: "details" },
@@ -42,7 +45,7 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
     <div className="mx-auto max-w-6xl space-y-5 px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <EventSwitcher current={eventId} events={events.map((e) => ({ id: e._id, title: e.title }))} />
-        <Link href={`${base}/plan`} className="flex h-11 items-center gap-1.5 rounded-full bg-champagne px-4 text-sm font-medium"><Star aria-hidden className="size-4 text-gold" /> {planLabel(t, event.plan)}</Link>
+        <Link href={`${base}/plan`} className="flex h-11 items-center gap-1.5 rounded-full bg-champagne px-4 text-sm font-medium"><Star aria-hidden className="size-4 text-gold" /> {Number.isFinite(limit) ? <span title={planLabel(t, event.plan)}>{fmt(t.dash.planUsage, { n: countedAll, limit })}</span> : planLabel(t, event.plan)}</Link>
       </div>
       <header className="print:hidden">
         <p className="text-sm text-muted-foreground">
