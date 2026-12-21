@@ -7,7 +7,7 @@ import { listRsvps } from "@/lib/dataService";
 import { loadHostEvents } from "@/lib/host";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
-import { daysUntil, formatEventDate, stamp } from "@/lib/event-utils";
+import { daysUntil, formatEventDate, realCover, stamp } from "@/lib/event-utils";
 import { flattenGuests } from "@/lib/stats";
 import { CreateEventForm } from "@/components/event-forms";
 import { planLabel } from "@/components/pricing-cards";
@@ -55,9 +55,9 @@ export default async function DashboardPage() {
               className="group overflow-hidden rounded-2xl border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className={`relative h-32 tpl-${e.template}`}>
-                {e.coverUrl && (
+                {realCover(e.coverUrl) && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={e.coverUrl} alt="" className="h-full w-full object-cover" />
+                  <img src={realCover(e.coverUrl)} alt="" className="h-full w-full object-cover object-[50%_30%]" />
                 )}
                 <span className="absolute left-3 top-3 rounded-full bg-card/90 px-3 py-1 text-xs font-medium shadow-sm">
                   {EVENT_ICONS[e.type]} {t.eventTypes[e.type]}

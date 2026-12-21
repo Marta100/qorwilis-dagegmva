@@ -8,7 +8,7 @@ import { getEvent, isId } from "@/lib/dataService";
 import { fmt, formatDate } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { setLanguage } from "@/app/actions/auth";
-import { formatEventDate, fundTitle, googleCalendarUrl, mapLink, youtubeId } from "@/lib/event-utils";
+import { formatEventDate, fundTitle, googleCalendarUrl, mapLink, realCover, youtubeId } from "@/lib/event-utils";
 import { RsvpForm } from "@/components/rsvp-form";
 import { WeddingNames } from "@/components/wedding-names";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -55,9 +55,10 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
 
         {/* Header card */}
         <section className="overflow-hidden rounded-[2rem] bg-card/85 shadow-xl backdrop-blur">
-          {e.coverUrl && (
+          {realCover(e.coverUrl) && (
+            // Upper-third focus keeps faces in couple portraits inside the 16:10 crop.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={e.coverUrl} alt="" className="aspect-[16/10] w-full object-cover dark:brightness-[.8]" />
+            <img src={realCover(e.coverUrl)} alt="" className="aspect-[16/10] w-full object-cover object-[50%_30%] dark:brightness-[.8]" />
           )}
           <div className="p-3">
             <div className="tpl-frame rounded-[1.5rem] px-6 py-8 text-center">

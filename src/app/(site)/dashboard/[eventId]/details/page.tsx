@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PLANS } from "@/lib/config";
 import { loadHostEvent } from "@/lib/host";
 import { getI18n } from "@/lib/i18n/server";
-import { toInputs } from "@/lib/event-utils";
+import { realCover, toInputs } from "@/lib/event-utils";
 import { getOrigin } from "@/lib/origin";
 import { DeleteEventButton, EventDetailsForm } from "@/components/event-forms";
 
@@ -44,7 +44,7 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
           mapUrl: e.mapUrl ?? "",
           message: e.message ?? "",
           template: e.template,
-          coverUrl: e.coverUrl ?? "",
+          coverUrl: realCover(e.coverUrl) ?? "",
           videoUrl: e.videoUrl ?? "",
           rsvpDeadline: toInputs(e.rsvpDeadline).date,
           timeline: e.timeline,

@@ -1,5 +1,5 @@
 "use client";
-import { PiggyBank, Plus, X } from "lucide-react";
+import { ImagePlus, PiggyBank, Plus, X } from "lucide-react";
 import { startTransition, useActionState, useEffect, useState, useTransition } from "react";
 import { createEventAction, deleteEventAction, saveEventDetails } from "@/app/actions/events";
 import { BANKS, EVENT_ICONS, EVENT_TYPES, TEMPLATES, type BankId, type EventType, type TemplateId } from "@/lib/config";
@@ -262,14 +262,27 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl }: { eventId
           </div>
         </div>
         <Field label={e.cover}>
-          <div className="flex flex-wrap items-center gap-3">
-            {cover && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={cover} alt="" className="h-20 w-32 rounded-lg object-cover" />
-            )}
-            <ImageUploader onUploaded={setCover} />
-            {cover && <Button type="button" variant="ghost" onClick={() => setCover("")}>{e.removeCover}</Button>}
-          </div>
+          {cover ? (
+            <div className="space-y-3">
+              {/* Same crop as the invitation: 16:10, focus on the upper third. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={cover} alt="" className="aspect-[16/10] w-full max-w-md rounded-xl border border-gold/40 object-cover object-[50%_30%]" />
+              <div className="flex flex-wrap items-start gap-2">
+                <ImageUploader onUploaded={setCover} label={e.replaceCover} />
+                <Button type="button" variant="outline" onClick={() => setCover("")}
+                  className="border-border text-muted-foreground hover:border-destructive/50 hover:bg-destructive/5 hover:text-destructive">
+                  <X aria-hidden className="size-4" /> {e.removeCover}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex aspect-[16/10] w-full max-w-md flex-col items-center justify-center gap-2 rounded-xl border border-gold/70 bg-champagne/60 p-6 text-center outline outline-1 -outline-offset-8 outline-gold/30">
+              <ImagePlus aria-hidden className="size-8 text-gold" strokeWidth={1.5} />
+              <p className="font-heading text-lg">{e.coverEmpty}</p>
+              <p className="max-w-xs text-sm text-muted-foreground">{e.coverHint}</p>
+              <ImageUploader onUploaded={setCover} label={e.coverEmpty} className="mt-1" />
+            </div>
+          )}
         </Field>
         <Field label={e.video} hint={pro ? undefined : e.videoPro}>
           <Input name="videoUrl" defaultValue={initial.videoUrl} placeholder="https://youtu.be/…" disabled={!pro} className="h-11" />

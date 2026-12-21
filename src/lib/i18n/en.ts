@@ -376,6 +376,9 @@ const en: Dict = {
     host: "Host",
   },
   event: {
+    coverEmpty: "Upload cover photo",
+    coverHint: "Landscape photos work best; faces in the upper part stay in frame.",
+    replaceCover: "Replace photo",
     guestView: "Guest preview",
     guestViewHint: "Exactly what your guests receive. Changes show here after you save.",
     copyInvite: "Copy invite link",

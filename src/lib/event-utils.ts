@@ -69,3 +69,6 @@ export function stamp(iso: string | Date) {
     .replace(/\//g, ".")
     .replace(",", "");
 }
+
+/** Demo events ship a drawn placeholder cover (/mock/event-*.svg); treat it as "no cover yet". */
+export const realCover = (url?: string) => (url && !url.startsWith("/mock/event-") ? url : undefined);
