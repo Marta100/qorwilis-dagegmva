@@ -59,7 +59,7 @@ export default async function AdminPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-3xl font-semibold">{a.title}</h1>
         <p className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
-          {fmt(a.storage, { mode: storageMode() === "file" ? a.storageFile : a.storageMemory })}
+          {fmt(a.storage, { mode: { file: a.storageFile, memory: a.storageMemory, redis: a.storageRedis }[storageMode()] })}
         </p>
       </div>
 

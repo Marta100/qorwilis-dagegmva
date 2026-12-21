@@ -671,6 +671,7 @@ const ka = {
     storage: "მონაცემები: {mode}",
     storageFile: "ფაილი data/data.json",
     storageMemory: "სერვერის მეხსიერება (გადატვირთვისას განულდება)",
+    storageRedis: "Upstash Redis (საერთო, მუდმივი)",
     allVendors: "ყველა ბიზნესი",
   },
   footer: {

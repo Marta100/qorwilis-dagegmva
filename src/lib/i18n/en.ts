@@ -673,6 +673,7 @@ const en: Dict = {
     storage: "Data: {mode}",
     storageFile: "File data/data.json",
     storageMemory: "Server memory (resets on restart)",
+    storageRedis: "Upstash Redis (shared, persistent)",
     allVendors: "All businesses",
   },
   footer: {
