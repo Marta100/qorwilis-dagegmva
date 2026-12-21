@@ -4,7 +4,7 @@ import { savePackage } from "@/app/actions/events";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import type { PackageSettings } from "@/lib/data/types";
-import { calcPackage, type GuestStats } from "@/lib/stats";
+import { calcPackage, packageMode, type GuestStats } from "@/lib/stats";
 import { useToast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,10 +50,12 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
     </label>
   );
 
+  const mode = packageMode(s, stats.wedding);
+  const perGuest = mode === "perGuest";
   const extraPeople = r.extraAdults + r.extraKids;
   // No price yet: show what to fill in, not a green "all fine, 0 ₾".
   const unset = s.basePrice === 0;
-  const freeBabies = s.babiesFree ? stats.ages.yes.child0_3 : 0;
+  const freeBabies = s.babiesFree && !stats.wedding ? stats.ages.yes.child0_3 : 0;
   const bar = (used: number, limit: number) => (limit > 0 ? Math.min(100, (used / limit) * 100) : 0);
 
   return (
@@ -61,16 +63,28 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
       <section className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
         <div>
           <h2 className="text-xl font-semibold">{p.title}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{p.subtitle}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{stats.wedding ? p.subtitleWedding : p.subtitle}</p>
         </div>
-        {num("basePrice", p.basePrice)}
+        <fieldset className="space-y-2">
+          <legend className="mb-1.5 text-sm font-medium">{p.modeLabel}</legend>
+          <div className="grid grid-cols-2 gap-1 rounded-xl border bg-background p-1">
+            {(["perGuest", "fixed"] as const).map((m) => (
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setS((x) => ({ ...x, mode: m }))}
+                className={cn("rounded-lg px-3 py-2 text-sm font-medium transition", mode === m ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted")}>
+                {m === "perGuest" ? p.modePerGuest : p.modeFixed}
+              </button>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">{perGuest ? p.modePerGuestHint : p.modeFixedHint}</p>
+        </fieldset>
+        {num("basePrice", perGuest ? p.perGuestPrice : p.basePrice)}
         <div className="grid grid-cols-2 gap-3">
-          {num("includedAdults", p.includedAdults, p.zeroHint)}
-          {num("includedKids", p.includedKids, p.zeroHint)}
-          {num("extraAdult", p.extraAdult)}
-          {num("extraKid", p.extraKid)}
+          {num("includedAdults", perGuest ? p.maxAdults : p.includedAdults, p.zeroHint)}
+          {num("includedKids", perGuest ? p.maxKids : p.includedKids, p.zeroHint)}
+          {!perGuest && num("extraAdult", p.extraAdult)}
+          {!perGuest && num("extraKid", p.extraKid)}
         </div>
-        {toggle("babiesFree", p.babiesFree)}
+        {!stats.wedding && toggle("babiesFree", p.babiesFree)}
         <Button
           type="button"
           disabled={pending || !dirty}
@@ -100,7 +114,7 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
           {unset
             ? p.unset
             : r.level === "over"
-            ? fmt(p.over, { n: extraPeople, cost: money(r.extraCost) })
+            ? perGuest ? fmt(p.overLimit, { n: extraPeople }) : fmt(p.over, { n: extraPeople, cost: money(r.extraCost) })
             : r.level === "near"
               ? fmt(p.near, { n: Math.max(0, r.spotsLeft ?? 0) })
               : p.ok}
@@ -130,15 +144,23 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
         </div>
 
         {!unset && <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          {/* The caption names the formula behind the total, so the number never looks arbitrary. */}
+          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{p.formula}: {perGuest ? p.modePerGuest : p.fixedFormula}</p>
           <dl className="space-y-2 text-sm">
-            <div className="flex justify-between"><dt className="text-muted-foreground">{p.base}</dt><dd>{money(s.basePrice)} ₾</dd></div>
-            {r.extraAdults > 0 && (
-              <div className="flex justify-between"><dt className="text-muted-foreground">+{r.extraAdults} × {money(s.extraAdult)} ₾</dt><dd>{money(r.extraAdults * s.extraAdult)} ₾</dd></div>
+            {perGuest ? (
+              <div className="flex justify-between"><dt className="text-muted-foreground">{fmt(p.perGuestFormula, { n: r.guests, price: money(s.basePrice) })}</dt><dd>{money(r.total)} ₾</dd></div>
+            ) : (
+              <>
+                <div className="flex justify-between"><dt className="text-muted-foreground">{p.basePackage}</dt><dd>{money(s.basePrice)} ₾</dd></div>
+                {r.extraAdults > 0 && (
+                  <div className="flex justify-between"><dt className="text-muted-foreground">{p.adults}: +{r.extraAdults} × {money(s.extraAdult)} ₾</dt><dd>{money(r.extraAdults * s.extraAdult)} ₾</dd></div>
+                )}
+                {r.extraKids > 0 && (
+                  <div className="flex justify-between"><dt className="text-muted-foreground">{p.kids}: +{r.extraKids} × {money(s.extraKid)} ₾</dt><dd>{money(r.extraKids * s.extraKid)} ₾</dd></div>
+                )}
+                <div className="flex justify-between"><dt className="text-muted-foreground">{p.extraCost}</dt><dd className={r.extraCost ? "font-medium text-terracotta" : ""}>{money(r.extraCost)} ₾</dd></div>
+              </>
             )}
-            {r.extraKids > 0 && (
-              <div className="flex justify-between"><dt className="text-muted-foreground">+{r.extraKids} × {money(s.extraKid)} ₾</dt><dd>{money(r.extraKids * s.extraKid)} ₾</dd></div>
-            )}
-            <div className="flex justify-between"><dt className="text-muted-foreground">{p.extraCost}</dt><dd className={r.extraCost ? "font-medium text-terracotta" : ""}>{money(r.extraCost)} ₾</dd></div>
             <div className="flex items-baseline justify-between border-t pt-3">
               <dt className="font-semibold">{p.total}</dt>
               <dd className="text-3xl font-semibold text-primary">{money(r.total)} ₾</dd>

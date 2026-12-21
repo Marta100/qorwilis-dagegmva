@@ -34,6 +34,7 @@ export type GuestStats = {
   ages: Record<RsvpStatus, AgeCounts>;
   adultsYes: number;
   kidsYes: number;
+  wedding: boolean;
   /** Wedding guests under 6 attending without a seat (always 0 for other events). */
   noSeat: number;
   /** People counted toward the plan limit (attending, minus wedding guests under 6). */
@@ -41,6 +42,9 @@ export type GuestStats = {
 };
 
 export const isKid = (a: AgeGroup) => KID_GROUPS.includes(a);
+
+// Legacy 0-3 guests on a wedding are under 6 too, so the no-seat rule covers them.
+const noSeatAt = (a: AgeGroup, wedding: boolean) => wedding && (a === NO_SEAT || a === "child0_3");
 
 /** wedding: only weddings let under-6s go without a seat; elsewhere (e.g. a wedding later retyped) they count. */
 export function guestStats(rows: GuestRow[], wedding: boolean): GuestStats {
@@ -52,8 +56,8 @@ export function guestStats(rows: GuestRow[], wedding: boolean): GuestStats {
   }
   const adultsYes = ages.yes.adult + ages.yes.teen11;
   const kidsYes = ages.yes.child0_3 + ages.yes.child4_10 + ages.yes.under6 + ages.yes.child6_10;
-  const noSeat = wedding ? ages.yes.under6 : 0;
-  return { byStatus, ages, adultsYes, kidsYes, noSeat, counted: byStatus.yes - noSeat };
+  const noSeat = wedding ? ages.yes.under6 + ages.yes.child0_3 : 0;
+  return { byStatus, ages, adultsYes, kidsYes, wedding, noSeat, counted: byStatus.yes - noSeat };
 }
 
 export type PackageResult = {
@@ -61,6 +65,9 @@ export type PackageResult = {
   kids: number;
   extraAdults: number;
   extraKids: number;
+  mode: "perGuest" | "fixed";
+  /** Seated guests charged in perGuest mode (adults + kids). */
+  guests: number;
   extraCost: number;
   total: number;
   /** Places left before the limit (smallest of adults / kids, only for limits that are set). */
@@ -68,15 +75,22 @@ export type PackageResult = {
   level: "ok" | "near" | "over";
 };
 
+export const packageMode = (p: PackageSettings, wedding: boolean) => p.mode ?? (wedding ? "perGuest" : "fixed");
+
 export function calcPackage(stats: GuestStats, p: PackageSettings): PackageResult {
   const a = stats.ages.yes;
   const adults = a.adult + a.teen11;
   // Wedding guests under 6 never take a seat.
-  const kids = (p.babiesFree ? 0 : a.child0_3) + a.child4_10 + a.child6_10 + a.under6 - stats.noSeat;
+  // "0-3 free" is the non-wedding rule; on weddings the no-seat rule already removed them.
+  const kids = a.child0_3 + a.child4_10 + a.child6_10 + a.under6 - stats.noSeat - (p.babiesFree && !stats.wedding ? a.child0_3 : 0);
 
   const extraAdults = p.includedAdults > 0 ? Math.max(0, adults - p.includedAdults) : 0;
   const extraKids = p.includedKids > 0 ? Math.max(0, kids - p.includedKids) : 0;
-  const extraCost = extraAdults * p.extraAdult + extraKids * p.extraKid;
+  // perGuest: everyone seated pays the menu price, the included counts are only limits.
+  // fixed: one package price, then extra* for each guest above the included counts.
+  const mode = packageMode(p, stats.wedding);
+  const guests = adults + kids;
+  const extraCost = mode === "fixed" ? extraAdults * p.extraAdult + extraKids * p.extraKid : 0;
 
   const lefts = [
     p.includedAdults > 0 ? p.includedAdults - adults : null,
@@ -85,7 +99,7 @@ export function calcPackage(stats: GuestStats, p: PackageSettings): PackageResul
   const spotsLeft = lefts.length ? Math.min(...lefts) : null;
   const level = extraAdults + extraKids > 0 ? "over" : spotsLeft !== null && spotsLeft <= 2 ? "near" : "ok";
 
-  return { adults, kids, extraAdults, extraKids, extraCost, total: p.basePrice + extraCost, spotsLeft, level };
+  return { mode, adults, kids, guests, extraAdults, extraKids, extraCost, total: mode === "perGuest" ? guests * p.basePrice : p.basePrice + extraCost, spotsLeft, level };
 }
 
 export function planLimit(plan: PlanId) {
@@ -93,7 +107,7 @@ export function planLimit(plan: PlanId) {
 }
 
 /** Attending people beyond the plan's limit. Every reply stays visible; extras such as Excel export lock instead. */
-export const seated = (r: GuestRow, wedding: boolean) => r.status !== "no" && !(wedding && r.ageGroup === NO_SEAT);
+export const seated = (r: GuestRow, wedding: boolean) => r.status !== "no" && !noSeatAt(r.ageGroup, wedding);
 
 export function overLimit(rows: GuestRow[], plan: PlanId, wedding: boolean) {
   return Math.max(0, rows.filter((r) => seated(r, wedding)).length - planLimit(plan));

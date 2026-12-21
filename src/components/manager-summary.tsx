@@ -64,12 +64,18 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
         <section className="mt-5">
           <h2 className="mb-2 text-base font-semibold text-foreground/85">{s.package}</h2>
           <p>
-            {t.pkg.base}: <b>{event.package.basePrice} ₾</b>
-            {event.package.includedAdults > 0 && <> · {t.pkg.includedAdults}: <b>{event.package.includedAdults}</b></>}
-            {event.package.includedKids > 0 && <> · {t.pkg.includedKids}: <b>{event.package.includedKids}</b></>}
+            {pkg.mode === "perGuest" ? (
+              <>{t.pkg.modePerGuest}: <b>{fmt(t.pkg.perGuestFormula, { n: pkg.guests, price: event.package.basePrice })}</b></>
+            ) : (
+              <>
+                {t.pkg.fixedFormula}: <b>{event.package.basePrice} ₾ + {pkg.extraCost} ₾</b>
+                {event.package.includedAdults > 0 && <> · {t.pkg.includedAdults}: <b>{event.package.includedAdults}</b></>}
+                {event.package.includedKids > 0 && <> · {t.pkg.includedKids}: <b>{event.package.includedKids}</b></>}
+              </>
+            )}
           </p>
           <p className="mt-1">
-            {t.pkg.extraCost}: <b>{pkg.extraCost} ₾</b> · {t.pkg.total}: <b>{pkg.total} ₾</b>
+            {t.pkg.total}: <b>{pkg.total} ₾</b>
           </p>
         </section>
       )}

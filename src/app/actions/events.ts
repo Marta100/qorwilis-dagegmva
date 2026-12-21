@@ -145,6 +145,7 @@ export async function deleteEventAction(eventId: string) {
 }
 
 const packageSchema = z.object({
+  mode: z.enum(["perGuest", "fixed"]).optional(),
   basePrice: z.number().min(0).max(10_000_000),
   includedAdults: z.number().int().min(0).max(100_000),
   includedKids: z.number().int().min(0).max(100_000),

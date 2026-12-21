@@ -26,7 +26,25 @@ assert.equal(overLimit(rows, "free", true), 0);
 // A wedding retyped as a birthday: the under-6 guest takes a seat again.
 assert.equal(guestStats(rows, false).counted, 3);
 assert.equal(calcPackage(guestStats(rows, false), { basePrice: 0, includedAdults: 0, includedKids: 0, extraAdult: 0, extraKid: 0, babiesFree: false }).kids, 2);
+// Wedding: a legacy 0-3 guest is under 6, so no seat and no kid charge whatever babiesFree says.
+{
+  const legacy = flattenGuests([{ _id: "r2", event: "e", name: "ლუკა ბერიძე", ageGroup: "child0_3", status: "yes", source: "guest", createdAt: at, members: [] }]);
+  for (const babiesFree of [true, false]) assert.equal(calcPackage(guestStats(legacy, true), { basePrice: 0, includedAdults: 0, includedKids: 0, extraAdult: 0, extraKid: 0, babiesFree }).kids, 0);
+  assert.equal(guestStats(legacy, true).counted, 0);
+  assert.equal(overLimit(legacy, "free", true), 0);
+  assert.equal(calcPackage(guestStats(legacy, false), { basePrice: 0, includedAdults: 0, includedKids: 0, extraAdult: 0, extraKid: 0, babiesFree: true }).kids, 0);
+  assert.equal(calcPackage(guestStats(legacy, false), { basePrice: 0, includedAdults: 0, includedKids: 0, extraAdult: 0, extraKid: 0, babiesFree: false }).kids, 1);
+}
 assert.equal(calcPackage(st, { basePrice: 100, includedAdults: 1, includedKids: 0, extraAdult: 10, extraKid: 5, babiesFree: false }).kids, 1);
+// Wedding default is per guest: 2 seated guests x 50 (the under-6 guest is free); limits never add cost.
+const pk = { basePrice: 50, includedAdults: 1, includedKids: 0, extraAdult: 75, extraKid: 30, babiesFree: true };
+assert.equal(calcPackage(st, pk).mode, "perGuest");
+assert.equal(calcPackage(st, pk).total, 100);
+// Fixed: 50 for the package; 1 adult fits the 1 included, kids unlimited, so no overage.
+assert.equal(calcPackage(st, { ...pk, mode: "fixed" }).total, 50);
+assert.equal(calcPackage(st, { ...pk, mode: "fixed", includedAdults: 0, includedKids: 0 }).total, 50);
+assert.equal(calcPackage(guestStats(rows, false), { ...pk, includedKids: 1 }).mode, "fixed"); // non-wedding default
+assert.equal(calcPackage(guestStats(rows, false), { ...pk, includedKids: 1 }).total, 50 + 30); // 2 seated kids, 1 included
 assert.deepStrictEqual(ageGroupsFor("birthday"), ["adult", "child0_3", "child4_10", "teen11"]); // other events unchanged
 assert.deepStrictEqual(ageGroupsFor("wedding", true), ["adult"]);
 console.log("checks ok");
