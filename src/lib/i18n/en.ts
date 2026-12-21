@@ -63,6 +63,8 @@ const en: Dict = {
     other: "Other event",
   },
   ageGroups: {
+    under6: "Child under 6",
+    child6_10: "Child 6-10",
     adult: "Adult",
     child0_3: "Child 0-3",
     child4_10: "Child 4-10",
@@ -282,6 +284,7 @@ const en: Dict = {
     shareMessage: "You're invited! {title} — details and RSVP here:",
   },
   kpi: {
+    kidsBreakdownWedding: "Under 6: {a} (no seat) · 6-10: {b}",
     confirmed: "Total confirmed",
     declined: "Declined",
     adults: "Total adults",
@@ -332,6 +335,7 @@ const en: Dict = {
     exportLocked: "Excel export needs a bigger plan.",
   },
   pkg: {
+    under6Note: "+ {n} under 6 — no separate seat",
     unset: "Enter the package price and how many guests it covers. The result appears here.",
     babiesNote: "+ {n} aged 0–3, free",
     title: "Package and limit calculator",
@@ -372,6 +376,14 @@ const en: Dict = {
     host: "Host",
   },
   event: {
+    guestView: "Guest preview",
+    guestViewHint: "Exactly what your guests receive. Changes show here after you save.",
+    copyInvite: "Copy invite link",
+    inviteCopied: "Link copied",
+    openInvite: "Open in new tab",
+    livePreview: "How the invitation will look",
+    adultsOnly: "Adults-only wedding",
+    adultsOnlyHint: "Hides the child age choice on the RSVP form and shows a kind note on the invitation.",
     next1: "Fill in the details below and save: address, schedule, template.",
     next2: "Preview the invitation the way a guest will see it.",
     next3: "Send the link with the buttons above or print the QR code.",
@@ -486,6 +498,7 @@ const en: Dict = {
     amount: "Amount: {n} ₾",
   },
   invite: {
+    adultsOnly: "While we adore your little ones, our wedding will be an adults-only celebration. We kindly ask you to join us for a relaxing evening together.",
     invited: "You're invited",
     rsvpCta: "RSVP now",
     when: "When",
@@ -508,6 +521,7 @@ const en: Dict = {
     poweredBy: "Made with {brand}",
   },
   rsvp: {
+    under6Note: "Please note that children under 6 do not require a separate seat.",
     title: "Let us know if you're coming",
     fullName: "Full name",
     fullNamePlaceholder: "e.g. Nino Beridze",

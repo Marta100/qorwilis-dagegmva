@@ -7,6 +7,9 @@ import { useI18n } from "@/lib/i18n/client";
 import { formatEventDate } from "@/lib/event-utils";
 import type { TimelineItem } from "@/lib/data/types";
 import { useToast } from "@/components/toast";
+import { Ornament } from "@/components/ornament";
+import { GuestPreview } from "@/components/guest-preview";
+import { WeddingNames } from "@/components/wedding-names";
 import { ImageUploader } from "@/components/uploader";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
@@ -105,19 +108,26 @@ export type EventFormValues = {
   rsvpDeadline: string;
   timeline: TimelineItem[];
   giftEnabled: boolean;
+  adultsOnly: boolean;
   giftTitle: string;
   giftBank: BankId;
   giftIban: string;
   giftHolder: string;
 };
 
-export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; initial: EventFormValues; pro: boolean }) {
+export function EventDetailsForm({ eventId, initial, pro, inviteUrl }: { eventId: string; initial: EventFormValues; pro: boolean; inviteUrl: string }) {
   const { t } = useI18n();
   const toast = useToast();
   const e = t.event;
   const [state, action, pending] = useActionState(saveEventDetails.bind(null, eventId), undefined);
   const [type, setType] = useState(initial.type);
   const [template, setTemplate] = useState(initial.template);
+  const [hosts, setHosts] = useState(initial.hosts);
+  const [title, setTitle] = useState(initial.title);
+  // Kids template set aside when switching to wedding, restored if the type changes back.
+  const [setAside, setSetAside] = useState<TemplateId | null>(null);
+  // The playful kids template is for birthdays and other parties, never weddings.
+  const templates = TEMPLATES.filter((x) => x !== "kids" || type !== "wedding");
   const [cover, setCover] = useState(initial.coverUrl);
   const [timeline, setTimeline] = useState<(TimelineItem & { key: number })[]>(initial.timeline.map((x, i) => ({ ...x, key: i })));
   const [giftEnabled, setGiftEnabled] = useState(initial.giftEnabled);
@@ -159,6 +169,7 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
   const setItem = (key: number, k: keyof TimelineItem, v: string) => setTimeline((tl) => tl.map((x) => (x.key === key ? { ...x, [k]: v } : x)));
 
   return (
+    <>
     <form onSubmit={keepValues(action)} onChange={() => setEditedAfter(state)} className="space-y-6">
       <input type="hidden" name="type" value={type} />
       <input type="hidden" name="template" value={template} />
@@ -169,7 +180,11 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
         <Field label={e.type}>
           <div className="flex flex-wrap gap-1.5">
             {EVENT_TYPES.map((x) => (
-              <button key={x} type="button" onClick={() => setType(x)} aria-pressed={type === x}
+              <button key={x} type="button" onClick={() => {
+                setType(x);
+                if (x === "wedding" && template === "kids") { setSetAside("kids"); setTemplate("classic"); }
+                else if (x !== "wedding" && setAside) { setTemplate(setAside); setSetAside(null); }
+              }} aria-pressed={type === x}
                 className={cn("min-h-11 rounded-full border px-4 text-sm transition", type === x ? "border-primary bg-primary text-primary-foreground" : "hover:border-gold")}>
                 {EVENT_ICONS[x]} {t.eventTypes[x]}
               </button>
@@ -177,8 +192,8 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
           </div>
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={e.title}><Input name="title" defaultValue={initial.title} required maxLength={120} className="h-11" /></Field>
-          <Field label={e.hosts}><Input name="hosts" defaultValue={initial.hosts} placeholder={e.hostsPlaceholder} maxLength={120} className="h-11" /></Field>
+          <Field label={e.title}><Input name="title" defaultValue={initial.title} onChange={(ev) => setTitle(ev.target.value)} required maxLength={120} className="h-11" /></Field>
+          <Field label={e.hosts}><Input name="hosts" defaultValue={initial.hosts} onChange={(ev) => setHosts(ev.target.value)} placeholder={e.hostsPlaceholder} maxLength={120} className="h-11" /></Field>
           <Field label={e.date}><DateInput defaultValue={initial.date} className="h-11" /></Field>
           <Field label={e.time}><TimeInput defaultValue={initial.time} className="h-11" /></Field>
           <Field label={e.locationName}><Input name="locationName" defaultValue={initial.locationName} placeholder={e.locationPlaceholder} maxLength={160} className="h-11" /></Field>
@@ -187,6 +202,15 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
           <Field label={e.deadline}><DateInput name="rsvpDeadline" required={false} label={e.deadline} defaultValue={initial.rsvpDeadline} className="h-11" /></Field>
         </div>
         <Field label={e.message}><Textarea name="message" defaultValue={initial.message} placeholder={e.messagePlaceholder} rows={4} maxLength={1500} /></Field>
+        {type === "wedding" && (
+          <label className="flex items-start gap-3 rounded-xl border p-3">
+            <input type="checkbox" name="adultsOnly" defaultChecked={initial.adultsOnly} className="mt-1 size-4 accent-[var(--primary)]" />
+            <span>
+              <span className="block font-medium">{e.adultsOnly}</span>
+              <span className="block text-sm text-muted-foreground">{e.adultsOnlyHint}</span>
+            </span>
+          </label>
+        )}
       </section>
 
       <section className="space-y-3 rounded-2xl border bg-card p-5">
@@ -208,18 +232,35 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
 
       <section className="space-y-4 rounded-2xl border bg-card p-5">
         <Field label={e.template}>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {TEMPLATES.map((x) => (
-              <button key={x} type="button" onClick={() => setTemplate(x)} aria-pressed={template === x}
+          <div className={cn("grid grid-cols-2 gap-2", templates.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
+            {templates.map((x) => (
+              <button key={x} type="button" onClick={() => { setTemplate(x); setSetAside(null); }} aria-pressed={template === x}
                 className={cn("overflow-hidden rounded-xl border-2 text-sm transition", template === x ? "border-primary" : "border-transparent hover:border-gold")}>
-                <div className={`tpl-${x} flex h-16 items-center justify-center`}>
-                  <span className="tpl-frame tpl-heading rounded-md bg-card/70 px-3 py-1">Aa</span>
+                <div className={`tpl-${x} p-2`}>
+                  <div className="tpl-frame tpl-mini flex h-24 flex-col items-center justify-center rounded-md bg-card/70">
+                    <span className={cn("tpl-heading text-lg leading-none", type === "wedding" && "wedding-names text-2xl")}>Aa</span>
+                    <Ornament template={x} className="mt-1 scale-75" />
+                  </div>
                 </div>
-                <p className="py-1.5">{e.templates[x]}</p>
+                <p className={cn("py-1.5", template === x && "font-semibold text-primary")}>{e.templates[x]}</p>
               </button>
             ))}
           </div>
         </Field>
+        {/* Live preview of the invitation header with the chosen template. */}
+        <div>
+          <p className="mb-1.5 text-sm font-medium">{e.livePreview}</p>
+          <div className={cn(`tpl-${template}`, "rounded-2xl p-3")} aria-live="polite">
+            <div className="tpl-frame rounded-xl bg-card/85 px-5 py-6 text-center">
+              <p className={cn("text-sm tpl-accent", type === "wedding" && "wedding-greeting text-base")}>{t.eventTypes[type]} · {t.invite.invited}</p>
+              <p className={cn("tpl-heading mt-2 text-balance text-3xl leading-tight", type === "wedding" && "wedding-names text-4xl")}>
+                {type === "wedding" && hosts ? <WeddingNames text={hosts} /> : title || e.title}
+              </p>
+              <Ornament template={template} className="my-4" />
+              <p className="text-sm font-medium tpl-accent">{t.invite.when}</p>
+            </div>
+          </div>
+        </div>
         <Field label={e.cover}>
           <div className="flex flex-wrap items-center gap-3">
             {cover && (
@@ -261,6 +302,8 @@ export function EventDetailsForm({ eventId, initial, pro }: { eventId: string; i
         <Button type="submit" disabled={pending} className="h-11 rounded-full px-8">{pending ? t.common.saving : t.common.save}</Button>
       </div>
     </form>
+    <GuestPreview url={inviteUrl} reloadKey={state} />
+    </>
   );
 }
 

@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getEvent, getRsvpByDevice, isId, upsertGuestRsvp } from "@/lib/dataService";
-import { AGE_GROUPS, MAX_EXTRA_GUESTS, RSVP_STATUSES, type AgeGroup, type RsvpStatus } from "@/lib/config";
+import { AGE_GROUPS, MAX_EXTRA_GUESTS, NO_SEAT, RSVP_STATUSES, type AgeGroup, type RsvpStatus } from "@/lib/config";
 import { isHardNameError, normalizeName, validateFullName, validateMemberName, type NameError } from "@/lib/validation";
 
 export type RsvpPayload = {
@@ -38,6 +38,11 @@ export async function submitRsvp(eventId: string, payload: RsvpPayload): Promise
   const parsed = schema.safeParse(payload);
   if (!parsed.success) return { ok: false, error: "invalid" };
   const d = parsed.data;
+  const wedding = event.type === "wedding";
+  // Wedding-only age groups (no-seat under 6) can't be claimed on other events to dodge the headcount.
+  if (!wedding && [d.ageGroup, ...d.members.map((m) => m.ageGroup)].some((a) => a === NO_SEAT || a === "child6_10")) return { ok: false, error: "invalid" };
+  // Adults-only wedding: the form offers no age choice, so everyone is an adult.
+  const age = (a: AgeGroup): AgeGroup => (wedding && event.adultsOnly ? "adult" : a);
 
   // Same checks as the form, repeated on the server.
   const nameError = validateFullName(d.name);
@@ -47,9 +52,9 @@ export async function submitRsvp(eventId: string, payload: RsvpPayload): Promise
 
   const result = await upsertGuestRsvp(eventId, d.deviceId, {
     name: normalizeName(d.name),
-    ageGroup: d.ageGroup,
+    ageGroup: age(d.ageGroup),
     status: d.status,
-    members: members.map((m) => ({ name: normalizeName(m.name), ageGroup: m.ageGroup })),
+    members: members.map((m) => ({ name: normalizeName(m.name), ageGroup: age(m.ageGroup) })),
     note: d.note.trim() || undefined,
   });
   revalidatePath(`/dashboard/${eventId}`, "layout");

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, Mail } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { Ornament } from "@/components/ornament";
+import { WeddingNames } from "@/components/wedding-names";
 import { PLANS, pick } from "@/lib/config";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
@@ -44,7 +45,7 @@ export default async function Home() {
             <div className="tpl-georgian rounded-3xl p-3 shadow-xl">
               <div className="tpl-frame rounded-2xl bg-card/80 px-6 py-8 text-center">
                 <p className="text-sm tpl-accent">{t.invite.invited}</p>
-                <p className="tpl-heading mt-3 text-3xl">ნინო & გიორგი</p>
+                <p className="tpl-heading wedding-names mt-3 text-4xl"><WeddingNames text="ნინო & გიორგი" /></p>
                 <p className="mt-2 text-sm">12.06 · 15:00 · თელავი</p>
                 <Ornament template="georgian" className="my-4" />
                 <div className="space-y-1 text-left text-xs">
@@ -166,7 +167,7 @@ export default async function Home() {
 
       {/* For business */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[color-mix(in_oklch,var(--sage),black_22%)] to-[color-mix(in_oklch,var(--sage),black_35%)] p-8 text-white dark:from-[oklch(0.4_0.06_150)] dark:to-[oklch(0.33_0.05_150)] md:flex-row md:items-center md:p-10">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[color-mix(in_oklch,var(--sage),black_22%)] to-[color-mix(in_oklch,var(--sage),black_35%)] p-8 text-white dark:from-[oklch(0.4_0.07_165)] dark:to-[oklch(0.33_0.06_165)] md:flex-row md:items-center md:p-10">
           <div>
             <h2 className="text-2xl font-semibold md:text-3xl">{h.businessTitle}</h2>
             <p className="mt-2 max-w-2xl text-white/95">{h.businessText}</p>

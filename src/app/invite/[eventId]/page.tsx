@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import { Ornament } from "@/components/ornament";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BRAND, LOCALES, PLANS } from "@/lib/config";
+import { BRAND, LOCALES, PLANS, ageGroupsFor } from "@/lib/config";
 import { getEvent, isId } from "@/lib/dataService";
 import { fmt, formatDate } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { setLanguage } from "@/app/actions/auth";
 import { formatEventDate, fundTitle, googleCalendarUrl, mapLink, youtubeId } from "@/lib/event-utils";
 import { RsvpForm } from "@/components/rsvp-form";
+import { WeddingNames } from "@/components/wedding-names";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CopyButton } from "@/components/copy-button";
 import { buttonVariants } from "@/components/ui/button";
@@ -21,8 +22,10 @@ export async function generateMetadata({ params }: PageProps<"/invite/[eventId]"
   return e ? { title: e.title, description: e.message?.slice(0, 160), robots: { index: false } } : {};
 }
 
-export default async function InvitePage({ params }: PageProps<"/invite/[eventId]">) {
+export default async function InvitePage({ params, searchParams }: PageProps<"/invite/[eventId]">) {
   const { eventId } = await params;
+  // ?preview=1: shown inside the host's editor; the guest-side language and theme switches would change the editor too.
+  const preview = (await searchParams).preview === "1";
   if (!isId(eventId)) notFound();
   const [{ t, locale }, e] = await Promise.all([getI18n(), getEvent(eventId)]);
   if (!e) notFound();
@@ -33,11 +36,13 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
   const video = pro ? youtubeId(e.videoUrl) : null;
   // eslint-disable-next-line react-hooks/purity -- server component, rendered per request
   const closed = !!e.rsvpDeadline && new Date(e.rsvpDeadline).getTime() < Date.now();
+  const wedding = e.type === "wedding";
+  const adultsOnly = wedding && !!e.adultsOnly;
 
   return (
     <div className={cn("min-h-screen px-3 py-6 sm:py-10", `tpl-${e.template}`)}>
       <div className="mx-auto max-w-xl space-y-5">
-        <div className="flex items-center justify-end gap-1">
+        {!preview && <div className="flex items-center justify-end gap-1">
         <ThemeToggle className="border-0 bg-transparent" />
         <form action={setLanguage} className="flex gap-1 text-sm">
           {LOCALES.map((l) => (
@@ -46,7 +51,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
             </button>
           ))}
         </form>
-        </div>
+        </div>}
 
         {/* Header card */}
         <section className="overflow-hidden rounded-[2rem] bg-card/85 shadow-xl backdrop-blur">
@@ -56,9 +61,9 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
           )}
           <div className="p-3">
             <div className="tpl-frame rounded-[1.5rem] px-6 py-8 text-center">
-              <p className="text-sm tpl-accent">{t.eventTypes[e.type]} · {t.invite.invited}</p>
+              <p className={cn("text-sm tpl-accent", wedding && "wedding-greeting text-base")}>{t.eventTypes[e.type]} · {t.invite.invited}</p>
               {/* At a wedding the couple's names lead and the title only repeats them; other events lead with the title. */}
-              <h1 className="tpl-heading mt-4 text-balance text-4xl leading-tight sm:text-5xl">{e.type === "wedding" && e.hosts ? e.hosts : e.title}</h1>
+              <h1 className={cn("tpl-heading mt-4 text-balance text-4xl leading-tight sm:text-5xl", wedding && "wedding-names text-5xl sm:text-6xl")}>{e.type === "wedding" && e.hosts ? <WeddingNames text={e.hosts} /> : e.title}</h1>
               {e.type !== "wedding" && e.hosts && <p className="mt-2 text-lg opacity-80">{e.hosts}</p>}
               <Ornament template={e.template} className="my-6" />
               <div className="grid gap-4 text-sm sm:grid-cols-2">
@@ -94,7 +99,13 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
 
         {e.message && (
           <section className="rounded-[2rem] bg-card/85 p-6 text-center shadow-lg backdrop-blur">
-            <p className="whitespace-pre-line font-heading text-lg leading-relaxed">“{e.message}”</p>
+            <p className={cn("whitespace-pre-line font-heading text-lg leading-relaxed", wedding && "wedding-greeting text-xl")}>“{e.message}”</p>
+          </section>
+        )}
+
+        {adultsOnly && (
+          <section className="rounded-[2rem] border border-gold/50 bg-card/85 p-6 text-center shadow-lg backdrop-blur">
+            <p className="wedding-greeting text-lg leading-relaxed">{t.invite.adultsOnly}</p>
           </section>
         )}
 
@@ -133,7 +144,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[eventId
             <p className="mb-5 mt-1 text-center text-sm opacity-70">{fmt(t.invite.deadline, { date: formatDate(e.rsvpDeadline, locale) })}</p>
           )}
           <div className="mt-4">
-            <RsvpForm eventId={e._id} closed={closed} />
+            <RsvpForm eventId={e._id} closed={closed} ageGroups={ageGroupsFor(e.type, e.adultsOnly)} under6Note={wedding && !adultsOnly} />
           </div>
         </section>
 

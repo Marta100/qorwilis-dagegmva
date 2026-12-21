@@ -12,9 +12,12 @@ import { cn } from "@/lib/utils";
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn("flex h-11 items-center font-heading text-2xl font-semibold tracking-wide text-primary", className)}>
+    <Link href="/" className={cn("relative flex h-11 items-center font-display text-3xl leading-none text-primary", className)}>
       {BRAND.name}
-      <span className="text-gold">.</span>
+      <svg aria-hidden viewBox="0 0 120 8" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-1 bottom-0.5 h-2 w-[calc(100%-0.5rem)] text-gold" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round">
+        <path d="M2 5 C30 1, 50 7, 60 4 S95 1, 118 5" />
+        <circle cx="60" cy="4" r="1.4" fill="currentColor" stroke="none" />
+      </svg>
     </Link>
   );
 }

@@ -2,7 +2,7 @@
 import { Check, Mail, PartyPopper, Pencil, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { loadMyRsvp, submitRsvp, type RsvpPayload } from "@/app/actions/rsvp";
-import { AGE_GROUPS, MAX_EXTRA_GUESTS, type AgeGroup, type RsvpStatus } from "@/lib/config";
+import { MAX_EXTRA_GUESTS, type AgeGroup, type RsvpStatus } from "@/lib/config";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import { isHardNameError, validateFullName, validateMemberName, type NameError } from "@/lib/validation";
@@ -28,7 +28,11 @@ function deviceId() {
 
 type Member = { key: number; name: string; ageGroup: AgeGroup };
 
-export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean }) {
+/**
+ * ageGroups: the choices this event offers (see ageGroupsFor). A single choice hides the age selects.
+ * under6Note: weddings that allow children explain that under-6s need no seat.
+ */
+export function RsvpForm({ eventId, closed, ageGroups, under6Note }: { eventId: string; closed: boolean; ageGroups: AgeGroup[]; under6Note?: boolean }) {
   const { t } = useI18n();
   const toast = useToast();
   const r = t.rsvp;
@@ -43,6 +47,9 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
   const [done, setDone] = useState<RsvpStatus | null>(null);
   const [hasEarlier, setHasEarlier] = useState(false);
   const [pending, start] = useTransition();
+  const askAge = ageGroups.length > 1;
+  // An earlier answer may hold an older age group: keep it selectable instead of silently changing it.
+  const options = (current: AgeGroup) => (ageGroups.includes(current) ? ageGroups : [...ageGroups, current]).map((a) => <option key={a} value={a}>{t.ageGroups[a]}</option>);
 
   // Load this device's earlier answer, if any.
   useEffect(() => {
@@ -123,7 +130,7 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
           {done !== "no" && members.length > 0 && (
             <ul className="mt-2 space-y-0.5 text-left text-sm text-muted-foreground">
               {members.map((m) => (
-                <li key={m.key}>• {m.name} — {t.ageGroups[m.ageGroup]}</li>
+                <li key={m.key}>• {m.name}{askAge && ` — ${t.ageGroups[m.ageGroup]}`}</li>
               ))}
             </ul>
           )}
@@ -191,12 +198,14 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
 
       {status !== "no" && (
         <>
-          <div className="space-y-1.5">
-            <label htmlFor="rsvp-age" className="text-sm font-medium">{r.yourAge}</label>
-            <NativeSelect id="rsvp-age" value={ageGroup} onChange={(e) => setAgeGroup(e.target.value as AgeGroup)} className="h-11 bg-card">
-              {AGE_GROUPS.map((a) => <option key={a} value={a}>{t.ageGroups[a]}</option>)}
-            </NativeSelect>
-          </div>
+          {askAge && (
+            <div className="space-y-1.5">
+              <label htmlFor="rsvp-age" className="text-sm font-medium">{r.yourAge}</label>
+              <NativeSelect id="rsvp-age" value={ageGroup} onChange={(e) => setAgeGroup(e.target.value as AgeGroup)} className="h-11 bg-card">
+                {options(ageGroup)}
+              </NativeSelect>
+            </div>
+          )}
 
           {/* Family members */}
           <div className="space-y-2">
@@ -215,14 +224,16 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
                     className="h-11 w-full bg-card text-base"
                   />
                   <div className="flex gap-2">
+                  {askAge ? (
                   <NativeSelect
                     value={m.ageGroup}
                     onChange={(e) => setMembers((ms) => ms.map((x) => (x.key === m.key ? { ...x, ageGroup: e.target.value as AgeGroup } : x)))}
                     aria-label={r.yourAge}
                     className="h-11 flex-1"
                   >
-                    {AGE_GROUPS.map((a) => <option key={a} value={a}>{t.ageGroups[a]}</option>)}
+                    {options(m.ageGroup)}
                   </NativeSelect>
+                  ) : <span className="flex-1" />}
                   <button
                     type="button"
                     onClick={() => setMembers((ms) => ms.filter((x) => x.key !== m.key))}
@@ -247,6 +258,7 @@ export function RsvpForm({ eventId, closed }: { eventId: string; closed: boolean
             ) : (
               <p className="text-center text-xs text-muted-foreground">{fmt(r.maxMembers, { n: MAX_EXTRA_GUESTS })}</p>
             )}
+            {under6Note && <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">{r.under6Note}</p>}
           </div>
         </>
       )}

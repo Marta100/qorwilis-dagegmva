@@ -156,7 +156,7 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
         </NativeSelect>
         <NativeSelect value={age} onChange={(e) => setAge(e.target.value as AgeGroup | "")} aria-label={t.guests.filterAge} className="h-11 sm:w-44">
           <option value="">{t.guests.filterAge}: {t.common.all}</option>
-          {AGE_GROUPS.map((a) => <option key={a} value={a}>{t.ageGroups[a]}</option>)}
+          {AGE_GROUPS.filter((a) => rows.some((r) => r.ageGroup === a)).map((a) => <option key={a} value={a}>{t.ageGroups[a]}</option>)}
         </NativeSelect>
       </div>
 
@@ -274,7 +274,7 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
   );
 }
 
-export function AddGuestForm({ eventId }: { eventId: string }) {
+export function AddGuestForm({ eventId, ageGroups }: { eventId: string; ageGroups: AgeGroup[] }) {
   const { t } = useI18n();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -311,7 +311,7 @@ export function AddGuestForm({ eventId }: { eventId: string }) {
             <label className="block space-y-1.5">
               <span className="text-sm font-medium">{t.guests.colAge}</span>
               <NativeSelect name="ageGroup" defaultValue="adult" className="h-10">
-                {AGE_GROUPS.map((a) => <option key={a} value={a}>{t.ageGroups[a]}</option>)}
+                {ageGroups.map((a) => <option key={a} value={a}>{t.ageGroups[a]}</option>)}
               </NativeSelect>
             </label>
           </div>

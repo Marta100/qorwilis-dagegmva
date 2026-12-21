@@ -124,6 +124,7 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
               )}
               {x.extra > 0 && <p className="mt-2 text-sm font-medium text-terracotta">+{x.extra} {p.extra}</p>}
               {x.label === p.kids && freeBabies > 0 && <p className="mt-2 text-sm text-muted-foreground">{fmt(p.babiesNote, { n: freeBabies })}</p>}
+              {x.label === p.kids && stats.noSeat > 0 && <p className="mt-2 text-sm text-muted-foreground">{fmt(p.under6Note, { n: stats.noSeat })}</p>}
             </div>
           ))}
         </div>

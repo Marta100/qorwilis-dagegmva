@@ -3,13 +3,14 @@ import { PLANS } from "@/lib/config";
 import { loadHostEvent } from "@/lib/host";
 import { getI18n } from "@/lib/i18n/server";
 import { toInputs } from "@/lib/event-utils";
+import { getOrigin } from "@/lib/origin";
 import { DeleteEventButton, EventDetailsForm } from "@/components/event-forms";
 
 export default async function DetailsPage({ params, searchParams }: PageProps<"/dashboard/[eventId]/details">) {
   const { eventId } = await params;
   const { new: isNew } = await searchParams;
   const { event: e } = await loadHostEvent(eventId);
-  const { t } = await getI18n();
+  const [{ t }, origin] = await Promise.all([getI18n(), getOrigin()]);
   const { date, time } = toInputs(e.date);
   return (
     <div className="space-y-5">
@@ -31,6 +32,7 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
         key={e._id}
         eventId={e._id}
         pro={PLANS[e.plan].pro}
+        inviteUrl={`${origin}/invite/${e._id}`}
         initial={{
           type: e.type,
           title: e.title,
@@ -47,6 +49,7 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
           rsvpDeadline: toInputs(e.rsvpDeadline).date,
           timeline: e.timeline,
           giftEnabled: e.gift.enabled,
+          adultsOnly: !!e.adultsOnly,
           giftTitle: e.gift.title ?? "",
           giftBank: e.gift.bank,
           giftIban: e.gift.iban,

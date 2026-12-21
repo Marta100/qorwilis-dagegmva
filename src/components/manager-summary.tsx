@@ -1,4 +1,4 @@
-import { BRAND, EVENT_ICONS, pick, type Locale } from "@/lib/config";
+import { AGE_GROUPS, BRAND, EVENT_ICONS, ageGroupsFor, pick, type Locale } from "@/lib/config";
 import { listCategories, listRsvps, getVendorsByIds, type EventDoc } from "@/lib/dataService";
 import { fmt, type Dict } from "@/lib/i18n";
 import { formatEventDate, stamp } from "@/lib/event-utils";
@@ -8,7 +8,7 @@ import { calcPackage, flattenGuests, guestStats } from "@/lib/stats";
 export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { event: EventDoc; t: Dict; locale: Locale; heading?: "h1" | "h2" }) {
   const [rsvps, vendors, categories] = await Promise.all([listRsvps(event._id), getVendorsByIds(event.selectedVendors), listCategories()]);
   const rows = flattenGuests(rsvps);
-  const stats = guestStats(rows);
+  const stats = guestStats(rows, event.type === "wedding");
   const y = stats.ages.yes;
   const pkg = calcPackage(stats, event.package);
   // A package without a price is not set up yet: printing "0 ₾" would mislead the venue.
@@ -50,7 +50,7 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
         </div>
         <table className="mt-3 w-full border-collapse text-left">
           <tbody>
-            {(["child0_3", "child4_10", "teen11", "adult"] as const).map((a) => (
+            {AGE_GROUPS.filter((a) => ageGroupsFor(event.type, event.adultsOnly).includes(a) || y[a] > 0).map((a) => (
               <tr key={a} className="border-b border-border">
                 <td className="py-1.5">{t.ageGroups[a]}</td>
                 <td className="py-1.5 text-right font-semibold">{y[a]}</td>

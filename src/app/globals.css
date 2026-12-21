@@ -9,6 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geo-sans), var(--font-inter), system-ui, sans-serif;
   --font-heading: var(--font-geo-serif), var(--font-cormorant), Georgia, serif;
+  --font-display: var(--font-script), var(--font-geo-serif), Georgia, serif;
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -58,96 +59,100 @@
 }
 
 :root {
-  /* Warm cream background, white cards, champagne gold with sage and terracotta accents. */
-  --background: oklch(0.972 0.016 84);
-  --foreground: oklch(0.27 0.025 55);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.27 0.025 55);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.27 0.025 55);
-  --primary: oklch(0.52 0.085 72);
-  --primary-foreground: oklch(0.99 0.005 85);
-  --secondary: oklch(0.945 0.025 85);
-  --secondary-foreground: oklch(0.32 0.04 60);
-  --muted: oklch(0.955 0.014 82);
-  --muted-foreground: oklch(0.5 0.025 60);
-  --accent: oklch(0.935 0.035 85);
-  --accent-foreground: oklch(0.32 0.04 60);
-  --destructive: oklch(0.55 0.17 30);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.9 0.02 82);
-  --input: oklch(0.66 0.03 75);
-  --ring: oklch(0.52 0.085 72);
-  --gold: oklch(0.74 0.11 80);
-  --gold-foreground: oklch(0.25 0.03 60);
-  --champagne: oklch(0.93 0.04 85);
-  --sage: oklch(0.55 0.07 150);
-  --sage-soft: oklch(0.93 0.035 150);
+  /* Luxury editorial: ivory silk ground, royal emerald for buttons and headings, brushed champagne gold
+     for fine borders and ornaments. Burgundy and blush appear only as status (terracotta-*) and invitation accents.
+     sage-* carries emerald for success. */
+  --background: #faf7f2;
+  --foreground: #1b2a26;
+  --card: #fffdf9;
+  --card-foreground: #1b2a26;
+  --popover: #fffdf9;
+  --popover-foreground: #1b2a26;
+  --primary: #123c35;
+  --primary-foreground: #faf7f2;
+  --secondary: #f3eee4;
+  --secondary-foreground: #123c35;
+  --muted: #f3efe8;
+  --muted-foreground: #5a6560;
+  --accent: #f1e9da;
+  --accent-foreground: #123c35;
+  --destructive: oklch(0.53 0.18 28);
+  --destructive-foreground: #fffdf9;
+  --border: #e6dcc8;
+  --input: #988a70;
+  --ring: #123c35;
+  --gold: #c5a46d;
+  --gold-foreground: #1b2a26;
+  --champagne: #f1e6d2;
+  --sage: #2f6b5a;
+  --sage-soft: #e4efe9;
   /* Sage dark enough to read as text on sage-soft. */
-  --sage-ink: oklch(0.42 0.06 150);
-  --terracotta: oklch(0.5 0.13 38);
-  --terracotta-soft: oklch(0.94 0.035 40);
-  --amber-soft: oklch(0.95 0.06 88);
-  --chart-1: oklch(0.72 0.12 80);
-  --chart-2: oklch(0.52 0.085 72);
-  --chart-3: oklch(0.58 0.13 40);
-  --chart-4: oklch(0.55 0.07 150);
-  --chart-5: oklch(0.5 0.03 60);
+  --sage-ink: #123c35;
+  --terracotta: #6e2438;
+  --terracotta-soft: #f6e6e7;
+  --amber-soft: #f8edd3;
+  --chart-1: #123c35;
+  --chart-2: #c5a46d;
+  --chart-3: #6e2438;
+  --chart-4: #d89a9e;
+  --chart-5: #5a6560;
   --radius: 0.9rem;
-  --sidebar: oklch(0.975 0.01 85);
-  --sidebar-foreground: oklch(0.27 0.025 55);
-  --sidebar-primary: oklch(0.52 0.085 72);
-  --sidebar-primary-foreground: oklch(0.985 0.008 85);
-  --sidebar-accent: oklch(0.93 0.035 85);
-  --sidebar-accent-foreground: oklch(0.32 0.04 60);
-  --sidebar-border: oklch(0.9 0.018 80);
-  --sidebar-ring: oklch(0.72 0.1 80);
+  --sidebar: #f6f1e8;
+  --sidebar-foreground: #1b2a26;
+  --sidebar-primary: #123c35;
+  --sidebar-primary-foreground: #faf7f2;
+  --sidebar-accent: #f1e9da;
+  --sidebar-accent-foreground: #123c35;
+  --sidebar-border: #e6dcc8;
+  --sidebar-ring: #123c35;
+  --heading: #123c35;
 }
 
-/* Dark theme: warm charcoal, never pure black; gold and champagne stay the accents. */
+/* Dark theme: velvety emerald-charcoal, never pure black; ivory text, champagne gold buttons and accents. */
 .dark {
   color-scheme: dark;
-  --background: oklch(0.2 0.012 60);
-  --foreground: oklch(0.93 0.015 80);
-  --card: oklch(0.25 0.014 60);
-  --card-foreground: oklch(0.93 0.015 80);
-  --popover: oklch(0.27 0.015 60);
-  --popover-foreground: oklch(0.93 0.015 80);
-  --primary: oklch(0.8 0.1 80);
-  --primary-foreground: oklch(0.22 0.02 60);
-  --secondary: oklch(0.3 0.016 65);
-  --secondary-foreground: oklch(0.93 0.015 80);
-  --muted: oklch(0.29 0.014 65);
-  --muted-foreground: oklch(0.76 0.02 75);
-  --accent: oklch(0.32 0.02 70);
-  --accent-foreground: oklch(0.93 0.015 80);
-  --destructive: oklch(0.72 0.15 30);
-  --destructive-foreground: oklch(0.2 0.02 30);
-  --border: oklch(0.36 0.015 65);
-  --input: oklch(0.55 0.02 70);
-  --ring: oklch(0.8 0.1 80);
-  --gold: oklch(0.8 0.11 80);
-  --gold-foreground: oklch(0.22 0.02 60);
-  --champagne: oklch(0.35 0.04 75);
-  --sage: oklch(0.76 0.08 150);
-  --sage-soft: oklch(0.31 0.04 150);
-  --sage-ink: oklch(0.84 0.07 150);
-  --terracotta: oklch(0.78 0.11 38);
-  --terracotta-soft: oklch(0.33 0.05 38);
-  --amber-soft: oklch(0.34 0.05 85);
-  --chart-1: oklch(0.8 0.1 80);
-  --chart-2: oklch(0.76 0.08 150);
-  --chart-3: oklch(0.78 0.11 38);
-  --chart-4: oklch(0.6 0.05 70);
-  --chart-5: oklch(0.45 0.03 70);
-  --sidebar: oklch(0.25 0.014 60);
-  --sidebar-foreground: oklch(0.93 0.015 80);
-  --sidebar-primary: oklch(0.8 0.1 80);
-  --sidebar-primary-foreground: oklch(0.22 0.02 60);
-  --sidebar-accent: oklch(0.32 0.02 70);
-  --sidebar-accent-foreground: oklch(0.93 0.015 80);
-  --sidebar-border: oklch(0.36 0.015 65);
-  --sidebar-ring: oklch(0.8 0.1 80);
+  --background: #0f1916;
+  --foreground: #f3eee4;
+  --card: #162420;
+  --card-foreground: #f3eee4;
+  --popover: #1b2c27;
+  --popover-foreground: #f3eee4;
+  --primary: #c5a46d;
+  --primary-foreground: #0f1916;
+  --secondary: #1e302a;
+  --secondary-foreground: #f3eee4;
+  --muted: #1a2a25;
+  --muted-foreground: #b6c0ba;
+  --accent: #24372f;
+  --accent-foreground: #f3eee4;
+  --destructive: oklch(0.72 0.15 28);
+  --destructive-foreground: #0f1916;
+  --border: #2a3b35;
+  --input: #62746c;
+  --ring: #c5a46d;
+  --gold: #c5a46d;
+  --gold-foreground: #0f1916;
+  --champagne: #2c2f26;
+  --sage: #7fc2a8;
+  --sage-soft: #1d3a31;
+  --sage-ink: #a9dcc6;
+  --terracotta: #d89a9e;
+  --terracotta-soft: #3a2027;
+  --amber-soft: #332c1c;
+  --chart-1: #7fc2a8;
+  --chart-2: #c5a46d;
+  --chart-3: #d89a9e;
+  --chart-4: #8a5560;
+  --chart-5: #62746c;
+  --sidebar: #162420;
+  --sidebar-foreground: #f3eee4;
+  --sidebar-primary: #c5a46d;
+  --sidebar-primary-foreground: #0f1916;
+  --sidebar-accent: #24372f;
+  --sidebar-accent-foreground: #f3eee4;
+  --sidebar-border: #2a3b35;
+  --sidebar-ring: #c5a46d;
+  --heading: #f3eee4;
 }
 
 @layer base {
@@ -176,33 +181,52 @@
   h1, h2, h3, .font-heading {
     font-family: var(--font-heading);
   }
+  /* Page titles in royal emerald (ivory in dark mode); utility colours on the element still win. */
+  h1 { color: var(--heading); }
   /* Long Georgian words leave single words on the last line; balance headings, tidy paragraphs. */
   h1, h2, h3 { text-wrap: balance; }
   p, li { text-wrap: pretty; }
 }
 
 /* Invitation templates */
+/*
+ * Invitation templates. --tpl-accent is text-safe (labels, times); --tpl-line draws frames and ornaments.
+ * classic  = ivory and brushed gold, double rule
+ * georgian = burgundy and gold, carved rosette lattice, stitched frame
+ * floral   = blush and emerald botanical washes, hairline emerald frame
+ * kids     = playful balloons; offered for non-wedding events only
+ */
 .tpl-classic {
-  background: linear-gradient(180deg, oklch(0.99 0.008 85), oklch(0.96 0.02 85));
-  --tpl-accent: oklch(0.62 0.11 78);
-  --tpl-text: oklch(0.3 0.03 55);
+  background: linear-gradient(180deg, #fbf8f1, #efe4cf);
+  --tpl-accent: #7a5b2b;
+  --tpl-line: #c5a46d;
+  --tpl-text: #1b2a26;
 }
 .tpl-georgian {
-  background-color: oklch(0.97 0.015 60);
-  background-image:
-    radial-gradient(circle at 12px 12px, oklch(0.45 0.13 20 / 0.12) 2px, transparent 3px),
-    radial-gradient(circle at 0 0, oklch(0.6 0.1 75 / 0.1) 2px, transparent 3px);
-  background-size: 24px 24px;
-  --tpl-accent: oklch(0.42 0.14 20);
-  --tpl-text: oklch(0.28 0.06 25);
+  background-color: #f4eee2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%23123C35' fill-opacity='.1'%3E%3Cpath d='M28 17l3.2 11-3.2 11-3.2-11zM17 28l11-3.2 11 3.2-11 3.2z'/%3E%3Ccircle cx='28' cy='28' r='2.2'/%3E%3Cpath d='M0 4l4-4 4 4-4 4zM48 4l4-4 4 4-4 4zM0 52l4-4 4 4-4 4zM48 52l4-4 4 4-4 4z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+  --tpl-accent: #123c35;
+  --tpl-line: #c5a46d;
+  --tpl-text: #1b2a26;
+  --tpl-band: #123c35;
+  --tpl-corners:
+    url(/ornaments/georgian-tl.svg) top left / var(--tpl-corner-size) no-repeat,
+    url(/ornaments/georgian-tr.svg) top right / var(--tpl-corner-size) no-repeat,
+    url(/ornaments/georgian-br.svg) bottom right / var(--tpl-corner-size) no-repeat,
+    url(/ornaments/georgian-bl.svg) bottom left / var(--tpl-corner-size) no-repeat;
 }
 .tpl-floral {
   background:
-    radial-gradient(ellipse at top left, oklch(0.92 0.05 10 / 0.8), transparent 55%),
-    radial-gradient(ellipse at bottom right, oklch(0.9 0.05 145 / 0.7), transparent 55%),
-    oklch(0.985 0.01 30);
-  --tpl-accent: oklch(0.55 0.1 10);
-  --tpl-text: oklch(0.3 0.03 20);
+    radial-gradient(ellipse at top left, rgb(216 154 158 / 0.38), transparent 55%),
+    radial-gradient(ellipse at bottom right, rgb(47 107 90 / 0.2), transparent 55%),
+    #fbf6f2;
+  --tpl-accent: #6e2438;
+  --tpl-line: #2f6b5a;
+  --tpl-text: #1b2a26;
+  --tpl-corners:
+    url(/ornaments/floral-tl.svg) top left / var(--tpl-corner-size) no-repeat,
+    url(/ornaments/floral-br.svg) bottom right / var(--tpl-corner-size) no-repeat;
 }
 .tpl-kids {
   background:
@@ -213,27 +237,34 @@
   --tpl-accent: oklch(0.58 0.14 40);
   --tpl-text: oklch(0.3 0.04 50);
 }
-/* Dark invitations: same templates at night, accents lifted for contrast. */
+/* Dark invitations: emerald-charcoal night versions, accents lifted for contrast. */
 .dark .tpl-classic {
-  background: linear-gradient(180deg, oklch(0.22 0.014 70), oklch(0.18 0.012 60));
-  --tpl-accent: oklch(0.8 0.1 80);
-  --tpl-text: oklch(0.93 0.015 80);
+  background: linear-gradient(180deg, #0f1916, #142420);
+  --tpl-accent: #d9bd8a;
+  --tpl-line: #c5a46d;
+  --tpl-text: #f3eee4;
 }
 .dark .tpl-georgian {
-  background-color: oklch(0.2 0.02 30);
-  background-image:
-    radial-gradient(circle at 12px 12px, oklch(0.7 0.12 25 / 0.14) 2px, transparent 3px),
-    radial-gradient(circle at 0 0, oklch(0.8 0.1 75 / 0.12) 2px, transparent 3px);
-  --tpl-accent: oklch(0.78 0.11 25);
-  --tpl-text: oklch(0.93 0.02 40);
+  background-color: #0f1916;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%23C5A46D' fill-opacity='.1'%3E%3Cpath d='M28 17l3.2 11-3.2 11-3.2-11zM17 28l11-3.2 11 3.2-11 3.2z'/%3E%3Ccircle cx='28' cy='28' r='2.2'/%3E%3Cpath d='M0 4l4-4 4 4-4 4zM48 4l4-4 4 4-4 4zM0 52l4-4 4 4-4 4zM48 52l4-4 4 4-4 4z'/%3E%3C/g%3E%3C/svg%3E");
+  --tpl-accent: #d9bd8a;
+  --tpl-line: #c5a46d;
+  --tpl-text: #f3eee4;
+  --tpl-band: #1f4d3a;
+  --tpl-corners:
+    url(/ornaments/georgian-dark-tl.svg) top left / var(--tpl-corner-size) no-repeat,
+    url(/ornaments/georgian-dark-tr.svg) top right / var(--tpl-corner-size) no-repeat,
+    url(/ornaments/georgian-dark-br.svg) bottom right / var(--tpl-corner-size) no-repeat,
+    url(/ornaments/georgian-dark-bl.svg) bottom left / var(--tpl-corner-size) no-repeat;
 }
 .dark .tpl-floral {
   background:
-    radial-gradient(ellipse at top left, oklch(0.32 0.05 10 / 0.8), transparent 55%),
-    radial-gradient(ellipse at bottom right, oklch(0.3 0.04 145 / 0.7), transparent 55%),
-    oklch(0.2 0.012 30);
-  --tpl-accent: oklch(0.8 0.09 10);
-  --tpl-text: oklch(0.93 0.015 30);
+    radial-gradient(ellipse at top left, rgb(216 154 158 / 0.16), transparent 55%),
+    radial-gradient(ellipse at bottom right, rgb(127 194 168 / 0.16), transparent 55%),
+    #0f1916;
+  --tpl-accent: #e7b3b8;
+  --tpl-line: #7fc2a8;
+  --tpl-text: #f3eee4;
 }
 .dark .tpl-kids {
   background:
@@ -250,28 +281,73 @@
  * floral = hairline + airy serif, kids = dashed rounded frame + bold sans.
  */
 .tpl-frame {
+  position: relative;
+  isolation: isolate;
   color: var(--tpl-text);
-  border: var(--tpl-border, 3px double var(--tpl-accent));
-  outline: var(--tpl-outline, 1px solid color-mix(in oklch, var(--tpl-accent) 40%, transparent));
+  border: var(--tpl-border, 3px double var(--tpl-line, var(--tpl-accent)));
+  outline: var(--tpl-outline, 1px solid color-mix(in oklch, var(--tpl-line, var(--tpl-accent)) 45%, transparent));
   outline-offset: 6px;
 }
-.tpl-heading { font-family: var(--tpl-heading, var(--font-heading)); font-weight: var(--tpl-heading-weight, 600); }
+/* Corner artwork sits behind the text, inside the frame. */
+.tpl-frame::before {
+  content: "";
+  position: absolute;
+  inset: var(--tpl-corner-inset, 0);
+  z-index: -1;
+  pointer-events: none;
+  background: var(--tpl-corners, none);
+}
+.tpl-heading { font-family: var(--tpl-heading, var(--font-heading)); font-weight: var(--tpl-heading-weight, 600); color: inherit; }
+
+/* Wedding invitations only. No Georgian script font exists on Google Fonts and none is bundled locally, so
+   Georgian uses the bundled Noto Serif Georgian (light, condensed) with a calligraphic slant and airy tracking.
+   Names: Great Vibes for Latin. Greeting: Cormorant Garamond italic for Latin. */
+.wedding-names {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-stretch: 70%;
+  letter-spacing: 0.03em;
+}
+.wedding-greeting {
+  font-family: var(--font-cormorant), var(--font-geo-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Brand wordmark: same display pairing, airy tracking, a hairline champagne swash underneath. */
+.font-display { font-family: var(--font-display); font-weight: 300; font-stretch: 70%; letter-spacing: 0.06em; }
+.tpl-classic {
+  /* Double gold hairline. */
+  --tpl-border: 1px solid var(--tpl-line);
+  --tpl-outline: 1px solid var(--tpl-line);
+}
 .tpl-georgian {
-  --tpl-border: 2px solid var(--tpl-accent);
-  --tpl-outline: 2px dashed color-mix(in oklch, var(--tpl-accent) 45%, transparent);
+  /* Emerald band with a gold hairline inside it and gold carved corners. */
+  --tpl-border: 7px solid var(--tpl-band);
+  --tpl-outline: 1px solid var(--tpl-line);
+  --tpl-corner-size: min(24%, 92px);
+  --tpl-corner-inset: 10px;
 }
+.tpl-georgian .tpl-frame { outline-offset: -13px; }
 .tpl-floral {
-  --tpl-border: 1px solid color-mix(in oklch, var(--tpl-accent) 70%, transparent);
-  --tpl-outline: 1px solid color-mix(in oklch, var(--tpl-accent) 25%, transparent);
+  --tpl-border: 1px solid var(--tpl-line);
+  --tpl-outline: 1px solid #d89a9e;
   --tpl-heading-weight: 500;
+  /* Bouquets spill over the top-left and bottom-right corners; text starts below them. */
+  --tpl-corner-size: min(40%, 170px);
+  --tpl-corner-inset: -6px;
 }
+.tpl-floral .tpl-frame:not(.tpl-mini) { padding-top: max(2rem, min(24%, 6.5rem)); padding-bottom: max(2rem, min(24%, 6.5rem)); }
 .tpl-kids {
   --tpl-border: 3px dashed var(--tpl-accent);
   --tpl-outline: none;
   --tpl-heading: var(--font-sans);
   --tpl-heading-weight: 800;
+  --tpl-heading-stretch: 100%;
 }
 .tpl-accent { color: var(--tpl-accent); }
+.tpl-line { color: var(--tpl-line, var(--tpl-accent)); }
 
 /* Print: only the element marked .print-area is printed. */
 @media print {

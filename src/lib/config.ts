@@ -48,9 +48,18 @@ export const EVENT_ICONS: Record<EventType, string> = {
 export const TEMPLATES = ["classic", "georgian", "floral", "kids"] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
 
-export const AGE_GROUPS = ["adult", "child0_3", "child4_10", "teen11"] as const;
+/** Every age group ever stored. Weddings use their own set (under 6 takes no seat); other events keep the original one. */
+export const AGE_GROUPS = ["adult", "child0_3", "child4_10", "teen11", "under6", "child6_10"] as const;
 export type AgeGroup = (typeof AGE_GROUPS)[number];
-export const KID_GROUPS: AgeGroup[] = ["child0_3", "child4_10"];
+export const KID_GROUPS: AgeGroup[] = ["child0_3", "child4_10", "under6", "child6_10"];
+/** Wedding guests under 6 sit with their parents: not counted in headcount, plan limit or package seats. */
+export const NO_SEAT: AgeGroup = "under6";
+
+/** Age choices offered for an event. Adults-only weddings offer none: everyone is an adult. */
+export function ageGroupsFor(type: string, adultsOnly?: boolean): AgeGroup[] {
+  if (type !== "wedding") return ["adult", "child0_3", "child4_10", "teen11"];
+  return adultsOnly ? ["adult"] : ["adult", "teen11", "child6_10", "under6"];
+}
 
 export const RSVP_STATUSES = ["yes", "no"] as const;
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];

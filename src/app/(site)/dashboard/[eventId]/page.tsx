@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Download, Lock } from "lucide-react";
-import { PLANS } from "@/lib/config";
+import { PLANS, ageGroupsFor } from "@/lib/config";
 import { loadGuests, loadHostEvent } from "@/lib/host";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
@@ -18,7 +18,7 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/[even
 
   return (
     <div className="space-y-6">
-      <KpiCards stats={stats} t={t} />
+      <KpiCards stats={stats} t={t} wedding={event.type === "wedding"} />
 
       {over > 0 ? (
         <div className="flex flex-col gap-3 rounded-2xl border-2 border-gold bg-amber-soft p-4 sm:flex-row sm:items-center">
@@ -38,7 +38,7 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/[even
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold">{t.guests.title}</h2>
           <div className="flex flex-wrap gap-2">
-            <AddGuestForm eventId={eventId} />
+            <AddGuestForm eventId={eventId} ageGroups={ageGroupsFor(event.type, event.adultsOnly)} />
             {over > 0 ? (
               <Link href={`/dashboard/${eventId}/plan`} title={t.guests.exportLocked} className={buttonVariants({ variant: "outline", className: "h-11 rounded-full text-muted-foreground" })}>
                 <Lock aria-hidden className="size-4" /> {t.guests.export}

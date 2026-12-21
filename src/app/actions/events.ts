@@ -19,7 +19,7 @@ import {
   updateRsvp,
 } from "@/lib/dataService";
 import { deleteLocalImage } from "@/lib/upload";
-import { AGE_GROUPS, BANKS, EVENT_TYPES, PLANS, PLAN_IDS, RSVP_STATUSES, TEMPLATES, type PlanId } from "@/lib/config";
+import { AGE_GROUPS, BANKS, ageGroupsFor, EVENT_TYPES, PLANS, PLAN_IDS, RSVP_STATUSES, TEMPLATES, type PlanId } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 import { IBAN_RE, isHardNameError, normalizeIban, normalizeName, validateMemberName } from "@/lib/validation";
 import type { EventDoc, PackageSettings } from "@/lib/data/types";
@@ -89,6 +89,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
       rsvpDeadline: z.iso.date().or(z.literal("")),
       timeline: z.string().max(10_000),
       giftEnabled: z.enum(["on"]).optional(),
+      adultsOnly: z.enum(["on"]).optional(),
       giftTitle: z.string().trim().max(80),
       giftBank: z.enum(BANKS),
       giftIban: z.string().max(40),
@@ -121,12 +122,14 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
     address: d.address || undefined,
     mapUrl: d.mapUrl || undefined,
     message: d.message || undefined,
-    template: d.template,
+    // Kids template is not offered for weddings.
+    template: d.type === "wedding" && d.template === "kids" ? "classic" : d.template,
     coverUrl: d.coverUrl || undefined,
     // Video is a paid-plan feature.
     videoUrl: PLANS[event.plan].pro ? d.videoUrl || undefined : event.videoUrl,
     rsvpDeadline: d.rsvpDeadline ? tbilisi(d.rsvpDeadline, "23:59") : undefined,
     timeline,
+    adultsOnly: d.type === "wedding" && !!d.adultsOnly,
     gift: { enabled: !!d.giftEnabled, title: d.giftTitle || undefined, bank: d.giftBank, iban, holder: d.giftHolder },
   });
   refresh(eventId);
@@ -162,7 +165,7 @@ export async function savePackage(eventId: string, settings: PackageSettings) {
 // ---------- Guests (host side) ----------
 
 export async function addGuestAction(eventId: string, _: FormState, formData: FormData): Promise<FormState> {
-  await own(eventId);
+  const { event } = await own(eventId);
   const { t } = await getI18n();
   const parsed = z
     .object({
@@ -174,6 +177,8 @@ export async function addGuestAction(eventId: string, _: FormState, formData: Fo
     })
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: t.common.error };
+  // Wedding-only age groups stay on weddings (under 6 is left out of the plan limit).
+  if (event.type !== "wedding" && !ageGroupsFor(event.type).includes(parsed.data.ageGroup)) return { error: t.common.error };
   const nameError = validateMemberName(parsed.data.name);
   if (nameError && isHardNameError(nameError)) return { error: t.rsvp.errors[nameError] };
   await addHostGuest(eventId, {

@@ -2,6 +2,8 @@
 import assert from "node:assert";
 import { formatEventDate } from "../src/lib/event-utils";
 import { validateFullName, validateMemberName } from "../src/lib/validation";
+import { calcPackage, flattenGuests, guestStats, overLimit } from "../src/lib/stats";
+import { ageGroupsFor } from "../src/lib/config";
 
 assert.deepStrictEqual(formatEventDate("2027-06-12T11:00:00.000Z", "ka"), { date: "შაბათი, 12 ივნისი, 2027", time: "15:00" });
 // 22:30 UTC is already the next day in Tbilisi.
@@ -13,4 +15,18 @@ assert.equal(validateMemberName("ბებო"), null); // one-word member name
 assert.equal(validateMemberName("ლუკა (5)"), null); // age note
 assert.equal(validateFullName("ნინო"), "twoWords");
 assert.equal(validateFullName("asdf qwer"), "gibberish"); // soft: the guest can confirm it
+// Wedding rule: guests under 6 take no seat in headcount, plan limit or package.
+const at = "2027-01-01T00:00:00.000Z";
+const rows = flattenGuests([{ _id: "r1", event: "e", name: "ნინო ბერიძე", ageGroup: "adult", status: "yes", source: "guest", createdAt: at,
+  members: [{ name: "ლუკა", ageGroup: "under6" }, { name: "ანა", ageGroup: "child6_10" }] }]);
+const st = guestStats(rows, true);
+assert.equal(st.counted, 2);
+assert.equal(st.kidsYes, 2);
+assert.equal(overLimit(rows, "free", true), 0);
+// A wedding retyped as a birthday: the under-6 guest takes a seat again.
+assert.equal(guestStats(rows, false).counted, 3);
+assert.equal(calcPackage(guestStats(rows, false), { basePrice: 0, includedAdults: 0, includedKids: 0, extraAdult: 0, extraKid: 0, babiesFree: false }).kids, 2);
+assert.equal(calcPackage(st, { basePrice: 100, includedAdults: 1, includedKids: 0, extraAdult: 10, extraKid: 5, babiesFree: false }).kids, 1);
+assert.deepStrictEqual(ageGroupsFor("birthday"), ["adult", "child0_3", "child4_10", "teen11"]); // other events unchanged
+assert.deepStrictEqual(ageGroupsFor("wedding", true), ["adult"]);
 console.log("checks ok");

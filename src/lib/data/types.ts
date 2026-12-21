@@ -136,6 +136,8 @@ export interface EventDoc {
   rsvpDeadline?: string;
   gift: GiftFund;
   package: PackageSettings;
+  /** Weddings only: no children invited. */
+  adultsOnly?: boolean;
   plan: PlanId;
   planRequest?: { plan: PlanId; requestedAt: string };
   selectedVendors: string[];

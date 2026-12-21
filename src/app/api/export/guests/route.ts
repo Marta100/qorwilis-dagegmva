@@ -14,8 +14,9 @@ export async function GET(request: NextRequest) {
   const { t } = await getI18n();
   const rows = flattenGuests(await listRsvps(eventId));
   // Over the plan's limit the export is the locked extra (the dashboard still shows everyone).
-  if (overLimit(rows, event.plan) > 0) return NextResponse.json({ error: "limit" }, { status: 403 });
-  const stats = guestStats(rows);
+  const wedding = event.type === "wedding";
+  if (overLimit(rows, event.plan, wedding) > 0) return NextResponse.json({ error: "limit" }, { status: 403 });
+  const stats = guestStats(rows, wedding);
 
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet(t.guests.title.slice(0, 31));
