@@ -119,13 +119,13 @@ export function CreateEventForm() {
           </button>
         ))}
       </div>
-      <Field label={t.event.title}><Input name="title" required placeholder={t.event.titlePlaceholder} className="h-11 bg-card" /></Field>
-      <Field label={t.event.hosts}><Input name="hosts" placeholder={t.event.hostsPlaceholder} className="h-11 bg-card" /></Field>
+      <Field label={t.event.title}><Input name="title" required placeholder={t.event.titlePlaceholder[type]} className="h-11 bg-card" /></Field>
+      <Field label={t.event.hosts}><Input name="hosts" placeholder={t.event.hostsPlaceholder[type]} className="h-11 bg-card" /></Field>
       <div className="grid grid-cols-[1fr_6rem] gap-2">
         <Field label={t.event.date}><DateInput className="h-11 bg-card" /></Field>
         <Field label={t.event.time}><TimeInput defaultValue="18:00" className="h-11 bg-card" /></Field>
       </div>
-      <Field label={t.event.locationName}><Input name="locationName" placeholder={t.event.locationPlaceholder} className="h-11 bg-card" /></Field>
+      <Field label={t.event.locationName}><Input name="locationName" placeholder={t.event.locationPlaceholder[type]} className="h-11 bg-card" /></Field>
       {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
       <Button type="submit" disabled={pending} className="h-11 w-full rounded-full">{pending ? t.common.loading : <><Plus aria-hidden className="size-4" /> {t.dash.create}</>}</Button>
     </form>
@@ -230,10 +230,10 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={e.title}><Input name="title" defaultValue={initial.title} onChange={(ev) => setTitle(ev.target.value)} required maxLength={120} className="h-11" /></Field>
-          <Field label={e.hosts}><Input name="hosts" defaultValue={initial.hosts} onChange={(ev) => setHosts(ev.target.value)} placeholder={e.hostsPlaceholder} maxLength={120} className="h-11" /></Field>
+          <Field label={e.hosts}><Input name="hosts" defaultValue={initial.hosts} onChange={(ev) => setHosts(ev.target.value)} placeholder={e.hostsPlaceholder[type]} maxLength={120} className="h-11" /></Field>
           <Field label={e.date}><DateInput defaultValue={initial.date} className="h-11" /></Field>
           <Field label={e.time}><TimeInput defaultValue={initial.time} className="h-11" /></Field>
-          <Field label={e.locationName}><Input name="locationName" defaultValue={initial.locationName} placeholder={e.locationPlaceholder} maxLength={160} className="h-11" /></Field>
+          <Field label={e.locationName}><Input name="locationName" defaultValue={initial.locationName} placeholder={e.locationPlaceholder[type]} maxLength={160} className="h-11" /></Field>
           <Field label={e.address}><Input name="address" defaultValue={initial.address} maxLength={200} className="h-11" /></Field>
           <Field label={e.mapUrl} className="sm:col-span-2"><Input name="mapUrl" defaultValue={initial.mapUrl} placeholder="https://maps.app.goo.gl/…" className="h-11" /></Field>
           <Field label={e.deadline}><DateInput name="rsvpDeadline" required={false} label={e.deadline} defaultValue={initial.rsvpDeadline} className="h-11" /></Field>
