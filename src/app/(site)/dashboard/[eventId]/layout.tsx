@@ -28,12 +28,12 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
     { href: `${base}/details`, label: t.dash.tabs.details, icon: "details" },
     { href: `${base}/package`, label: t.dash.tabs.package, icon: "package" },
     { href: `${base}/summary`, label: t.dash.tabs.summary, icon: "summary" },
-    { href: `${base}/services`, label: t.dash.tabs.services, icon: "services", more: true },
-    { href: `${base}/budget`, label: t.dash.tabs.budget, icon: "budget", more: true },
-    { href: `${base}/checklist`, label: t.dash.tabs.checklist, icon: "checklist", more: true },
-    { href: `${base}/album`, label: t.dash.tabs.album, icon: "album", pro: !pro, more: true },
-    { href: `${base}/reminders`, label: t.dash.tabs.reminders, icon: "reminders", pro: true, more: true },
-    { href: `${base}/plan`, label: t.dash.tabs.plan, icon: "plan", more: true },
+    { href: `${base}/services`, label: t.dash.tabs.services, icon: "services" },
+    { href: `${base}/budget`, label: t.dash.tabs.budget, icon: "budget" },
+    { href: `${base}/checklist`, label: t.dash.tabs.checklist, icon: "checklist" },
+    { href: `${base}/album`, label: t.dash.tabs.album, icon: "album", pro: !pro },
+    { href: `${base}/reminders`, label: t.dash.tabs.reminders, icon: "reminders", pro: true },
+    { href: `${base}/plan`, label: t.dash.tabs.plan, icon: "plan" },
   ];
   const { date, time } = formatEventDate(event.date, locale);
 
@@ -49,7 +49,7 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
         </p>
         <h1 className="mt-1 text-3xl font-semibold md:text-4xl">{event.title}</h1>
       </header>
-      <TabNav tabs={tabs} moreLabel={t.dash.more} />
+      <TabNav tabs={tabs} />
       <div>{children}</div>
     </div>
   );

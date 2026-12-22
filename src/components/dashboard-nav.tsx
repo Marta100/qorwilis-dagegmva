@@ -1,14 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
-  Bell, Calculator, CheckSquare, ChevronDown, ClipboardList, Copy, ExternalLink, Images, Link2, Mail, QrCode, Share2, Star, Store, Users, Wallet,
+  Bell, Calculator, CheckSquare, ClipboardList, Copy, ExternalLink, Images, Link2, Mail, QrCode, Share2, Star, Store, Users, Wallet,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import { CopyButton } from "@/components/copy-button";
-import { useAutoClose } from "@/components/mobile-menu";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Modal } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
@@ -39,71 +38,41 @@ const TAB_ICONS = {
   budget: Wallet, checklist: CheckSquare, album: Images, reminders: Bell, plan: Star,
 };
 
-export type Tab = { href: string; label: string; icon: keyof typeof TAB_ICONS; pro?: boolean; more?: boolean };
+export type Tab = { href: string; label: string; icon: keyof typeof TAB_ICONS; pro?: boolean };
 
-/** Wide screens show every tab; narrower ones keep the main four and put the rest behind "more". */
-export function TabNav({ tabs, moreLabel }: { tabs: Tab[]; moreLabel: string }) {
+/** Every tab is top-level: one swipeable row on phones (no popover to clip), wrapped rows from md up. */
+export function TabNav({ tabs }: { tabs: Tab[] }) {
   const path = usePathname();
   const isActive = (tab: Tab, i: number) => (i === 0 ? path === tab.href : path.startsWith(tab.href));
-  const activeMore = tabs.find((tab, i) => tab.more && isActive(tab, i));
-  const pill = (active: boolean) =>
-    cn(
-      "flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm transition",
-      active ? "bg-primary text-primary-foreground shadow-sm" : "bg-card hover:bg-champagne",
-    );
-  const proBadge = (active: boolean) => (
-    <span className={cn("rounded-full px-1.5 text-xs font-bold", active ? "bg-primary-foreground/25" : "bg-gold text-gold-foreground")}>PRO</span>
-  );
-  const label = (tab: Tab, active: boolean) => {
-    const Icon = TAB_ICONS[tab.icon];
-    return (
-      <>
-        <Icon aria-hidden className="size-4 shrink-0" />
-        {tab.label}
-        {tab.pro && proBadge(active)}
-      </>
-    );
-  };
+  const activeRef = useRef<HTMLAnchorElement>(null);
+  // Keep the open tab in view in the scrolling row (e.g. "plan" sits at the far end).
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [path]);
 
   return (
-    <nav className="flex flex-wrap gap-1.5 print:hidden">
+    <nav className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 print:hidden">
       {tabs.map((tab, i) => {
         const active = isActive(tab, i);
+        const Icon = TAB_ICONS[tab.icon];
         return (
-          <Link key={tab.href} href={tab.href} aria-current={active ? "page" : undefined} className={cn(pill(active), tab.more && "max-lg:hidden")}>
-            {label(tab, active)}
+          <Link
+            key={tab.href}
+            ref={active ? activeRef : undefined}
+            href={tab.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm transition",
+              active ? "bg-primary text-primary-foreground shadow-sm" : "bg-card hover:bg-champagne",
+            )}
+          >
+            <Icon aria-hidden className="size-4 shrink-0" />
+            {tab.label}
+            {tab.pro && <span className={cn("rounded-full px-1.5 text-xs font-bold", active ? "bg-primary-foreground/25" : "bg-gold text-gold-foreground")}>PRO</span>}
           </Link>
         );
       })}
-      <MoreMenu label={activeMore?.label ?? moreLabel} className={pill(!!activeMore)}>
-        {tabs.map((tab, i) => {
-          if (!tab.more) return null;
-          const active = isActive(tab, i);
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              aria-current={active ? "page" : undefined}
-              className={cn("flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm", active ? "bg-champagne font-medium" : "hover:bg-muted")}
-            >
-              {label(tab, false)}
-            </Link>
-          );
-        })}
-      </MoreMenu>
     </nav>
-  );
-}
-
-function MoreMenu({ label, className, children }: { label: string; className: string; children: React.ReactNode }) {
-  const ref = useAutoClose();
-  return (
-    <details ref={ref} className="relative lg:hidden">
-      <summary className={cn(className, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
-        {label} <ChevronDown aria-hidden className="size-4" />
-      </summary>
-      <div className="absolute left-0 top-12 z-30 w-60 space-y-0.5 rounded-2xl border bg-card p-2 shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-auto max-sm:mt-1 max-sm:w-auto">{children}</div>
-    </details>
   );
 }
 

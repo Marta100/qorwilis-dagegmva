@@ -247,7 +247,6 @@ const en: Dict = {
     qrTitle: "Invitation QR code",
     qrHint: "Print it on a card or show it on screen: guests open the invitation with their camera.",
     qrDownload: "Download PNG",
-    more: "More",
     title: "My events",
     hello: "Hello, {name}",
     empty: "You don't have any events yet. Create your first one — it's free.",
