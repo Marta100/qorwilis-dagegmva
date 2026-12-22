@@ -4,7 +4,9 @@ import { z } from "zod";
 import { assertRole } from "@/lib/auth";
 import { CITIES } from "@/lib/config";
 import { listCategories, requestFeatured, saveVendorProfile as save } from "@/lib/dataService";
+import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
+import { normFacebook, normInstagram, normWebsite } from "@/lib/vendor-links";
 import type { FormState } from "./auth";
 
 const optUrl = z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(1000)]);
@@ -22,7 +24,9 @@ const VendorInput = z.object({
   phone,
   whatsapp: phone,
   viber: phone,
-  instagram: z.string().trim().max(60),
+  instagram: z.string().trim().max(120),
+  website: z.string().trim().max(300),
+  facebook: z.string().trim().max(300),
   address: z.string().trim().max(200),
   mapUrl: optUrl,
   shortKa: z.string().trim().min(1).max(160),
@@ -43,6 +47,10 @@ export async function saveVendorProfile(input: VendorInput): Promise<FormState> 
   const d = parsed.data;
   if (!(await listCategories()).some((c) => c.slug === d.category)) return { error: t.vendorPanel.required };
   const num = (v: number | "") => (v === "" ? undefined : v);
+  // All three links are optional; whatever is filled in must be a real link.
+  const website = normWebsite(d.website), facebook = normFacebook(d.facebook), instagram = normInstagram(d.instagram);
+  const bad = website === null ? t.vendorPanel.website : facebook === null ? t.vendorPanel.facebook : instagram === null ? t.vendorPanel.instagram : "";
+  if (bad) return { error: fmt(t.vendorPanel.linkInvalid, { field: bad }) };
 
   await save(s.userId, {
     name: d.name,
@@ -54,7 +62,9 @@ export async function saveVendorProfile(input: VendorInput): Promise<FormState> 
     phone: d.phone,
     whatsapp: d.whatsapp,
     viber: d.viber,
-    instagram: d.instagram.replace(/^@/, "") || undefined,
+    instagram: instagram || undefined,
+    website: website || undefined,
+    facebook: facebook || undefined,
     address: d.address,
     mapUrl: d.mapUrl || undefined,
     short: { ka: d.shortKa, en: d.shortEn },

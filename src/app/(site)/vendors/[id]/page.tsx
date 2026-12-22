@@ -1,4 +1,4 @@
-import { MapPin, Phone, Plus, Star } from "lucide-react";
+import { Globe, MapPin, Phone, Plus, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,6 +8,7 @@ import { getUser, getVendor, isId, listCategories, listEvents, listReviews } fro
 import { fmt, formatDate } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { AddToEvent, FavoriteButton, ReviewForm } from "@/components/vendor-actions";
 import { priceRange } from "@/components/vendor-card";
 
@@ -183,8 +184,19 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
                     {t.vendor.viber}
                   </a>
                 )}
+                {/* Only the links the business filled in; Facebook and Instagram share a row when both exist. */}
+                {v.website && (
+                  <a href={v.website} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "col-span-2 h-11 min-w-0" })}>
+                    <Globe aria-hidden className="size-4" /> <span className="truncate">{new URL(v.website).hostname.replace(/^www\./, "")}</span>
+                  </a>
+                )}
+                {v.facebook && (
+                  <a href={v.facebook} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: cn("h-11", !v.instagram && "col-span-2") })}>
+                    {t.vendor.facebook}
+                  </a>
+                )}
                 {v.instagram && (
-                  <a href={`https://instagram.com/${encodeURIComponent(v.instagram)}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "col-span-2 h-11" })}>
+                  <a href={`https://instagram.com/${encodeURIComponent(v.instagram)}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: cn("h-11", !v.facebook && "col-span-2") })}>
                     {t.vendor.instagram}
                   </a>
                 )}

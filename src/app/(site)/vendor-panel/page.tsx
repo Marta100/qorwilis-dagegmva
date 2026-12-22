@@ -53,6 +53,8 @@ export default async function VendorPanelPage() {
           whatsapp: v?.whatsapp ?? "",
           viber: v?.viber ?? "",
           instagram: v?.instagram ?? "",
+          website: v?.website ?? "",
+          facebook: v?.facebook ?? "",
           address: v?.address ?? "",
           mapUrl: v?.mapUrl ?? "",
           shortKa: v?.short?.ka ?? "",

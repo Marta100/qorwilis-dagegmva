@@ -4,6 +4,7 @@ import { formatEventDate, normTime } from "../src/lib/event-utils";
 import { validateFullName, validateMemberName } from "../src/lib/validation";
 import { calcPackage, dropAnswered, flattenGuests, guestStats, overLimit } from "../src/lib/stats";
 import { ageGroupsFor, pkgUnder6 } from "../src/lib/config";
+import { normFacebook, normInstagram, normWebsite } from "../src/lib/vendor-links";
 
 assert.deepStrictEqual(formatEventDate("2027-06-12T11:00:00.000Z", "ka"), { date: "შაბათი, 12 ივნისი, 2027", time: "15:00" });
 // 22:30 UTC is already the next day in Tbilisi.
@@ -91,4 +92,18 @@ assert.deepStrictEqual(ageGroupsFor("wedding", true), ["adult"]);
   const kept = dropAnswered([...list, { ...base, _id: "a1", name: " მარიამ კაპანაძე", status: "yes" as const, source: "guest" as const }]);
   assert.deepEqual(kept.map((r) => r._id), ["p2", "a1"]);
 }
+
+// Vendor links: optional, normalized, junk rejected.
+assert.equal(normWebsite(""), "");
+assert.equal(normWebsite("example.ge"), "https://example.ge/");
+assert.equal(normWebsite("http://www.example.ge/menu"), "https://www.example.ge/menu");
+assert.equal(normWebsite("not a site"), null);
+assert.equal(normWebsite("javascript:alert(1)"), null);
+assert.equal(normFacebook("gvewvie"), "https://facebook.com/gvewvie");
+assert.equal(normFacebook("https://www.facebook.com/gvewvie.ge"), "https://www.facebook.com/gvewvie.ge");
+assert.equal(normFacebook("https://evil.com/facebook.com"), null);
+assert.equal(normInstagram("@gvewvie.ge"), "gvewvie.ge");
+assert.equal(normInstagram("https://www.instagram.com/gvewvie/"), "gvewvie");
+assert.equal(normInstagram("bad handle!"), null);
+
 console.log("checks ok");

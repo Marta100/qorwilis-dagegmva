@@ -119,7 +119,7 @@ export function getVendorsByIds(ids: string[]) {
 export type VendorProfileInput = Pick<
   VendorDoc,
   | "name" | "category" | "city" | "priceFrom" | "priceTo" | "capacity" | "short" | "description" | "coverUrl"
-  | "photos" | "services" | "address" | "mapUrl" | "phone" | "whatsapp" | "viber" | "instagram"
+  | "photos" | "services" | "address" | "mapUrl" | "phone" | "whatsapp" | "viber" | "instagram" | "website" | "facebook"
 >;
 
 /** Saves a vendor's own profile. Every change goes back to admin review. */

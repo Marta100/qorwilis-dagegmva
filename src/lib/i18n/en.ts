@@ -167,6 +167,7 @@ const en: Dict = {
     reviews: "{n} reviews",
   },
   vendor: {
+    facebook: "Facebook",
     services: "Services and prices",
     about: "About",
     gallery: "Gallery",
@@ -664,6 +665,11 @@ const en: Dict = {
     },
   },
   vendorPanel: {
+    links: "Website and social media",
+    linksHint: "Optional — fill in only what you have. Only filled links appear on your profile.",
+    website: "Website",
+    facebook: "Facebook",
+    linkInvalid: "This link isn't valid: {field}.",
     title: "My business profile",
     view: "View public page",
     statusDraft: "Complete your profile and submit it for review.",

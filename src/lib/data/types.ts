@@ -58,6 +58,9 @@ export interface VendorDoc {
   whatsapp?: string;
   viber?: string;
   instagram?: string;
+  /** Optional links (https URLs); a business may have none and only phone / WhatsApp / Viber. */
+  website?: string;
+  facebook?: string;
   status: VendorStatus;
   rejectReason?: string;
   featured: boolean;

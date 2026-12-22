@@ -31,7 +31,7 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const set = <K extends keyof VendorInput>(k: K, v: VendorInput[K]) => setD((x) => ({ ...x, [k]: v }));
-  const text = (k: "name" | "phone" | "whatsapp" | "viber" | "instagram" | "address" | "mapUrl" | "shortKa" | "shortEn") => ({
+  const text = (k: "name" | "phone" | "whatsapp" | "viber" | "instagram" | "website" | "facebook" | "address" | "mapUrl" | "shortKa" | "shortEn") => ({
     value: d[k],
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => set(k, e.target.value),
   });
@@ -72,9 +72,16 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
         <Field label={p.phone}><Input {...text("phone")} type="tel" placeholder={p.phonePlaceholder} className="h-10" /></Field>
         <Field label={p.whatsapp}><Input {...text("whatsapp")} type="tel" placeholder={p.phonePlaceholder} className="h-10" /></Field>
         <Field label={p.viber}><Input {...text("viber")} type="tel" placeholder={p.phonePlaceholder} className="h-10" /></Field>
-        <Field label={p.instagram}><Input {...text("instagram")} placeholder="@" className="h-10" /></Field>
         <Field label={p.address}><Input {...text("address")} maxLength={200} className="h-10" /></Field>
         <Field label={p.mapUrl} wide><Input {...text("mapUrl")} placeholder="https://maps.app.goo.gl/…" className="h-10" /></Field>
+        {/* Optional links: fill only what the business has; the profile shows only filled ones. */}
+        <div className="space-y-1 sm:col-span-2">
+          <p className="text-sm font-medium">{p.links}</p>
+          <p className="text-sm text-muted-foreground">{p.linksHint}</p>
+        </div>
+        <Field label={p.website}><Input {...text("website")} inputMode="url" placeholder="example.ge" maxLength={300} className="h-10" /></Field>
+        <Field label={p.facebook}><Input {...text("facebook")} inputMode="url" placeholder="facebook.com/…" maxLength={300} className="h-10" /></Field>
+        <Field label={p.instagram}><Input {...text("instagram")} placeholder="@" maxLength={120} className="h-10" /></Field>
       </section>
 
       <section className="space-y-4 rounded-2xl border bg-card p-5">
