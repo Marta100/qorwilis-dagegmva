@@ -278,6 +278,7 @@ const ka = {
     shareMessage: "გეპატიჟებით! {title} — დეტალები და პასუხი აქ:",
   },
   kpi: {
+    employees: "თანამშრომელი",
     pending: "უპასუხო / მოლოდინში",
     pendingOf: "{n} მოწვეულიდან",
     pendingListed: "სიაში დამატებული",

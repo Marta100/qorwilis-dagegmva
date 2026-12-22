@@ -280,6 +280,7 @@ const en: Dict = {
     shareMessage: "You're invited! {title} — details and RSVP here:",
   },
   kpi: {
+    employees: "employees",
     pending: "No reply yet",
     pendingOf: "of {n} invited",
     pendingListed: "added to the list",
