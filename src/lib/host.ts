@@ -21,5 +21,5 @@ export const loadGuests = cache(async (eventId: string) => {
   const { event } = await loadHostEvent(eventId);
   const all = flattenGuests(dropAnswered(await listRsvps(eventId)));
   const wedding = event.type === "wedding";
-  return { rows: all, over: overLimit(all, event.plan, wedding), stats: guestStats(all, wedding), countedAll: all.filter((r) => seated(r, wedding)).length };
+  return { rows: all, over: overLimit(all, event.plan, wedding), stats: guestStats(all, wedding, event.type === "christening"), countedAll: all.filter((r) => seated(r, wedding)).length };
 });

@@ -339,6 +339,7 @@ const en: Dict = {
   },
   pkg: {
     under6Note: "+ {n} under 6 — no separate seat",
+    under6Rule: "Children under 6 take no seat and aren't charged; from age 6 a child counts as a regular guest.",
     babiesNote: "+ {n} aged 0–3, free",
     unset: "Enter the price. The total appears here.",
     title: "Package calculator",

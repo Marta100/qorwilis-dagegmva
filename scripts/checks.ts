@@ -29,6 +29,17 @@ assert.equal(overLimit(rows, "free", true), 0);
 // A wedding retyped as a birthday: the under-6 guest takes a seat again.
 assert.equal(guestStats(rows, false).counted, 3);
 assert.equal(calcPackage(guestStats(rows, false), { basePrice: 0, includedAdults: 0, includedKids: 0, extraAdult: 0, extraKid: 0, babiesFree: false }).kids, 2);
+// Christening: under 6 takes no paid package seat (6-10 does), but still counts toward the plan limit.
+{
+  const ch = flattenGuests([{ _id: "c1", event: "e", name: "ნინო ბერიძე", ageGroup: "adult", status: "yes", source: "guest", createdAt: at,
+    members: [{ name: "ლუკა", ageGroup: "under6" }, { name: "ანა", ageGroup: "child6_10" }] }]);
+  const st = guestStats(ch, false, true);
+  const pkg = { basePrice: 50, includedAdults: 0, includedKids: 0, extraAdult: 0, extraKid: 0, babiesFree: false };
+  assert.equal(calcPackage(st, pkg).kids, 1);
+  assert.equal(calcPackage(st, { ...pkg, mode: "perGuest" }).total, 2 * 50);
+  assert.equal(st.counted, 3);
+  assert.equal(calcPackage(guestStats(ch, false), { ...pkg, mode: "perGuest" }).total, 3 * 50); // other types: everyone pays
+}
 // Kids center (birthdays): children × price + parents' order; 0-3 free when babiesFree; no limits.
 {
   const kc = { mode: "kidsCenter" as const, basePrice: 30, parentsOrder: 80, includedAdults: 1, includedKids: 1, extraAdult: 0, extraKid: 0, babiesFree: true };

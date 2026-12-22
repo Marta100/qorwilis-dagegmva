@@ -46,6 +46,10 @@ export type GuestStats = {
   noSeat: number;
   /** People counted toward the plan limit (attending, minus wedding guests under 6). */
   counted: number;
+  /** Weddings and christenings: attending under-6s take no paid package seat (plan limit unaffected for christenings). */
+  under6Rule: boolean;
+  /** Attending guests under 6 left out of the package's seats and price. */
+  pkgNoSeat: number;
 };
 
 export const isKid = (a: AgeGroup) => KID_GROUPS.includes(a);
@@ -53,8 +57,9 @@ export const isKid = (a: AgeGroup) => KID_GROUPS.includes(a);
 // Legacy 0-3 guests on a wedding are under 6 too, so the no-seat rule covers them.
 const noSeatAt = (a: AgeGroup, wedding: boolean) => wedding && (a === NO_SEAT || a === "child0_3");
 
-/** wedding: only weddings let under-6s go without a seat; elsewhere (e.g. a wedding later retyped) they count. */
-export function guestStats(rows: GuestRow[], wedding: boolean): GuestStats {
+/** wedding: only weddings let under-6s go without a seat; elsewhere (e.g. a wedding later retyped) they count.
+ *  christening: under-6s go without a paid package seat only; they still count toward the plan limit. */
+export function guestStats(rows: GuestRow[], wedding: boolean, christening = false): GuestStats {
   const byStatus = { yes: 0, no: 0, pending: 0 };
   const ages = { yes: zero(), no: zero(), pending: zero() };
   for (const r of rows) {
@@ -64,7 +69,10 @@ export function guestStats(rows: GuestRow[], wedding: boolean): GuestStats {
   const adultsYes = ages.yes.adult + ages.yes.teen11;
   const kidsYes = ages.yes.child0_3 + ages.yes.child4_10 + ages.yes.under6 + ages.yes.child6_10;
   const noSeat = wedding ? ages.yes.under6 + ages.yes.child0_3 : 0;
-  return { byStatus, ages, adultsYes, kidsYes, wedding, noSeat, counted: byStatus.yes - noSeat };
+  const under6Rule = wedding || christening;
+  // Legacy christening replies: 0-3 is under 6 (free); 4-10 can't be split, so it stays a paid seat.
+  const pkgNoSeat = under6Rule ? ages.yes.under6 + ages.yes.child0_3 : 0;
+  return { byStatus, ages, adultsYes, kidsYes, wedding, noSeat, counted: byStatus.yes - noSeat, under6Rule, pkgNoSeat };
 }
 
 export type PackageResult = {
@@ -89,7 +97,7 @@ export function calcPackage(stats: GuestStats, p: PackageSettings): PackageResul
   const adults = a.adult + a.teen11;
   // Wedding guests under 6 never take a seat.
   // "0-3 free" is the non-wedding rule; on weddings the no-seat rule already removed them.
-  const kids = a.child0_3 + a.child4_10 + a.child6_10 + a.under6 - stats.noSeat - (p.babiesFree && !stats.wedding ? a.child0_3 : 0);
+  const kids = a.child0_3 + a.child4_10 + a.child6_10 + a.under6 - stats.pkgNoSeat - (p.babiesFree && !stats.under6Rule ? a.child0_3 : 0);
 
   const extraAdults = p.includedAdults > 0 ? Math.max(0, adults - p.includedAdults) : 0;
   const extraKids = p.includedKids > 0 ? Math.max(0, kids - p.includedKids) : 0;

@@ -55,9 +55,10 @@ export const KID_GROUPS: AgeGroup[] = ["child0_3", "child4_10", "under6", "child
 /** Wedding guests under 6 sit with their parents: not counted in headcount, plan limit or package seats. */
 export const NO_SEAT: AgeGroup = "under6";
 
-/** Age choices offered for an event. Adults-only weddings offer none: everyone is an adult. */
+/** Age choices offered for an event. Adults-only weddings offer none: everyone is an adult.
+ *  Christenings use the wedding set too: under-6s take no paid package seat there (see guestStats). */
 export function ageGroupsFor(type: string, adultsOnly?: boolean): AgeGroup[] {
-  if (type !== "wedding") return ["adult", "child0_3", "child4_10", "teen11"];
+  if (type !== "wedding" && type !== "christening") return ["adult", "child0_3", "child4_10", "teen11"];
   return adultsOnly ? ["adult"] : ["adult", "teen11", "child6_10", "under6"];
 }
 

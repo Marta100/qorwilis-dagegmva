@@ -57,7 +57,7 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false }:
   const extraPeople = r.extraAdults + r.extraKids;
   // No price yet: show what to fill in, not a green "all fine, 0 ₾".
   const unset = s.basePrice === 0;
-  const freeBabies = s.babiesFree && !stats.wedding ? stats.ages.yes.child0_3 : 0;
+  const freeBabies = s.babiesFree && !stats.under6Rule ? stats.ages.yes.child0_3 : 0;
   const bar = (used: number, limit: number) => (limit > 0 ? Math.min(100, (used / limit) * 100) : 0);
 
   return (
@@ -65,7 +65,7 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false }:
       <section className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
         <div>
           <h2 className="text-xl font-semibold">{p.title}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{stats.wedding ? p.subtitleWedding : p.subtitle}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{stats.under6Rule ? p.subtitleWedding : p.subtitle}</p>
         </div>
         <fieldset className="space-y-2">
           <legend className="mb-1.5 text-sm font-medium">{p.modeLabel}</legend>
@@ -87,7 +87,8 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false }:
           {!perGuest && num("extraAdult", p.extraAdult)}
           {!perGuest && num("extraKid", p.extraKid)}
         </div>}
-        {!stats.wedding && toggle("babiesFree", p.babiesFree)}
+        {!stats.under6Rule && toggle("babiesFree", p.babiesFree)}
+        {stats.under6Rule && !stats.wedding && <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">{p.under6Rule}</p>}
         <Button
           type="button"
           disabled={pending || !dirty}
@@ -142,7 +143,7 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false }:
               )}
               {x.extra > 0 && <p className="mt-2 text-sm font-medium text-terracotta">+{x.extra} {p.extra}</p>}
               {x.label === p.kids && freeBabies > 0 && <p className="mt-2 text-sm text-muted-foreground">{fmt(p.babiesNote, { n: freeBabies })}</p>}
-              {x.label === p.kids && stats.noSeat > 0 && <p className="mt-2 text-sm text-muted-foreground">{fmt(p.under6Note, { n: stats.noSeat })}</p>}
+              {x.label === p.kids && stats.pkgNoSeat > 0 && <p className="mt-2 text-sm text-muted-foreground">{fmt(p.under6Note, { n: stats.pkgNoSeat })}</p>}
             </div>
           ))}
         </div>

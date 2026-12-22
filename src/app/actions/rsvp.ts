@@ -39,8 +39,8 @@ export async function submitRsvp(eventId: string, payload: RsvpPayload): Promise
   if (!parsed.success) return { ok: false, error: "invalid" };
   const d = parsed.data;
   const wedding = event.type === "wedding";
-  // Wedding-only age groups (no-seat under 6) can't be claimed on other events to dodge the headcount.
-  if (!wedding && [d.ageGroup, ...d.members.map((m) => m.ageGroup)].some((a) => a === NO_SEAT || a === "child6_10")) return { ok: false, error: "invalid" };
+  // Wedding-style age groups (under 6 / 6-10) are only offered on weddings and christenings.
+  if (!wedding && event.type !== "christening" && [d.ageGroup, ...d.members.map((m) => m.ageGroup)].some((a) => a === NO_SEAT || a === "child6_10")) return { ok: false, error: "invalid" };
   // Adults-only wedding: the form offers no age choice, so everyone is an adult.
   const age = (a: AgeGroup): AgeGroup => (wedding && event.adultsOnly ? "adult" : a);
 

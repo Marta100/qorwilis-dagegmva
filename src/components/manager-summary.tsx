@@ -8,8 +8,10 @@ import { calcPackage, dropAnswered, flattenGuests, guestStats } from "@/lib/stat
 export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { event: EventDoc; t: Dict; locale: Locale; heading?: "h1" | "h2" }) {
   const [rsvps, vendors, categories] = await Promise.all([listRsvps(event._id), getVendorsByIds(event.selectedVendors), listCategories()]);
   const rows = flattenGuests(dropAnswered(rsvps));
-  const stats = guestStats(rows, event.type === "wedding");
+  const stats = guestStats(rows, event.type === "wedding", event.type === "christening");
   const wedding = event.type === "wedding";
+  // Under-6 rows are marked "no seat" wherever the package leaves them out (weddings, christenings).
+  const noSeatRow = stats.under6Rule;
   // Weddings use one schema: legacy 0-3 guests are under 6 (no seat), legacy 4-10 are seated like 6-10.
   const y: Record<AgeGroup, number> = wedding
     ? { ...stats.ages.yes, under6: stats.ages.yes.under6 + stats.ages.yes.child0_3, child6_10: stats.ages.yes.child6_10 + stats.ages.yes.child4_10, child0_3: 0, child4_10: 0 }
@@ -56,8 +58,8 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
         <table className="mt-3 w-full border-collapse text-left">
           <tbody>
             {AGE_GROUPS.filter((a) => ageGroupsFor(event.type, event.adultsOnly).includes(a) || y[a] > 0).map((a) => (
-              <tr key={a} className={wedding && a === NO_SEAT ? "border-b border-border text-muted-foreground" : "border-b border-border"}>
-                <td className="py-1.5">{t.ageGroups[a]}{wedding && a === NO_SEAT && <span className="text-xs"> · {s.noSeat}</span>}</td>
+              <tr key={a} className={noSeatRow && a === NO_SEAT ? "border-b border-border text-muted-foreground" : "border-b border-border"}>
+                <td className="py-1.5">{t.ageGroups[a]}{noSeatRow && a === NO_SEAT && <span className="text-xs"> · {s.noSeat}</span>}</td>
                 <td className="py-1.5 text-right font-semibold">{y[a]}</td>
               </tr>
             ))}
