@@ -4,19 +4,33 @@ import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
-/** Shrinks a photo to at most `max` px on its long side and re-encodes it as JPEG. */
-async function shrink(file: File, max = 1600): Promise<Blob> {
+// Server limit is 4 MB (and Vercel rejects bodies over 4.5 MB); stay well under it.
+const TARGET_BYTES = 3 * 1024 * 1024;
+
+/**
+ * Shrinks a photo to at most `max` px on its long side and re-encodes it as JPEG, lowering quality until it fits.
+ * Returns null when the browser can't decode it (e.g. HEIC outside Safari): the original is then sent as is.
+ */
+async function shrink(file: File, max = 1920): Promise<File | null> {
   if (file.type === "image/gif") return file;
   try {
-    const bitmap = await createImageBitmap(file);
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return await new Promise((res) => canvas.toBlob((b) => res(b ?? file), "image/jpeg", 0.85));
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#fff"; // JPEG has no transparency: keep transparent PNG areas white, not black
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    for (const q of [0.85, 0.75, 0.6]) {
+      const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", q));
+      if (blob && (blob.size <= TARGET_BYTES || q === 0.6)) return new File([blob], "photo.jpg", { type: "image/jpeg" });
+    }
+    return null;
   } catch {
-    return file; // e.g. HEIC the browser can't decode: send as is and let the server decide.
+    return null;
   }
 }
 
@@ -48,15 +62,21 @@ export function ImageUploader({
     setError("");
     setProgress({ done: 0, total: files.length });
     for (const [i, file] of files.entries()) {
+      const small = await shrink(file);
+      const sent = small ?? file;
       const body = new FormData();
-      body.append("file", new File([await shrink(file)], "photo.jpg", { type: file.type === "image/gif" ? "image/gif" : "image/jpeg" }));
+      body.append("file", sent);
       for (const [k, v] of Object.entries(extra ?? {})) body.append(k, v);
-      const res = await fetch(endpoint, { method: "POST", body }).catch(() => null);
-      const data = (await res?.json().catch(() => ({}))) as { url?: string; error?: string } | undefined;
-      if (res?.ok && data?.url) onUploaded(data.url);
+      const res = await fetch(endpoint, { method: "POST", body }).catch((e: Error) => e);
+      const data = res instanceof Response ? ((await res.json().catch(() => ({}))) as { url?: string; error?: string }) : {};
+      if (res instanceof Response && res.ok && data.url) onUploaded(data.url);
       else {
-        const code = data?.error as keyof typeof t.upload.errors | undefined;
-        setError(code && code in t.upload.errors ? t.upload.errors[code] : t.common.error);
+        // 413 comes from the host (body too large) without our JSON.
+        const code = (res instanceof Response && res.status === 413 ? "size" : data.error) as keyof typeof t.upload.errors | undefined;
+        const message = !(res instanceof Response) ? t.upload.network : code && code in t.upload.errors ? t.upload.errors[code] : t.common.error;
+        const detail = res instanceof Response ? `${res.status}${data.error ? ` ${data.error}` : ""}` : res.message;
+        console.error("[upload] failed", { endpoint, status: res instanceof Response ? res.status : null, error: data.error ?? (res instanceof Error ? res.message : null), name: file.name, type: file.type, originalBytes: file.size, sentBytes: sent.size, compressed: !!small });
+        setError(`${message} (${detail})`);
         break;
       }
       setProgress({ done: i + 1, total: files.length });

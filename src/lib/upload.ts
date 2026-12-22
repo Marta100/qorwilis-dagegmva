@@ -6,7 +6,8 @@ import path from "node:path";
 /*
  * Image storage.
  *  - Cloudinary when CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET are set (required on Vercel).
- *  - Otherwise files go to data/uploads/ and are served by the /files/[name] route.
+ *  - Otherwise, with MONGODB_URI set, photos are stored in MongoDB's "files" collection (Vercel's disk is read-only).
+ *  - Otherwise files go to data/uploads/. Both are served by the /files/[name] route.
  * The browser shrinks photos before sending them, so uploads stay small.
  */
 
@@ -47,17 +48,32 @@ export async function saveImage(file: File, folder: string): Promise<string> {
     form.append("folder", fullFolder);
     form.append("signature", signature);
     const res = await fetch(`https://api.cloudinary.com/v1_1/${c.cloud}/image/upload`, { method: "POST", body: form });
-    const data = (await res.json().catch(() => ({}))) as { secure_url?: string };
-    if (!res.ok || !data.secure_url) throw new UploadError("unavailable");
+    const data = (await res.json().catch(() => ({}))) as { secure_url?: string; error?: { message?: string } };
+    if (!res.ok || !data.secure_url) {
+      console.error(`[upload] Cloudinary ${res.status}: ${data.error?.message ?? "no secure_url"}`);
+      throw new UploadError("unavailable");
+    }
     return data.secure_url;
   }
 
   const name = `${folder.replace(/[^a-z0-9-]/gi, "")}-${randomBytes(8).toString("hex")}.${ext}`;
+  if (process.env.MONGODB_URI) {
+    // shortcut: photos live in MongoDB (≤4 MB each, usually ~300 KB after the browser shrinks them); switch to Cloudinary when storage grows.
+    try {
+      const { mongoFiles } = await import("./data/mongo");
+      await (await mongoFiles()).insertOne({ _id: name, type: file.type, size: file.size, data: Buffer.from(await file.arrayBuffer()), createdAt: new Date().toISOString() });
+    } catch (e) {
+      console.error("[upload] MongoDB:", (e as Error).message);
+      throw new UploadError("unavailable");
+    }
+    return `/files/${name}`;
+  }
   try {
     await fs.mkdir(uploadDir(), { recursive: true });
     await fs.writeFile(path.join(uploadDir(), name), Buffer.from(await file.arrayBuffer()));
-  } catch {
-    // Read-only disk (Vercel without Cloudinary).
+  } catch (e) {
+    // Read-only disk (Vercel without Cloudinary or MongoDB).
+    console.error("[upload] disk:", (e as Error).message);
     throw new UploadError("unavailable");
   }
   return `/files/${name}`;

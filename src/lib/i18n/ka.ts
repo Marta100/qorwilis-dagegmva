@@ -592,6 +592,7 @@ const ka = {
   },
   upload: {
     upload: "ფოტოს ატვირთვა",
+    network: "ინტერნეტთან კავშირი ვერ დამყარდა, სცადეთ თავიდან.",
     uploading: "იტვირთება… {done}/{total}",
     errors: {
       type: "ატვირთეთ JPG, PNG, WEBP ან GIF ფაილი.",

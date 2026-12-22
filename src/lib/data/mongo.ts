@@ -94,6 +94,11 @@ export function mongoStore(): Store {
   };
 }
 
+/** Uploaded photos when there's no Cloudinary: { _id: file name, type, size, data, createdAt }. */
+export async function mongoFiles() {
+  return (await connect()).collection<{ _id: string; type: string; size: number; data: Buffer; createdAt: string }>("files");
+}
+
 /** True for MongoDB's duplicate-key error (e.g. an email that is already registered). */
 export function isDuplicateKey(e: unknown) {
   return (e as { code?: number })?.code === 11000;

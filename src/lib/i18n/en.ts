@@ -594,6 +594,7 @@ const en: Dict = {
   },
   upload: {
     upload: "Upload photo",
+    network: "Could not reach the server. Check your connection and try again.",
     uploading: "Uploading… {done}/{total}",
     errors: {
       type: "Upload a JPG, PNG, WEBP or GIF.",

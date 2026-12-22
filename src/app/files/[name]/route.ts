@@ -7,7 +7,7 @@ const TYPES: Record<string, string> = {
   mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime",
 };
 
-// Serves photos and videos stored locally in data/uploads/. Videos need byte ranges for seeking (Safari requires them).
+// Serves photos and videos stored locally in data/uploads/, then photos stored in MongoDB. Videos need byte ranges for seeking (Safari requires them).
 export async function GET(request: Request, ctx: RouteContext<"/files/[name]">) {
   const { name } = await ctx.params;
   const m = /^[a-z0-9-]+\.(jpg|png|webp|gif|mp4|webm|mov)$/i.exec(name);
@@ -30,6 +30,12 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[name]">) 
       await fh.close();
     }
   } catch {
-    return new Response("Not found", { status: 404 });
+    if (!process.env.MONGODB_URI || TYPES[m[1].toLowerCase()].startsWith("video/")) return new Response("Not found", { status: 404 });
   }
+  const { mongoFiles } = await import("@/lib/data/mongo");
+  const doc = await (await mongoFiles()).findOne({ _id: name });
+  if (!doc) return new Response("Not found", { status: 404 });
+  // The driver returns BSON Binary; .buffer holds the bytes.
+  const data = Uint8Array.from((doc.data as unknown as { buffer: Uint8Array }).buffer);
+  return new Response(data, { headers: { ...headers, "content-type": doc.type, "content-length": String(data.length) } });
 }
