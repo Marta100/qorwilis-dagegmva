@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { addPhoto, countPhotos, getEvent, isId } from "@/lib/dataService";
-import { PLANS } from "@/lib/config";
+import { planFeatures } from "@/lib/config";
 import { saveImage, UploadError } from "@/lib/upload";
 
 const MAX_PHOTOS_PER_EVENT = 1000;
@@ -12,7 +12,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/album/[even
   if (!isId(eventId)) return NextResponse.json({ error: "notFound" }, { status: 404 });
   const event = await getEvent(eventId);
   if (!event) return NextResponse.json({ error: "notFound" }, { status: 404 });
-  if (!PLANS[event.plan].pro) return NextResponse.json({ error: "pro" }, { status: 403 });
+  if (!planFeatures(event.plan).pro) return NextResponse.json({ error: "pro" }, { status: 403 });
   if ((await countPhotos(eventId)) >= MAX_PHOTOS_PER_EVENT) return NextResponse.json({ error: "full" }, { status: 400 });
 
   const form = await request.formData().catch(() => null);

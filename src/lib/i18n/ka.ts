@@ -244,6 +244,7 @@ const ka = {
   },
   dash: {
     planUsage: "{n} / {limit} სტუმრის ლიმიტი",
+    testingMode: "სატესტო რეჟიმი: ყველა ფასიანი ფუნქცია დროებით უფასოა.",
     newToday: "+{n} ახალი პასუხი დღეს",
     declinedCount: "{n} ვერ მოდის",
     deadlineUntil: "პასუხები {date}-მდე",

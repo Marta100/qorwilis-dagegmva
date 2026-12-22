@@ -1,5 +1,5 @@
 import { Bell } from "lucide-react";
-import { PLANS } from "@/lib/config";
+import { planFeatures, TEST_UNLOCK_ALL_FEATURES } from "@/lib/config";
 import { loadHostEvent } from "@/lib/host";
 import { getI18n } from "@/lib/i18n/server";
 import { ProLock } from "@/components/pro-lock";
@@ -20,7 +20,7 @@ export default async function RemindersPage({ params }: PageProps<"/dashboard/[e
       ))}
     </ul>
   );
-  if (!PLANS[event.plan].pro)
+  if (!planFeatures(event.plan).pro)
     return (
       <ProLock eventId={eventId} title={r.title} text={r.lockedText} icon={<Bell aria-hidden className="size-9" strokeWidth={1.5} />}>
         <div className="pointer-events-none select-none opacity-60 blur-[1px]">{list}</div>
@@ -30,7 +30,7 @@ export default async function RemindersPage({ params }: PageProps<"/dashboard/[e
     <section className="rounded-2xl border bg-card p-6 shadow-sm">
       <div className="flex items-center gap-2">
         <h2 className="text-xl font-semibold">{r.title}</h2>
-        <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-gold-foreground">{t.common.pro}</span>
+        {!TEST_UNLOCK_ALL_FEATURES && <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-gold-foreground">{t.common.pro}</span>}
       </div>
       <p className="mt-1 text-sm text-muted-foreground">{r.subtitle}</p>
       {list}

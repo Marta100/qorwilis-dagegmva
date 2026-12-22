@@ -1,5 +1,5 @@
 import { Check, Copy } from "lucide-react";
-import { PLANS, PLATFORM_BANK } from "@/lib/config";
+import { PLANS, PLATFORM_BANK, planFeatures } from "@/lib/config";
 import { loadGuests, loadHostEvent } from "@/lib/host";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
@@ -11,7 +11,7 @@ export default async function PlanPage({ params }: PageProps<"/dashboard/[eventI
   const { eventId } = await params;
   const { event } = await loadHostEvent(eventId);
   const [{ t }, { countedAll }] = await Promise.all([getI18n(), loadGuests(eventId)]);
-  const limit = PLANS[event.plan].limit;
+  const limit = planFeatures(event.plan).limit;
   const ref = `GV-${eventId.slice(-6).toUpperCase()}`;
   const req = event.planRequest;
 

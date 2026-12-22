@@ -27,6 +27,12 @@ export const PLANS: Record<PlanId, { limit: number; pro: boolean; price: number 
 };
 export const PLAN_IDS = Object.keys(PLANS) as PlanId[];
 
+/** Testing mode: every event, free included, gets the top plan's features (album, video, reminders,
+ *  no guest limit). On unless TEST_UNLOCK_ALL_FEATURES=false; set that to restore paid gating.
+ *  Plans and prices stay as they are; only feature checks go through planFeatures(). */
+export const TEST_UNLOCK_ALL_FEATURES = process.env.TEST_UNLOCK_ALL_FEATURES !== "false";
+export const planFeatures = (plan: PlanId) => (TEST_UNLOCK_ALL_FEATURES ? PLANS.unlimited : PLANS[plan]);
+
 /** Vendor listing plans. Basic: the first freeSlots businesses per category are free for 1 year,
  *  then pricePerMonth once a category's free places are taken (shown in the business modal; adjust here). */
 export const LISTING = {

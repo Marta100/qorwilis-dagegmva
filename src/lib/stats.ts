@@ -1,5 +1,5 @@
 // Pure guest statistics and package math. Used on the server and in client components.
-import { KID_GROUPS, NO_SEAT, PLANS, type AgeGroup, type GuestStatus, type PlanId } from "./config";
+import { KID_GROUPS, NO_SEAT, type AgeGroup, type GuestStatus, type PlanId, planFeatures } from "./config";
 import type { PackageSettings, RsvpDoc } from "./data/types";
 
 export type GuestRow = {
@@ -124,7 +124,7 @@ export function calcPackage(stats: GuestStats, p: PackageSettings, employeesOnly
 }
 
 export function planLimit(plan: PlanId) {
-  return PLANS[plan].limit;
+  return planFeatures(plan).limit;
 }
 
 /** Attending people beyond the plan's limit. Every reply stays visible; extras such as Excel export lock instead. */

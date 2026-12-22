@@ -246,6 +246,7 @@ const en: Dict = {
   },
   dash: {
     planUsage: "{n} / {limit} guest limit",
+    testingMode: "Testing mode: all paid features are free for now.",
     newToday: "+{n} new today",
     declinedCount: "{n} declined",
     deadlineUntil: "Replies until {date}",

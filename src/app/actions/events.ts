@@ -21,7 +21,7 @@ import {
   updateRsvp,
 } from "@/lib/dataService";
 import { deleteLocalImage } from "@/lib/upload";
-import { AGE_GROUPS, BANKS, ageGroupsFor, EVENT_TYPES, GUEST_STATUSES, PLANS, PLAN_IDS, TEMPLATES, type PlanId } from "@/lib/config";
+import { AGE_GROUPS, BANKS, ageGroupsFor, EVENT_TYPES, GUEST_STATUSES, PLAN_IDS, TEMPLATES, type PlanId, planFeatures } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 import { IBAN_RE, isHardNameError, normalizeIban, normalizeName, validateMemberName } from "@/lib/validation";
 import type { EventDoc, PackageSettings } from "@/lib/data/types";
@@ -160,7 +160,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
     coverUrl: d.coverUrl || undefined,
     coverCrop,
     // Video is a paid-plan feature.
-    videoUrl: PLANS[event.plan].pro ? d.videoUrl || undefined : event.videoUrl,
+    videoUrl: planFeatures(event.plan).pro ? d.videoUrl || undefined : event.videoUrl,
     rsvpDeadline: d.rsvpDeadline ? tbilisi(d.rsvpDeadline, "23:59") : undefined,
     timeline,
     adultsOnly: wedding && !!d.adultsOnly,

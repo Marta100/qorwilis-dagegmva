@@ -3,7 +3,7 @@ import assert from "node:assert";
 import { formatEventDate, normTime } from "../src/lib/event-utils";
 import { validateFullName, validateMemberName } from "../src/lib/validation";
 import { calcPackage, dropAnswered, flattenGuests, guestStats, overLimit } from "../src/lib/stats";
-import { ageGroupsFor, pkgUnder6 } from "../src/lib/config";
+import { ageGroupsFor, pkgUnder6, planFeatures, PLANS, TEST_UNLOCK_ALL_FEATURES } from "../src/lib/config";
 import { normFacebook, normInstagram, normWebsite } from "../src/lib/vendor-links";
 
 assert.deepStrictEqual(formatEventDate("2027-06-12T11:00:00.000Z", "ka"), { date: "შაბათი, 12 ივნისი, 2027", time: "15:00" });
@@ -105,5 +105,11 @@ assert.equal(normFacebook("https://evil.com/facebook.com"), null);
 assert.equal(normInstagram("@gvewvie.ge"), "gvewvie.ge");
 assert.equal(normInstagram("https://www.instagram.com/gvewvie/"), "gvewvie");
 assert.equal(normInstagram("bad handle!"), null);
+
+// Testing mode unlocks every plan's features; flag off restores the real plan. Prices never change.
+assert.equal(planFeatures("free").pro, TEST_UNLOCK_ALL_FEATURES);
+assert.equal(planFeatures("free").limit, TEST_UNLOCK_ALL_FEATURES ? Infinity : 30);
+assert.equal(PLANS.free.price, 0);
+assert.equal(PLANS.free.pro, false);
 
 console.log("checks ok");

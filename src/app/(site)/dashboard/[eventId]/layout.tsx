@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Star } from "lucide-react";
-import { EVENT_ICONS, PLANS } from "@/lib/config";
+import { EVENT_ICONS, planFeatures, TEST_UNLOCK_ALL_FEATURES } from "@/lib/config";
 import { loadGuests, loadHostEvent, loadHostEvents } from "@/lib/host";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
@@ -20,8 +20,8 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
   const { session, event } = await loadHostEvent(eventId);
   const [{ t, locale }, events] = await Promise.all([getI18n(), loadHostEvents(session.userId)]);
   const base = `/dashboard/${eventId}`;
-  const pro = PLANS[event.plan].pro;
-  const limit = PLANS[event.plan].limit;
+  const pro = planFeatures(event.plan).pro;
+  const limit = planFeatures(event.plan).limit;
   const { countedAll } = await loadGuests(eventId);
   const tabs: Tab[] = [
     { href: base, label: t.dash.tabs.guests, icon: "guests" },
@@ -32,7 +32,7 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
     { href: `${base}/budget`, label: t.dash.tabs.budget, icon: "budget" },
     { href: `${base}/checklist`, label: t.dash.tabs.checklist, icon: "checklist" },
     { href: `${base}/album`, label: t.dash.tabs.album, icon: "album", pro: !pro },
-    { href: `${base}/reminders`, label: t.dash.tabs.reminders, icon: "reminders", pro: true },
+    { href: `${base}/reminders`, label: t.dash.tabs.reminders, icon: "reminders", pro: !TEST_UNLOCK_ALL_FEATURES },
     { href: `${base}/plan`, label: t.dash.tabs.plan, icon: "plan" },
   ];
   const { date, time } = formatEventDate(event.date, locale);
@@ -48,6 +48,7 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
           {EVENT_ICONS[event.type]} {t.eventTypes[event.type]} · <span className="capitalize">{date}</span> · {time}
         </p>
         <h1 className="mt-1 text-3xl font-semibold md:text-4xl">{event.title}</h1>
+        {TEST_UNLOCK_ALL_FEATURES && <p className="mt-2 text-sm text-muted-foreground">{t.dash.testingMode}</p>}
       </header>
       <TabNav tabs={tabs} />
       <div>{children}</div>

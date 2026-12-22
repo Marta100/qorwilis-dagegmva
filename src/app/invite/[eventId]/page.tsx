@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Ornament } from "@/components/ornament";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BRAND, LOCALES, PLANS, ageGroupsFor } from "@/lib/config";
+import { BRAND, LOCALES, ageGroupsFor, planFeatures } from "@/lib/config";
 import { getEvent, isId } from "@/lib/dataService";
 import { fmt, formatDate } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
@@ -34,7 +34,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
 
   const { date, time } = formatEventDate(e.date, locale);
   const map = mapLink(e);
-  const pro = PLANS[e.plan].pro;
+  const pro = planFeatures(e.plan).pro;
   const video = pro ? youtubeId(e.videoUrl) : null;
   const clip = pro && !video && e.videoUrl && isOwnVideoUrl(e.videoUrl) ? videoSrc(e.videoUrl) : null;
   // eslint-disable-next-line react-hooks/purity -- server component, rendered per request

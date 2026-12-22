@@ -1,6 +1,6 @@
 import Link from "next/link";
 import QRCode from "qrcode";
-import { PLANS } from "@/lib/config";
+import { planFeatures } from "@/lib/config";
 import { loadHostEvent } from "@/lib/host";
 import { getI18n } from "@/lib/i18n/server";
 import { DEFAULT_COVER_CROP, realCover, toInputs } from "@/lib/event-utils";
@@ -35,7 +35,7 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
       <EventDetailsForm
         key={e._id}
         eventId={e._id}
-        pro={PLANS[e.plan].pro}
+        pro={planFeatures(e.plan).pro}
         inviteUrl={inviteUrl}
         share={<ShareBox url={inviteUrl} title={e.title} qr={qr} />}
         initial={{

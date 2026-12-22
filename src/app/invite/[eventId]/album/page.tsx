@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PLANS } from "@/lib/config";
+import { planFeatures } from "@/lib/config";
 import { getEvent, isId, listPhotos } from "@/lib/dataService";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
@@ -14,7 +14,7 @@ export default async function GuestAlbumPage({ params }: PageProps<"/invite/[eve
   if (!isId(eventId)) notFound();
   const [{ t }, e] = await Promise.all([getI18n(), getEvent(eventId)]);
   if (!e) notFound();
-  const pro = PLANS[e.plan].pro;
+  const pro = planFeatures(e.plan).pro;
   const photos = pro ? await listPhotos(eventId) : [];
 
   return (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Download, Lock } from "lucide-react";
-import { PLANS, ageGroupsFor } from "@/lib/config";
+import { ageGroupsFor, planFeatures } from "@/lib/config";
 import { loadGuests, loadHostEvent } from "@/lib/host";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
@@ -14,13 +14,13 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/[even
   const { eventId } = await params;
   const { event } = await loadHostEvent(eventId);
   const [{ t }, { rows, over, stats, countedAll }] = await Promise.all([getI18n(), loadGuests(eventId)]);
-  const limit = PLANS[event.plan].limit;
+  const limit = planFeatures(event.plan).limit;
   const left = Number.isFinite(limit) ? limit - countedAll : Infinity;
 
   return (
     <div className="space-y-6">
       <KpiCards stats={stats} t={t} wedding={event.type === "wedding"} eventId={eventId} expected={event.expectedGuests} corporate={event.type === "corporate"} />
-      <PlanPicker eventId={eventId} value={event.expectedGuests} plan={event.plan} />
+      <PlanPicker eventId={eventId} value={event.expectedGuests} plan={event.plan} limit={limit} />
 
       {over > 0 ? (
         <div className="flex flex-col gap-3 rounded-2xl border-2 border-gold bg-amber-soft p-4 sm:flex-row sm:items-center">
