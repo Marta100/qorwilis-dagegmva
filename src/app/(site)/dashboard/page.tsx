@@ -3,7 +3,7 @@ import { Heart, Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { EVENT_ICONS } from "@/lib/config";
 import { requireRole } from "@/lib/auth";
-import { getUser, listRsvps } from "@/lib/dataService";
+import { listRsvps } from "@/lib/dataService";
 import { loadHostEvents } from "@/lib/host";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
@@ -16,9 +16,7 @@ export const metadata = { title: "ჩემი ღონისძიებებ
 
 export default async function DashboardPage() {
   const s = await requireRole("host");
-  const [{ t, locale }, events, user] = await Promise.all([getI18n(), loadHostEvents(s.userId), getUser(s.userId)]);
-  // Profile from the store (MongoDB in production); the session's name is the fallback, then the email's local part.
-  const greetName = user?.name?.trim() || s.name?.trim() || user?.email?.split("@")[0] || "";
+  const [{ t, locale }, events] = await Promise.all([getI18n(), loadHostEvents(s.userId)]);
   // eslint-disable-next-line react-hooks/purity -- server component, rendered per request
   const now = Date.now();
   const counts = await Promise.all(
@@ -37,10 +35,7 @@ export default async function DashboardPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0 max-w-full">
-          {greetName && <p className="mb-1 max-w-[18rem] truncate text-sm text-muted-foreground sm:max-w-md" title={greetName}>{fmt(t.dash.hello, { name: greetName })}</p>}
-          <h1 className="text-3xl font-semibold md:text-4xl">{t.dash.title}</h1>
-        </div>
+        <h1 className="text-3xl font-semibold md:text-4xl">{t.dash.title}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/dashboard/favorites" className="flex h-11 items-center gap-1.5 px-2 text-sm font-medium text-primary hover:underline"><Heart aria-hidden className="size-4" /> {t.dash.favorites}</Link>
           {events.length > 0 && (

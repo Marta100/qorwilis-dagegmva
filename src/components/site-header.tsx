@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { BRAND, LOCALES } from "@/lib/config";
 import { getSession } from "@/lib/auth";
+import { getUser } from "@/lib/dataService";
+import { fmt } from "@/lib/i18n";
 import { homeFor } from "@/lib/jwt";
 import { getI18n } from "@/lib/i18n/server";
 import { logout, setLanguage } from "@/app/actions/auth";
@@ -24,6 +26,9 @@ export function Logo({ className }: { className?: string }) {
 
 export async function SiteHeader() {
   const [{ t, locale }, session] = await Promise.all([getI18n(), getSession()]);
+  // Profile from the store (MongoDB in production); then the session's name, then the email's local part.
+  const user = session && session.role !== "admin" ? await getUser(session.userId) : null;
+  const greetName = session ? user?.name?.trim() || session.name.trim() || user?.email?.split("@")[0] || "" : "";
   const panelLabel =
     session?.role === "admin" ? t.nav.admin : session?.role === "vendor" ? t.nav.vendorPanel : t.nav.dashboard;
   const links = (cls: string) => (
@@ -57,6 +62,12 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur print:hidden">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 md:gap-4">
         <Logo />
+        {/* basis-0 + min-w-0: only takes leftover room and truncates, so it never pushes the buttons. Hidden md–lg, where the nav fills the row. */}
+        {greetName ? (
+          <p title={greetName} className="min-w-0 max-w-[14rem] flex-1 basis-0 truncate text-sm text-muted-foreground md:hidden xl:block xl:max-w-[16rem]">
+            {fmt(t.dash.hello, { name: greetName })}
+          </p>
+        ) : null}
         <nav className="hidden items-center gap-1 text-sm md:flex">{links("flex h-11 items-center rounded-full px-3 hover:text-primary")}</nav>
         <div className="ml-auto flex min-w-0 items-center gap-2">
           {languageSwitch("hidden md:flex")}
