@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 export function MobileMenu({ label, children }: { label: string; children: React.ReactNode }) {
   const ref = useAutoClose();
   return (
-    <details ref={ref} className="group relative md:hidden">
+    <details ref={ref} className="group relative lg:hidden">
       <summary
         aria-label={label}
         className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full border bg-card text-muted-foreground [&::-webkit-details-marker]:hidden"

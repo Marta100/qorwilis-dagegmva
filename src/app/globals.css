@@ -59,31 +59,31 @@
 }
 
 :root {
-  /* Sand & Stone: one editorial theme. Warm sand ground, cream cards, stone-charcoal ink and buttons,
-     champagne-gold hairlines, plum for headings. Invitation templates (.tpl-*) keep their own colours.
-     sage-* stays for success, terracotta-* (burgundy) for warnings and declines. */
-  --background: #f4eee3;
-  --foreground: #2a2622;
-  --card: #fbf8f2;
-  --card-foreground: #2a2622;
-  --popover: #fdfaf5;
-  --popover-foreground: #2a2622;
-  --primary: #3b3530;
-  --primary-foreground: #f8f3ea;
-  --secondary: #e4d9c8;
-  --secondary-foreground: #2a2622;
-  --muted: #e6ddcf;
-  --muted-foreground: #5c534a;
-  --accent: #e2d5c1;
-  --accent-foreground: #2a2622;
+  /* Editorial Sand & Stone: sand/linen/ivory paper, charcoal ink, champagne-gold hairlines,
+     deep burgundy for primary actions and headings. Invitation templates (.tpl-*) keep their own colours.
+     sage-* stays for success, terracotta-* for warnings and declines. */
+  --background: #f6f3ec;
+  --foreground: #212421;
+  --card: #faf8f4;
+  --card-foreground: #212421;
+  --popover: #faf8f4;
+  --popover-foreground: #212421;
+  --primary: #5d1a29;
+  --primary-foreground: #faf8f4;
+  --secondary: #efece4;
+  --secondary-foreground: #212421;
+  --muted: #efece4;
+  --muted-foreground: #5a5752;
+  --accent: #ece4d4;
+  --accent-foreground: #212421;
   --destructive: oklch(0.5 0.17 28);
-  --destructive-foreground: #f8f3ea;
-  --border: #d5c7b0;
-  --input: #8c7d67;
-  --ring: #8a6b38;
-  --gold: #c4a468;
-  --gold-foreground: #2a2622;
-  --champagne: #eadcc3;
+  --destructive-foreground: #faf8f4;
+  --border: #e0d3b8;
+  --input: #8f8167;
+  --ring: #9b7d45;
+  --gold: #c8a86c;
+  --gold-foreground: #212421;
+  --champagne: #efe3cb;
   --sage: #2f6b5a;
   --sage-soft: #dfe8df;
   /* Sage dark enough to read as text on sage-soft. */
@@ -91,21 +91,21 @@
   --terracotta: #6e2438;
   --terracotta-soft: #f2e1e0;
   --amber-soft: #f1e3c4;
-  --chart-1: #3b3530;
+  --chart-1: #5d1a29;
   --chart-2: #b8955a;
-  --chart-3: #6e2438;
+  --chart-3: #3b3530;
   --chart-4: #c9a2a0;
   --chart-5: #8c7d67;
   --radius: 0.9rem;
-  --sidebar: #efe7da;
-  --sidebar-foreground: #2a2622;
-  --sidebar-primary: #3b3530;
-  --sidebar-primary-foreground: #f8f3ea;
-  --sidebar-accent: #e2d5c1;
-  --sidebar-accent-foreground: #2a2622;
-  --sidebar-border: #d5c7b0;
-  --sidebar-ring: #8a6b38;
-  --heading: #4b2537;
+  --sidebar: #efece4;
+  --sidebar-foreground: #212421;
+  --sidebar-primary: #5d1a29;
+  --sidebar-primary-foreground: #faf8f4;
+  --sidebar-accent: #ece4d4;
+  --sidebar-accent-foreground: #212421;
+  --sidebar-border: #e0d3b8;
+  --sidebar-ring: #9b7d45;
+  --heading: #4a1521;
 }
 
 @layer base {
@@ -134,7 +134,7 @@
   h1, h2, h3, .font-heading {
     font-family: var(--font-heading);
   }
-  /* Page titles in royal emerald (ivory in dark mode); utility colours on the element still win. */
+  /* Page titles in deep burgundy; utility colours on the element still win. */
   h1 { color: var(--heading); }
   /* Long Georgian words leave single words on the last line; balance headings, tidy paragraphs. */
   h1, h2, h3 { text-wrap: balance; }

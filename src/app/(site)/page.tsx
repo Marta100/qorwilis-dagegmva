@@ -7,7 +7,7 @@ import { featuredVendors, listCategories } from "@/lib/dataService";
 import { buttonVariants } from "@/components/ui/button";
 import { VendorCard } from "@/components/vendor-card";
 import { BusinessButton } from "@/components/business-modal";
-import { EventCards, HomeHero } from "@/components/home-hero";
+import { EventCards, HomeHero, HomeStrip } from "@/components/home-hero";
 import { getSession } from "@/lib/auth";
 
 export default async function Home() {
@@ -19,6 +19,7 @@ export default async function Home() {
       {/* Signed-in hosts go straight to creating an event. */}
       <HomeHero t={t} href={createHref} />
       <EventCards t={t} href={createHref} />
+      <HomeStrip t={t} href={createHref} />
 
       {/* Categories */}
       <section className="mx-auto max-w-6xl px-4 py-16">
@@ -116,12 +117,12 @@ export default async function Home() {
 
       {/* For business */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#5a2c40] to-[#3b1d2a] p-8 text-white md:flex-row md:items-center md:p-10">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#5d1a29] to-[#4a1521] p-8 text-white md:flex-row md:items-center md:p-10">
           <div>
             <h2 className="text-2xl font-semibold md:text-3xl">{h.businessTitle}</h2>
             <p className="mt-2 max-w-2xl text-white/95">{h.businessText}</p>
           </div>
-          <BusinessButton className="min-h-11 whitespace-normal rounded-full bg-white px-6 py-2 text-center font-medium text-[#3b1d2a] shadow hover:bg-white/90">
+          <BusinessButton className="min-h-11 whitespace-normal rounded-full bg-white px-6 py-2 text-center font-medium text-[#4a1521] shadow hover:bg-white/90">
             {t.business.title}
           </BusinessButton>
         </div>

@@ -1,23 +1,47 @@
 import Link from "next/link";
-import { ArrowRight, Cross, Gem, PenLine } from "lucide-react";
+import { ArrowRight, Briefcase, Cake, CalendarDays, Cross, Gem, Gift, Headset, ListChecks, Mail, PenLine, Users, Wallet } from "lucide-react";
 import { Envelope } from "@/components/envelope";
 import type { Dict } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const GOLD = "#c4a468";
-const LINE = "#d6c4a0";
+const GOLD = "#c8a86c";
 
-/** Botanical gold sprig for the hero frame's corners (drawn for top-left). */
-function CornerSprig({ className }: { className?: string }) {
+/** Botanical gold sprig, drawn for a top-left corner. */
+export function CornerSprig({ className }: { className?: string }) {
   return (
-    <svg aria-hidden viewBox="0 0 90 90" className={cn("absolute size-16 lg:size-[5.25rem]", className)} fill="none" stroke={GOLD} strokeWidth="1" strokeLinecap="round">
+    <svg aria-hidden viewBox="0 0 90 90" className={cn("pointer-events-none absolute", className)} fill="none" stroke={GOLD} strokeWidth="1.1" strokeLinecap="round">
       <path d="M6 84C12 54 32 26 78 8" />
-      <path d="M20 60c-8-6-10-14-8-20M34 40c-2-9 1-16 6-20" />
       {[[18, 62, -60], [26, 50, 20], [36, 38, -70], [46, 30, 10], [58, 22, -80], [68, 14, 0]].map(([x, y, r]) => (
         <path key={x} d="M0 0c4-8 12-11 18-9-4 8-11 11-18 9Z" transform={`translate(${x} ${y}) rotate(${r})`} />
       ))}
-      <circle cx="82" cy="6" r="2.2" />
-      <circle cx="10" cy="72" r="1.4" />
+    </svg>
+  );
+}
+
+/** Horizontal leaf sprig used as a divider ornament. */
+function Sprig({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 80 20" className={cn("h-4 w-16 shrink-0", className)} fill="none" stroke={GOLD} strokeWidth="1" strokeLinecap="round">
+      <path d="M2 10h76" />
+      {[14, 28, 42, 56].map((x) => (
+        <g key={x}>
+          <path d={`M${x} 10c3-6 9-8 13-7-3 6-8 8-13 7Z`} />
+          <path d={`M${x} 10c3 6 9 8 13 7-3-6-8-8-13-7Z`} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** Tall leafy branch for the left edges of the hero and CTA banner: gold leaves with a few wine ones. */
+function Branch({ className }: { className?: string }) {
+  const leaves = [[30, 250, -30, GOLD], [42, 222, 40, "#8a3a45"], [34, 196, -40, GOLD], [50, 170, 30, GOLD], [40, 146, -45, "#b88a6e"], [56, 120, 25, GOLD], [46, 96, -40, GOLD], [62, 72, 30, "#8a3a45"], [54, 50, -35, GOLD], [68, 28, 20, GOLD]] as const;
+  return (
+    <svg aria-hidden viewBox="0 0 100 280" className={cn("pointer-events-none absolute", className)} fill="none">
+      <path d="M20 278C30 200 40 120 74 10" stroke="#b8955a" strokeWidth="1.2" />
+      {leaves.map(([x, y, r, c]) => (
+        <path key={y} d="M0 0c6-12 20-17 30-14-6 12-19 17-30 14Z" transform={`translate(${x} ${y}) rotate(${r})`} fill={c} fillOpacity="0.55" stroke={c} strokeWidth="0.6" />
+      ))}
     </svg>
   );
 }
@@ -93,36 +117,27 @@ function Flutes({ className }: { className?: string }) {
   );
 }
 
-/** Home hero: double gold frame, copy and CTAs on the left, a collage of invitations on the right. */
+
+/** Home hero: editorial headline and burgundy CTA on the left, a collage of invitations on the right. */
 export function HomeHero({ t, href }: { t: Dict; href: string }) {
   const h = t.home;
   const c = h.collage;
   const [w1, ...rest] = c.confirmed.split(" ");
   return (
-    <section className="relative overflow-hidden border-b border-[#e3d8c6] bg-[#f5f0e6]">
-      {/* Soft paper panel behind the collage. */}
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] bg-[#ede6da] [clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)] lg:block" />
-      {/* Double hairline frame with botanical corners. */}
-      <div aria-hidden className="pointer-events-none absolute inset-3 border lg:inset-[18px]" style={{ borderColor: LINE }} />
-      <div aria-hidden className="pointer-events-none absolute inset-[18px] border lg:inset-[26px]" style={{ borderColor: LINE }} />
-      <CornerSprig className="left-1 top-1 lg:left-4 lg:top-3" />
-      <CornerSprig className="bottom-1 left-1 -scale-y-100 lg:bottom-3 lg:left-4" />
-      <CornerSprig className="right-1 top-1 -scale-x-100 lg:right-4 lg:top-3" />
-
-      <div className="relative mx-auto grid max-w-[65rem] items-center gap-8 px-8 pt-14 lg:h-[26rem] lg:grid-cols-[minmax(0,31rem)_1fr] lg:px-0 lg:pt-0">
-        <div className="relative z-10 lg:pr-6">
-          <h1 className="font-sans text-[2.1rem] font-light leading-[1.25] text-[#2a2622] lg:text-[2.3rem]">{h.heroTitle}</h1>
-          <p className="mt-5 max-w-[26rem] text-base leading-[1.45] text-[#3a342e]">{h.heroText}</p>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Link href={href} className="inline-flex h-11 items-center justify-center rounded-md bg-[#c4a468] px-5 text-[15px] text-[#2b2115] shadow-[0_6px_14px_rgb(150_115_55/0.28)] transition hover:bg-[#b8955a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:h-10">
-              {h.ctaInvite}
-            </Link>
-            <Link href="/vendors" className="inline-flex h-11 items-center justify-center rounded-md border border-[#cdbb9c] bg-[#faf7f1] px-5 text-[15px] text-[#2a2622] transition hover:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:h-10">
-              {h.ctaVendors}
-            </Link>
+    <section className="relative overflow-hidden border-b border-[#e6dac4] bg-[linear-gradient(100deg,#f7f2e9,#f4eee3_55%,#efe5d5)]">
+      <Branch className="-left-3 top-4 hidden h-[88%] w-24 md:block" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-5 pb-8 pt-10 md:pl-20 lg:h-[26rem] lg:grid-cols-[minmax(0,31rem)_1fr] lg:gap-8 lg:py-0 xl:pl-14">
+        <div className="relative z-10">
+          <h1 className="text-[2rem] font-medium leading-[1.22] text-[#4a1521] sm:text-[2.4rem] lg:text-[2.3rem] xl:text-[2.45rem]">{h.heroTitle}</h1>
+          <p className="mt-5 max-w-[30rem] text-[17px] leading-relaxed text-[#3a3935]">{h.heroText}</p>
+          <Link href={href} className="mt-8 inline-flex h-12 items-center gap-2.5 rounded-full bg-[#5d1a29] px-7 text-[15px] font-medium text-[#faf8f4] shadow-[0_8px_18px_rgb(74_21_33/0.25)] transition hover:bg-[#4a1521] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+            {h.ctaInvite} <ArrowRight aria-hidden className="size-4" />
+          </Link>
+          <div aria-hidden className="mt-8 hidden items-center gap-2 sm:flex">
+            <span className="h-px w-56 bg-gradient-to-r from-transparent to-[#c8a86c]/70" />
+            <Sprig />
           </div>
         </div>
-
         {/* Collage: decorative, hidden from screen readers; bleeds off the right and bottom edges like the mockup. */}
         <div aria-hidden className="relative h-[19rem] select-none sm:h-[24rem] lg:h-full">
           <div className="@container absolute left-0 top-0 aspect-[648/418] w-[150%] sm:w-[118%] lg:w-[40.5rem]">
@@ -156,7 +171,7 @@ export function HomeHero({ t, href }: { t: Dict; href: string }) {
                 </div>
               </Envelope>
             </div>
-            <div className="absolute left-[18.8%] top-[16.3%] z-10 flex items-center gap-[0.9cqi] rounded-md border border-[#e6dccb] bg-[#fdfbf7] px-[1.3cqi] py-[0.8cqi] shadow-[0_6px_14px_rgb(70_50_30/0.12)]">
+            <div className="absolute right-[67%] top-[16.3%] z-10 whitespace-nowrap flex items-center gap-[0.9cqi] rounded-md border border-[#e6dccb] bg-[#fdfbf7] px-[1.3cqi] py-[0.8cqi] shadow-[0_6px_14px_rgb(70_50_30/0.12)]">
               <span className="font-heading text-[2.6cqi] font-semibold leading-none">27</span>
               <span className="text-[1.25cqi] leading-tight text-[#4a433c]">{w1}{rest.length > 0 && <><br />{rest.join(" ")}</>}</span>
             </div>
@@ -225,77 +240,103 @@ export function HomeHero({ t, href }: { t: Dict; href: string }) {
   );
 }
 
-const CARD_TYPES = ["wedding", "christening", "birthday", "corporate", "other"] as const;
+/** Two interlocked rings. */
+function Rings({ className }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.2">
+      <circle cx="9" cy="13" r="6" />
+      <circle cx="15" cy="13" r="6" />
+    </svg>
+  );
+}
 
-/** Row of event cards under the hero; each starts that kind of invitation. */
+const TYPES = [
+  ["wedding", Rings],
+  ["christening", Cross],
+  ["birthday", Cake],
+  ["engagement", Gem],
+  ["corporate", Briefcase],
+  ["other", Gift],
+] as const;
+
+/** Centered section heading between two gold hairlines with sprigs. */
+function SectionTitle({ title, text, id }: { title: string; text: string; id?: string }) {
+  return (
+    <div className="text-center">
+      <div className="flex items-center justify-center gap-3">
+        <span aria-hidden className="hidden h-px max-w-48 flex-1 bg-gradient-to-r from-transparent to-[#c8a86c]/70 sm:block" />
+        <Sprig className="hidden -scale-x-100 sm:block" />
+        <h2 id={id} className="text-[1.75rem] font-medium leading-tight text-[#4a1521] sm:text-[2rem]">{title}</h2>
+        <Sprig className="hidden sm:block" />
+        <span aria-hidden className="hidden h-px max-w-48 flex-1 bg-gradient-to-l from-transparent to-[#c8a86c]/70 sm:block" />
+      </div>
+      <p className="mt-2 text-[15px] text-[#5a5752]">{text}</p>
+    </div>
+  );
+}
+
+/** "What are you planning?": six event cards, each starts that kind of event. */
 export function EventCards({ t, href }: { t: Dict; href: string }) {
   const h = t.home;
-  const deco: Record<(typeof CARD_TYPES)[number], React.ReactNode> = {
-    wedding: (
-      <>
-        <Floral className="absolute left-3 top-1 w-20 -scale-x-100" />
-        {/* shortcut: drawn stand-in for the mockup's couple photo; swap for a real photo in /public when one exists. */}
-        <span className="absolute -right-3 top-4 h-[7rem] w-[4rem] rotate-[5deg] bg-white p-1 pb-4 shadow-[0_6px_14px_rgb(70_50_30/0.2)]">
-          <span className="flex size-full items-center justify-center bg-gradient-to-b from-[#dfe3e2] via-[#b9a891] to-[#6f6250]">
-            <Gem className="size-5 text-white/90" strokeWidth={1.2} />
-          </span>
-        </span>
-      </>
-    ),
-    christening: (
-      <svg aria-hidden viewBox="0 0 170 70" className="absolute inset-x-3 top-1" fill="none">
-        <path d="M10 70C10 26 44 6 85 6s75 20 75 64" stroke={LINE} strokeWidth="1" />
-        <g transform="translate(124 0)"><Olive className="h-12 w-12" /></g>
-      </svg>
-    ),
-    birthday: (
-      <>
-        <svg aria-hidden viewBox="0 0 170 70" className="absolute inset-x-3 top-1" fill="none" stroke={GOLD} strokeWidth="0.9" strokeLinecap="round">
-          <path d="M72 30v22M66 52h12" />
-          <path d="M72 16c4 5 4 9 0 12-4-3-4-7 0-12Z" />
-          {[[50, 30], [94, 22], [60, 14], [88, 44]].map(([x, y]) => <path key={x} d={`M${x} ${y - 3}v6M${x - 3} ${y}h6`} />)}
-        </svg>
-        <Floral className="absolute right-1 top-1 w-20" />
-      </>
-    ),
-    corporate: (
-      <svg aria-hidden viewBox="0 0 160 100" preserveAspectRatio="none" className="absolute inset-2 size-[calc(100%-1rem)]" fill="none" stroke={GOLD} strokeWidth="0.8">
-        <path d="M8 0H152L160 8V92L152 100H8L0 92V8Z" />
-        <path d="M14 6H146L154 14V86L146 94H14L6 86V14Z" opacity="0.55" />
-      </svg>
-    ),
-    other: <Floral className="absolute right-1 top-1 w-24" color="#caa48f" />,
-  };
   return (
-    <section className="mx-auto max-w-[65rem] px-4 py-8 lg:px-0">
-      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-        {CARD_TYPES.map((type) => {
-          const [title, sub] = h.cards[type];
-          const dark = type === "corporate";
-          const open = type === "corporate" || type === "other";
-          return (
-            <div
-              key={type}
-              className={cn(
-                "relative flex flex-col overflow-hidden rounded-lg border px-4 pb-4 pt-[4.25rem] shadow-[0_6px_16px_rgb(70_50_30/0.07)]",
-                dark ? "border-[#2b2826] bg-[#2d2b29] text-[#f2e8d5]" : type === "other" ? "border-[#ecdcd3] bg-[#f4e7e0]" : "border-[#ece4d7] bg-[#fcf9f4]",
-              )}
+    <section id="events" aria-labelledby="events-title" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-12">
+      <SectionTitle id="events-title" title={h.eventsTitle} text={h.eventsText} />
+      <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
+        {TYPES.map(([type, Icon], i) => (
+          <li key={type}>
+            <Link
+              href={href}
+              className="group relative flex h-full flex-col items-center overflow-hidden rounded-2xl border border-[#e3d4b6] bg-[#faf8f4] px-3 pb-4 pt-7 text-center shadow-[0_8px_22px_rgb(74_21_33/0.06)] transition duration-300 hover:-translate-y-1 hover:border-[#c8a86c] hover:shadow-[0_14px_28px_rgb(74_21_33/0.11)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {deco[type]}
-              <h2 className="relative whitespace-nowrap font-sans text-base font-medium leading-tight">{title}</h2>
-              <p className={cn("relative mt-1 text-xs lg:whitespace-nowrap lg:text-[11.5px]", dark ? "text-[#d9ccb4]" : "text-[#5c534a]")}>{sub}</p>
-              <Link
-                href={href}
-                className={cn(
-                  "relative mt-3.5 inline-flex h-8 w-fit items-center gap-1.5 rounded-[4px] border px-3 text-[13px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  dark ? "border-[#4a4540] bg-[#45413d] text-[#f2e8d5] hover:border-gold" : "border-[#d8cbb5] bg-white/60 text-[#2a2622] hover:border-gold",
-                )}
-              >
-                {open ? h.cardOpen : h.cardCta} <ArrowRight aria-hidden className="size-3.5" />
-              </Link>
-            </div>
+              <CornerSprig className="left-1.5 top-1.5 size-11 opacity-80" />
+              {i >= 4 && <CornerSprig className="bottom-1.5 right-1.5 size-11 rotate-180 opacity-80" />}
+              <Icon className="size-11 text-[#9b7d45]" strokeWidth={1.2} />
+              <span className="mt-4 flex min-h-[2.75rem] flex-col justify-center text-[15px] font-medium leading-snug text-[#212421]">
+                {h.cards[type]}
+                {type === "corporate" && <span className="text-xs font-normal text-[#5a5752]">{h.corporateSub}</span>}
+              </span>
+              <span aria-hidden className="mt-3 flex size-9 items-center justify-center rounded-full border border-[#d9c7a3] text-[#4a1521] transition group-hover:border-[#5d1a29] group-hover:bg-[#5d1a29] group-hover:text-[#faf8f4]">
+                <ArrowRight className="size-4" />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const STRIP_ICONS = [CalendarDays, Users, Wallet, ListChecks, Mail, Headset];
+
+/** Benefits strip and the closing CTA banner. */
+export function HomeStrip({ t, href }: { t: Dict; href: string }) {
+  const h = t.home;
+  return (
+    <section className="mx-auto max-w-6xl px-4 pt-10">
+      <ul className="grid grid-cols-2 gap-y-4 border-y border-[#e6dac4] py-5 sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-[#e0d3b8]">
+        {h.strip.map((label, i) => {
+          const Icon = STRIP_ICONS[i];
+          return (
+            <li key={label} className="flex items-center justify-center gap-2 px-2 text-[13px] text-[#3a3935] lg:whitespace-nowrap lg:text-[12.5px]">
+              <Icon aria-hidden className="size-6 shrink-0 text-[#9b7d45]" strokeWidth={1.2} />
+              {label}
+            </li>
           );
         })}
+      </ul>
+
+      <div className="relative mt-10 overflow-hidden rounded-2xl border border-[#dccaa6] bg-[linear-gradient(90deg,#f0e4d2,#f7f1e7_50%,#f0e4d2)] px-6 py-9 shadow-[0_10px_26px_rgb(74_21_33/0.07)] md:px-28">
+        <Branch className="-left-2 -top-6 hidden h-48 w-20 rotate-[-30deg] md:block" />
+        <Branch className="-right-2 -top-6 hidden h-48 w-20 rotate-[30deg] -scale-x-100 md:block" />
+        <div className="relative flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
+          <div>
+            <h2 className="text-[1.6rem] font-medium leading-tight text-[#4a1521] md:text-[1.85rem]">{h.ctaTitle}</h2>
+            <p className="mt-2 text-[15px] text-[#3a3935]">{h.ctaText}</p>
+          </div>
+          <Link href={href} className="inline-flex h-12 shrink-0 items-center gap-2.5 rounded-full bg-[#5d1a29] px-7 text-[15px] font-medium text-[#faf8f4] shadow-[0_8px_18px_rgb(74_21_33/0.25)] transition hover:bg-[#4a1521] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+            {h.ctaButton} <ArrowRight aria-hidden className="size-4" />
+          </Link>
+        </div>
       </div>
     </section>
   );
