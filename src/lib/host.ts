@@ -1,16 +1,16 @@
 import "server-only";
 import { cache } from "react";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { requireRole } from "./auth";
 import { getOwnedEvent, isId, listEvents, listRsvps } from "./dataService";
 import { dropAnswered, flattenGuests, guestStats, overLimit, seated } from "./stats";
 
-/** Signed-in host's event (404 if it isn't theirs). Cached per request so layout and page share it. */
+/** Signed-in host's event; a deleted or someone else's event goes back to the events list. Cached per request so layout and page share it. */
 export const loadHostEvent = cache(async (eventId: string) => {
   const s = await requireRole("host");
-  if (!isId(eventId)) notFound();
+  if (!isId(eventId)) redirect("/dashboard");
   const event = await getOwnedEvent(s.userId, eventId);
-  if (!event) notFound();
+  if (!event) redirect("/dashboard");
   return { session: s, event };
 });
 
