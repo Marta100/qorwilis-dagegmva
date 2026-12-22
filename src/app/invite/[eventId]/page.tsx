@@ -63,10 +63,11 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
             <CoverImage src={realCover(e.coverUrl)!} crop={e.coverCrop} className="aspect-[16/10] w-full" imgClassName="dark:brightness-[.8]" />
           )}
           <div className="p-3">
-            <div className="tpl-frame rounded-[1.5rem] px-6 py-8 text-center">
+            <div className="tpl-frame @container rounded-[1.5rem] px-6 py-8 text-center">
               <p className={cn("text-sm tpl-accent", wedding && "wedding-greeting text-base")}>{t.eventTypes[e.type]} · {t.invite.invited}</p>
               {/* At a wedding the couple's names lead and the title only repeats them; other events lead with the title. */}
-              <h1 className={cn("tpl-heading mt-4 text-balance text-4xl leading-tight sm:text-5xl", wedding && "wedding-names text-5xl sm:text-6xl")}>{e.type === "wedding" && e.hosts ? <WeddingNames text={e.hosts} /> : e.title}</h1>
+              {/* Non-wedding titles scale with the card width (cqi) so a long word like „საახალწლო" fits whole: wraps only between words. */}
+              <h1 className={cn("tpl-heading mt-4 text-balance leading-tight", wedding ? "wedding-names text-5xl sm:text-6xl" : "text-[clamp(1.375rem,10cqi,3rem)] break-normal hyphens-none")}>{e.type === "wedding" && e.hosts ? <WeddingNames text={e.hosts} /> : e.title}</h1>
               {e.type !== "wedding" && e.hosts && <p className="mt-2 text-lg opacity-80">{e.hosts}</p>}
               <Ornament template={e.template} className="my-6" />
               <div className="grid gap-4 text-sm sm:grid-cols-2">

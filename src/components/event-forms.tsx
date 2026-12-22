@@ -291,9 +291,9 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
         <div>
           <p className="mb-1.5 text-sm font-medium">{e.livePreview}</p>
           <div className={cn(`tpl-${template}`, "rounded-2xl p-3")} aria-live="polite">
-            <div className="tpl-frame rounded-xl bg-card/85 px-5 py-6 text-center">
+            <div className="tpl-frame @container rounded-xl bg-card/85 px-5 py-6 text-center">
               <p className={cn("text-sm tpl-accent", type === "wedding" && "wedding-greeting text-base")}>{t.eventTypes[type]} · {t.invite.invited}</p>
-              <p className={cn("tpl-heading mt-2 text-balance text-3xl leading-tight", type === "wedding" && "wedding-names text-4xl")}>
+              <p className={cn("tpl-heading mt-2 text-balance leading-tight", type === "wedding" ? "wedding-names text-4xl" : "text-[clamp(1.25rem,9cqi,1.875rem)] break-normal hyphens-none")}>
                 {type === "wedding" && hosts ? <WeddingNames text={hosts} /> : title || e.title}
               </p>
               <Ornament template={template} className="my-4" />
