@@ -61,6 +61,7 @@ export const pkgUnder6 = (type: string) => type === "christening" || type === "e
 /** Age choices offered for an event. Adults-only weddings offer none: everyone is an adult.
  *  pkgUnder6 types use the wedding set too (see guestStats). */
 export function ageGroupsFor(type: string, adultsOnly?: boolean): AgeGroup[] {
+  if (type === "corporate") return ["adult"]; // employees only, no age choice
   if (type !== "wedding" && !pkgUnder6(type)) return ["adult", "child0_3", "child4_10", "teen11"];
   return adultsOnly ? ["adult"] : ["adult", "teen11", "child6_10", "under6"];
 }

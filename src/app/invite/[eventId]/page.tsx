@@ -1,4 +1,4 @@
-import { CalendarPlus, Copy, Images, PiggyBank } from "lucide-react";
+import { Banknote, CalendarPlus, Copy, Images, PiggyBank } from "lucide-react";
 import type { Metadata } from "next";
 import { Ornament } from "@/components/ornament";
 import Link from "next/link";
@@ -153,12 +153,38 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
             <p className="mb-5 mt-1 text-center text-sm opacity-70">{fmt(t.invite.deadline, { date: formatDate(e.rsvpDeadline, locale) })}</p>
           )}
           <div className="mt-4">
-            <RsvpForm eventId={e._id} closed={closed} ageGroups={ageGroupsFor(e.type, e.adultsOnly)} under6Note={wedding && !adultsOnly} />
+            <RsvpForm eventId={e._id} closed={closed} ageGroups={ageGroupsFor(e.type, e.adultsOnly)} under6Note={wedding && !adultsOnly} solo={e.type === "corporate"} />
           </div>
         </section>
 
+        {/* Corporate: employee fee (when employees pay), with the account if given */}
+        {e.type === "corporate" && e.gift.enabled && !!e.gift.fee && (
+          <section className="rounded-[2rem] border-2 border-gold/50 bg-gradient-to-br from-champagne to-card p-6 text-center shadow-lg">
+            <Banknote aria-hidden className="mx-auto size-10 tpl-accent" strokeWidth={1.5} />
+            <h2 className="mt-2 font-heading text-2xl font-semibold">{t.invite.corpFeeTitle}</h2>
+            <p className="mt-2 text-3xl font-semibold">{fmt(t.invite.corpFeeAmount, { fee: e.gift.fee })}</p>
+            {e.gift.iban && (
+              <>
+                <p className="mx-auto mt-2 max-w-sm text-sm opacity-80">{t.invite.corpFeeText}</p>
+                <div className="mx-auto mt-5 max-w-sm rounded-2xl bg-card p-4 text-left shadow-sm">
+                  <p className="text-sm text-muted-foreground">{t.banks[e.gift.bank]}</p>
+                  <p className="mt-1 flex flex-wrap gap-x-2 font-mono text-base font-semibold">
+                    {e.gift.iban.match(/.{1,4}/g)?.map((g, i) => <span key={i} className="whitespace-nowrap">{g}</span>)}
+                  </p>
+                  {e.gift.holder && (
+                    <p className="mt-1 text-sm">
+                      <span className="text-muted-foreground">{t.invite.holder}:</span> {e.gift.holder}
+                    </p>
+                  )}
+                </div>
+                <CopyButton text={e.gift.iban} label={t.invite.copyIban} icon={<Copy aria-hidden className="size-4" />} toastText={t.invite.ibanCopied} className="mt-4 h-11 px-6" />
+              </>
+            )}
+          </section>
+        )}
+
         {/* Gift fund */}
-        {e.gift.enabled && e.gift.iban && (
+        {e.type !== "corporate" && e.gift.enabled && e.gift.iban && (
           <section className="rounded-[2rem] border-2 border-gold/50 bg-gradient-to-br from-champagne to-card p-6 text-center shadow-lg">
             <PiggyBank aria-hidden className="mx-auto size-10 tpl-accent" strokeWidth={1.5} />
             <h2 className="mt-2 font-heading text-2xl font-semibold">{fundTitle(e, t)}</h2>

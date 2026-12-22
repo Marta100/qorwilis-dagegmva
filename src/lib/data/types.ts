@@ -121,6 +121,8 @@ export interface GiftFund {
   bank: BankId;
   iban: string;
   holder: string;
+  /** Corporate only: fee per employee when employees pay (enabled). Unset/disabled = company covers the full cost. */
+  fee?: number;
 }
 
 /** Cover framing: focus point x/y in % (0–100), zoom 1–3, rotation in 90° steps. */

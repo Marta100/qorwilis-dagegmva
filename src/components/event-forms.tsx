@@ -1,5 +1,5 @@
 "use client";
-import { ImagePlus, PiggyBank, Plus, X } from "lucide-react";
+import { Banknote, ImagePlus, PiggyBank, Plus, X } from "lucide-react";
 import { startTransition, useActionState, useEffect, useState, useTransition } from "react";
 import { createEventAction, deleteEventAction, saveEventDetails } from "@/app/actions/events";
 import { BANKS, EVENT_ICONS, EVENT_TYPES, TEMPLATES, type BankId, type EventType, type TemplateId } from "@/lib/config";
@@ -156,6 +156,7 @@ export type EventFormValues = {
   giftBank: BankId;
   giftIban: string;
   giftHolder: string;
+  giftFee: string;
 };
 
 export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { eventId: string; initial: EventFormValues; pro: boolean; inviteUrl: string; share?: React.ReactNode }) {
@@ -350,14 +351,24 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
       </section>
 
       <section className="space-y-4 rounded-2xl border bg-card p-5">
+        {/* Corporate: who pays (company vs. a fee per employee) instead of a gift fund. */}
         <label className="flex items-center gap-2">
           <input type="checkbox" name="giftEnabled" checked={giftEnabled} onChange={(ev) => setGiftEnabled(ev.target.checked)} className="size-4 accent-[var(--primary)]" />
-          <span className="flex items-center gap-1.5 font-semibold"><PiggyBank aria-hidden className="size-4 text-primary" /> {e.giftEnabled}</span>
+          {type === "corporate"
+            ? <span className="flex items-center gap-1.5 font-semibold"><Banknote aria-hidden className="size-4 text-primary" /> {e.corpPay}</span>
+            : <span className="flex items-center gap-1.5 font-semibold"><PiggyBank aria-hidden className="size-4 text-primary" /> {e.giftEnabled}</span>}
         </label>
+        {type === "corporate" && <p className="-mt-2 text-sm text-muted-foreground">{giftEnabled ? e.corpFeeTitle : e.corpPayHint}</p>}
         <div inert={!giftEnabled} className={cn("grid gap-4 sm:grid-cols-2", !giftEnabled && "opacity-50")}>
+          {type === "corporate" ? (
+            <Field label={e.corpFee}>
+              <Input name="giftFee" type="number" inputMode="decimal" min={1} step="any" defaultValue={initial.giftFee} className="h-11" />
+            </Field>
+          ) : (
           <Field label={e.giftTitle}>
             <Input name="giftTitle" defaultValue={initial.giftTitle} placeholder={type === "wedding" ? e.giftTitlePlaceholderWedding : e.giftTitlePlaceholderOther} maxLength={80} className="h-11" />
           </Field>
+          )}
           <Field label={e.bank}>
             <NativeSelect name="giftBank" defaultValue={initial.giftBank} className="h-11">
               {BANKS.map((b) => <option key={b} value={b}>{t.banks[b]}</option>)}

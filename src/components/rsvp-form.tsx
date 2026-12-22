@@ -31,8 +31,9 @@ type Member = { key: number; name: string; ageGroup: AgeGroup };
 /**
  * ageGroups: the choices this event offers (see ageGroupsFor). A single choice hides the age selects.
  * under6Note: weddings that allow children explain that under-6s need no seat.
+ * solo: corporate invites, one employee per answer (no family members).
  */
-export function RsvpForm({ eventId, closed, ageGroups, under6Note }: { eventId: string; closed: boolean; ageGroups: AgeGroup[]; under6Note?: boolean }) {
+export function RsvpForm({ eventId, closed, ageGroups, under6Note, solo }: { eventId: string; closed: boolean; ageGroups: AgeGroup[]; under6Note?: boolean; solo?: boolean }) {
   const { t } = useI18n();
   const toast = useToast();
   const r = t.rsvp;
@@ -210,7 +211,7 @@ export function RsvpForm({ eventId, closed, ageGroups, under6Note }: { eventId: 
           )}
 
           {/* Family members */}
-          <div className="space-y-2">
+          {!solo && <div className="space-y-2">
             {members.length > 0 && <p className="text-sm font-medium">{r.family}</p>}
             {members.map((m, i) => (
               <div key={m.key} className="rounded-2xl border bg-card p-3">
@@ -261,7 +262,7 @@ export function RsvpForm({ eventId, closed, ageGroups, under6Note }: { eventId: 
               <p className="text-center text-xs text-muted-foreground">{fmt(r.maxMembers, { n: MAX_EXTRA_GUESTS })}</p>
             )}
             {under6Note && <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">{r.under6Note}</p>}
-          </div>
+          </div>}
         </>
       )}
 

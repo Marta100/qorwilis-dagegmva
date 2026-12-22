@@ -77,7 +77,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
   // Disabled or unchecked inputs are not sent by the browser: start from empty values.
   const raw = {
     address: "", mapUrl: "", message: "", coverUrl: "", coverCrop: "", videoUrl: "", rsvpDeadline: "", timeline: "[]",
-    giftTitle: "", giftIban: "", giftHolder: "", hosts: "", locationName: "",
+    giftTitle: "", giftIban: "", giftHolder: "", giftFee: "", hosts: "", locationName: "",
     ...Object.fromEntries(formData),
     time: timeField(formData),
   };
@@ -103,6 +103,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
       giftBank: z.enum(BANKS),
       giftIban: z.string().max(40),
       giftHolder: z.string().trim().max(120),
+      giftFee: z.string().trim().max(12),
     })
     .safeParse(raw);
   if (!parsed.success) return { error: t.event.invalidField + " " + (parsed.error.issues[0]?.path.join(".") ?? "") };
@@ -139,6 +140,10 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
 
   const iban = normalizeIban(d.giftIban);
   if (d.giftEnabled && iban && !IBAN_RE.test(iban)) return { error: t.event.ibanInvalid };
+  // Corporate: "employees pay" needs a fee per employee; otherwise the company covers everything.
+  const corporate = event.type === "corporate";
+  const fee = Number(d.giftFee.replace(",", "."));
+  if (corporate && d.giftEnabled && !(fee > 0 && fee <= 100_000)) return { error: t.event.corpFeeRequired };
 
   // The type is fixed after creation; any "type" sent with the form is ignored.
   const wedding = event.type === "wedding";
@@ -159,7 +164,9 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
     rsvpDeadline: d.rsvpDeadline ? tbilisi(d.rsvpDeadline, "23:59") : undefined,
     timeline,
     adultsOnly: wedding && !!d.adultsOnly,
-    gift: { enabled: !!d.giftEnabled, title: d.giftTitle || undefined, bank: d.giftBank, iban, holder: d.giftHolder },
+    gift: corporate
+      ? { enabled: !!d.giftEnabled, bank: d.giftBank, iban, holder: d.giftHolder, fee: d.giftEnabled ? fee : undefined }
+      : { enabled: !!d.giftEnabled, title: d.giftTitle || undefined, bank: d.giftBank, iban, holder: d.giftHolder },
   });
   refresh(eventId);
   revalidatePath(`/invite/${eventId}`);

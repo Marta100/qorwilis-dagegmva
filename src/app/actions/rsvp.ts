@@ -42,11 +42,13 @@ export async function submitRsvp(eventId: string, payload: RsvpPayload): Promise
   // Wedding-style age groups (under 6 / 6-10) are only offered on weddings, christenings and engagements.
   if (!wedding && !pkgUnder6(event.type) && [d.ageGroup, ...d.members.map((m) => m.ageGroup)].some((a) => a === NO_SEAT || a === "child6_10")) return { ok: false, error: "invalid" };
   // Adults-only wedding: the form offers no age choice, so everyone is an adult.
-  const age = (a: AgeGroup): AgeGroup => (wedding && event.adultsOnly ? "adult" : a);
+  // Corporate: one employee per answer, always an adult.
+  const corporate = event.type === "corporate";
+  const age = (a: AgeGroup): AgeGroup => ((wedding && event.adultsOnly) || corporate ? "adult" : a);
 
   // Same checks as the form, repeated on the server.
   const nameError = validateFullName(d.name);
-  const members = d.status === "no" ? [] : d.members;
+  const members = d.status === "no" || corporate ? [] : d.members;
   const memberErrors = members.map((m) => validateMemberName(m.name));
   if (isHardNameError(nameError) || memberErrors.some(isHardNameError)) return { ok: false, error: "invalid", nameError: nameError ?? undefined, memberErrors };
 

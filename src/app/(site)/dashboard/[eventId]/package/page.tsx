@@ -5,5 +5,5 @@ export default async function PackagePage({ params }: PageProps<"/dashboard/[eve
   const { eventId } = await params;
   const { event } = await loadHostEvent(eventId);
   const { stats } = await loadGuests(eventId);
-  return <PackageCalculator key={JSON.stringify(event.package)} eventId={eventId} stats={stats} initial={event.package} birthday={event.type === "birthday"} />;
+  return <PackageCalculator key={JSON.stringify(event.package)} eventId={eventId} stats={stats} initial={event.package} birthday={event.type === "birthday"} corporate={event.type === "corporate"} />;
 }

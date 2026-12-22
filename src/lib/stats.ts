@@ -92,12 +92,14 @@ export type PackageResult = {
 
 export const packageMode = (p: PackageSettings, wedding: boolean) => p.mode ?? (wedding ? "perGuest" : "fixed");
 
-export function calcPackage(stats: GuestStats, p: PackageSettings): PackageResult {
+/** employeesOnly (corporate): every attending person is one employee; no children or kid limits. */
+export function calcPackage(stats: GuestStats, p: PackageSettings, employeesOnly = false): PackageResult {
   const a = stats.ages.yes;
-  const adults = a.adult + a.teen11;
+  if (employeesOnly) p = { ...p, includedKids: 0, extraKid: 0 };
+  const adults = employeesOnly ? stats.byStatus.yes : a.adult + a.teen11;
   // Wedding guests under 6 never take a seat.
   // "0-3 free" is the non-wedding rule; on weddings the no-seat rule already removed them.
-  const kids = a.child0_3 + a.child4_10 + a.child6_10 + a.under6 - stats.pkgNoSeat - (p.babiesFree && !stats.under6Rule ? a.child0_3 : 0);
+  const kids = employeesOnly ? 0 : a.child0_3 + a.child4_10 + a.child6_10 + a.under6 - stats.pkgNoSeat - (p.babiesFree && !stats.under6Rule ? a.child0_3 : 0);
 
   const extraAdults = p.includedAdults > 0 ? Math.max(0, adults - p.includedAdults) : 0;
   const extraKids = p.includedKids > 0 ? Math.max(0, kids - p.includedKids) : 0;

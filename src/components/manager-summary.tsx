@@ -16,7 +16,11 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
   const y: Record<AgeGroup, number> = wedding
     ? { ...stats.ages.yes, under6: stats.ages.yes.under6 + stats.ages.yes.child0_3, child6_10: stats.ages.yes.child6_10 + stats.ages.yes.child4_10, child0_3: 0, child4_10: 0 }
     : stats.ages.yes;
-  const pkg = calcPackage(stats, event.package);
+  // Corporate: employees only (no children), plus who pays.
+  const corporate = event.type === "corporate";
+  const pkg = calcPackage(stats, event.package, corporate);
+  const fee = corporate && event.gift.enabled && event.gift.fee ? event.gift.fee : 0;
+  const collected = fee * stats.byStatus.yes;
   // A package without a price is not set up yet: printing "0 ₾" would mislead the venue.
   const hasPackage = event.package.basePrice > 0;
   const notes = rsvps.filter((r) => r.note && r.status === "yes" && rows.some((x) => x.rsvpId === r._id));
@@ -42,6 +46,12 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
         <h2 className="mb-2 text-base font-semibold text-foreground/85">{s.headcount}</h2>
         {/* Same counting as the guest list and package: teens count as adults; at weddings under-6s take no seat,
             so the cards add up to the seated total and the under-6s are shown beside it, not inside it. */}
+        {corporate ? (
+          <div className="rounded-lg border border-border p-3 text-center">
+            <p className="text-3xl font-bold">{stats.byStatus.yes}</p>
+            <p className="text-sm text-foreground/85">{s.employees}</p>
+          </div>
+        ) : (<>
         <div className="grid grid-cols-3 gap-2">
           {[
             [s.totalPeople, wedding ? stats.counted : stats.byStatus.yes, wedding && y.under6 ? fmt(s.under6Extra, { n: y.under6 }) : ""],
@@ -65,7 +75,22 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
             ))}
           </tbody>
         </table>
+        </>)}
       </section>
+
+      {corporate && (
+        <section className="mt-5">
+          <h2 className="mb-2 text-base font-semibold text-foreground/85">{s.payment}</h2>
+          {fee ? (
+            <>
+              <p>{fmt(s.employeeFee, { fee })}</p>
+              <p className="mt-1">{fmt(s.collected, { n: stats.byStatus.yes, fee, sum: collected })}</p>
+            </>
+          ) : (
+            <p>{s.companyPays}</p>
+          )}
+        </section>
+      )}
 
       {hasPackage && (
         <section className="mt-5">
@@ -74,18 +99,19 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
             {pkg.mode === "kidsCenter" ? (
               <>{t.pkg.modeKidsCenter}: <b>{fmt(t.pkg.kidsFormula, { n: pkg.kids, price: event.package.basePrice })} + {event.package.parentsOrder ?? 0} ₾</b></>
             ) : pkg.mode === "perGuest" ? (
-              <>{t.pkg.modePerGuest}: <b>{fmt(t.pkg.perGuestFormula, { n: pkg.guests, price: event.package.basePrice })}</b></>
+              <>{t.pkg.modePerGuest}: <b>{fmt(corporate ? t.pkg.employeeFormula : t.pkg.perGuestFormula, { n: pkg.guests, price: event.package.basePrice })}</b></>
             ) : (
               <>
                 {t.pkg.fixedFormula}: <b>{event.package.basePrice} ₾ + {pkg.extraCost} ₾</b>
-                {event.package.includedAdults > 0 && <> · {t.pkg.includedAdults}: <b>{event.package.includedAdults}</b></>}
-                {event.package.includedKids > 0 && <> · {t.pkg.includedKids}: <b>{event.package.includedKids}</b></>}
+                {event.package.includedAdults > 0 && <> · {corporate ? t.pkg.includedEmployees : t.pkg.includedAdults}: <b>{event.package.includedAdults}</b></>}
+                {!corporate && event.package.includedKids > 0 && <> · {t.pkg.includedKids}: <b>{event.package.includedKids}</b></>}
               </>
             )}
           </p>
           <p className="mt-1">
             {t.pkg.total}: <b>{pkg.total} ₾</b>
           </p>
+          {fee > 0 && <p className="mt-1">{s.companyShare}: <b>{Math.max(0, pkg.total - collected)} ₾</b></p>}
         </section>
       )}
 

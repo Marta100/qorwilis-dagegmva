@@ -41,6 +41,16 @@ assert.equal(calcPackage(guestStats(rows, false), { basePrice: 0, includedAdults
   assert.ok(pkgUnder6("engagement") && pkgUnder6("christening") && !pkgUnder6("wedding") && !pkgUnder6("birthday"));
   assert.equal(calcPackage(guestStats(ch, false), { ...pkg, mode: "perGuest" }).total, 3 * 50); // other types: everyone pays
 }
+// Corporate: one employee per answer, everyone attending counts as an employee (no children, no kid limits).
+{
+  assert.deepStrictEqual(ageGroupsFor("corporate"), ["adult"]);
+  const co = flattenGuests([{ _id: "k1", event: "e", name: "ნინო ბერიძე", ageGroup: "adult", status: "yes", source: "guest", createdAt: at,
+    members: [{ name: "ლუკა", ageGroup: "child4_10" }] }]); // legacy answer with a child
+  const r = calcPackage(guestStats(co, false), { basePrice: 40, includedAdults: 0, includedKids: 1, extraAdult: 0, extraKid: 99, babiesFree: true, mode: "perGuest" }, true);
+  assert.equal(r.adults, 2);
+  assert.equal(r.kids, 0);
+  assert.equal(r.total, 2 * 40);
+}
 // Kids center (birthdays): children × price + parents' order; 0-3 free when babiesFree; no limits.
 {
   const kc = { mode: "kidsCenter" as const, basePrice: 30, parentsOrder: 80, includedAdults: 1, includedKids: 1, extraAdult: 0, extraKid: 0, babiesFree: true };

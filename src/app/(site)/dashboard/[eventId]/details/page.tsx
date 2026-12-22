@@ -60,6 +60,7 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
           giftBank: e.gift.bank,
           giftIban: e.gift.iban,
           giftHolder: e.gift.holder,
+          giftFee: e.gift.fee ? String(e.gift.fee) : "",
         }}
       />
       <div className="flex justify-end border-t pt-5">

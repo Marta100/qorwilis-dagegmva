@@ -12,13 +12,14 @@ import { cn } from "@/lib/utils";
 
 const money = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
-export function PackageCalculator({ eventId, stats, initial, birthday = false }: { eventId: string; stats: GuestStats; initial: PackageSettings; birthday?: boolean }) {
+/** corporate: employees only (no children, kid limits or age toggles); the venue may be a party space. */
+export function PackageCalculator({ eventId, stats, initial, birthday = false, corporate = false }: { eventId: string; stats: GuestStats; initial: PackageSettings; birthday?: boolean; corporate?: boolean }) {
   const { t } = useI18n();
   const toast = useToast();
   const p = t.pkg;
   const [s, setS] = useState(initial);
   const [pending, start] = useTransition();
-  const r = useMemo(() => calcPackage(stats, s), [stats, s]);
+  const r = useMemo(() => calcPackage(stats, s, corporate), [stats, s, corporate]);
   const dirty = JSON.stringify(s) !== JSON.stringify(initial);
 
   const num = (k: keyof PackageSettings, label: string, hint?: string) => (
@@ -65,7 +66,7 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false }:
       <section className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
         <div>
           <h2 className="text-xl font-semibold">{p.title}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{stats.under6Rule ? p.subtitleWedding : p.subtitle}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{corporate ? p.subtitleCorporate : stats.under6Rule ? p.subtitleWedding : p.subtitle}</p>
         </div>
         <fieldset className="space-y-2">
           <legend className="mb-1.5 text-sm font-medium">{p.modeLabel}</legend>
@@ -82,12 +83,12 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false }:
         {num("basePrice", perGuest ? p.perGuestPrice : kidsCenter ? p.perChildPrice : p.basePrice)}
         {kidsCenter && num("parentsOrder", p.parentsOrder, p.parentsOrderHint)}
         {!kidsCenter && <div className="grid grid-cols-2 gap-3">
-          {num("includedAdults", perGuest ? p.maxAdults : p.includedAdults, p.zeroHint)}
-          {num("includedKids", perGuest ? p.maxKids : p.includedKids, p.zeroHint)}
-          {!perGuest && num("extraAdult", p.extraAdult)}
-          {!perGuest && num("extraKid", p.extraKid)}
+          {num("includedAdults", corporate ? (perGuest ? p.maxEmployees : p.includedEmployees) : perGuest ? p.maxAdults : p.includedAdults, p.zeroHint)}
+          {!corporate && num("includedKids", perGuest ? p.maxKids : p.includedKids, p.zeroHint)}
+          {!perGuest && num("extraAdult", corporate ? p.extraEmployee : p.extraAdult)}
+          {!perGuest && !corporate && num("extraKid", p.extraKid)}
         </div>}
-        {!stats.under6Rule && toggle("babiesFree", p.babiesFree)}
+        {!stats.under6Rule && !corporate && toggle("babiesFree", p.babiesFree)}
         {stats.under6Rule && !stats.wedding && <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">{p.under6Rule}</p>}
         <Button
           type="button"
@@ -125,11 +126,14 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false }:
               : p.ok}
         </div>}
 
-        <div className="grid grid-cols-2 gap-3">
-          {[
-            { label: p.adults, used: r.adults, limit: s.includedAdults, extra: r.extraAdults },
-            { label: p.kids, used: r.kids, limit: s.includedKids, extra: r.extraKids },
-          ].map((x) => (
+        <div className={cn("grid gap-3", corporate ? "grid-cols-1" : "grid-cols-2")}>
+          {(corporate
+            ? [{ label: p.employees, used: r.adults, limit: s.includedAdults, extra: r.extraAdults }]
+            : [
+                { label: p.adults, used: r.adults, limit: s.includedAdults, extra: r.extraAdults },
+                { label: p.kids, used: r.kids, limit: s.includedKids, extra: r.extraKids },
+              ]
+          ).map((x) => (
             <div key={x.label} className="rounded-2xl border bg-card p-4 shadow-sm">
               <p className="text-sm text-muted-foreground">{x.label}</p>
               <p className="mt-1 text-3xl font-semibold">
@@ -158,12 +162,12 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false }:
                 <div className="flex justify-between"><dt className="text-muted-foreground">{p.parentsOrderLine}</dt><dd>{money(s.parentsOrder ?? 0)} ₾</dd></div>
               </>
             ) : perGuest ? (
-              <div className="flex justify-between"><dt className="text-muted-foreground">{fmt(p.perGuestFormula, { n: r.guests, price: money(s.basePrice) })}</dt><dd>{money(r.total)} ₾</dd></div>
+              <div className="flex justify-between"><dt className="text-muted-foreground">{fmt(corporate ? p.employeeFormula : p.perGuestFormula, { n: r.guests, price: money(s.basePrice) })}</dt><dd>{money(r.total)} ₾</dd></div>
             ) : (
               <>
                 <div className="flex justify-between"><dt className="text-muted-foreground">{p.basePackage}</dt><dd>{money(s.basePrice)} ₾</dd></div>
                 {r.extraAdults > 0 && (
-                  <div className="flex justify-between"><dt className="text-muted-foreground">{p.adults}: +{r.extraAdults} × {money(s.extraAdult)} ₾</dt><dd>{money(r.extraAdults * s.extraAdult)} ₾</dd></div>
+                  <div className="flex justify-between"><dt className="text-muted-foreground">{corporate ? p.employees : p.adults}: +{r.extraAdults} × {money(s.extraAdult)} ₾</dt><dd>{money(r.extraAdults * s.extraAdult)} ₾</dd></div>
                 )}
                 {r.extraKids > 0 && (
                   <div className="flex justify-between"><dt className="text-muted-foreground">{p.kids}: +{r.extraKids} × {money(s.extraKid)} ₾</dt><dd>{money(r.extraKids * s.extraKid)} ₾</dd></div>
