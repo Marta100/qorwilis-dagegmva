@@ -24,7 +24,10 @@ export function BusinessButton({ className, children }: { className?: string; ch
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col rounded-2xl border bg-background p-5">
             <h3 className="text-lg font-semibold">{b.freeTitle}</h3>
-            <p className="my-2 text-3xl font-semibold text-sage">{b.freePrice}</p>
+            <p className="mt-2 text-3xl font-semibold text-sage">{b.freePrice}</p>
+            <p className="mb-3 mt-1 text-xs text-muted-foreground">
+              {fmt(b.freeNote, { n: LISTING.free.freeSlots, price: LISTING.free.pricePerMonth })} {b.freeNoteAdjust}
+            </p>
             <ul className="mb-5 flex-1 space-y-1.5 text-sm">
               {[b.free1, b.free2, b.free3, b.free4].map((x) => <li key={x} className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-sage-ink" /> {x}</li>)}
             </ul>

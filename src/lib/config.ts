@@ -27,9 +27,10 @@ export const PLANS: Record<PlanId, { limit: number; pro: boolean; price: number 
 };
 export const PLAN_IDS = Object.keys(PLANS) as PlanId[];
 
-/** Vendor listing plans. */
+/** Vendor listing plans. Basic: the first freeSlots businesses per category are free for 1 year,
+ *  then pricePerMonth once a category's free places are taken (shown in the business modal; adjust here). */
 export const LISTING = {
-  free: { price: 0 },
+  free: { price: 0, freeSlots: 10, pricePerMonth: 19 },
   featured: { pricePerMonth: 39 },
 };
 

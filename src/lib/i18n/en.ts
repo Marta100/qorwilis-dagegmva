@@ -199,9 +199,11 @@ const en: Dict = {
   },
   business: {
     title: "List your business",
-    subtitle: "Get bookings from hosts of weddings, birthdays and christenings.",
+    subtitle: "Get bookings from event hosts.",
     freeTitle: "Basic listing",
     freePrice: "Free",
+    freeNote: "The first {n} businesses in each category are free for 1 year. Once those places are taken: {price} ₾ / month.",
+    freeNoteAdjust: "Terms may change.",
     free1: "Profile in the catalog",
     free2: "Gallery and prices",
     free3: "Direct calls, WhatsApp and Viber",
