@@ -13,7 +13,6 @@ import { isOwnVideoUrl } from "@/lib/upload";
 import { RsvpForm } from "@/components/rsvp-form";
 import { WeddingNames } from "@/components/wedding-names";
 import { CoverImage } from "@/components/cover-image";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { CopyButton } from "@/components/copy-button";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -46,7 +45,6 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
     <div className={cn("min-h-screen px-3 py-6 sm:py-10", `tpl-${e.template}`)}>
       <div className="mx-auto max-w-xl space-y-5">
         {!preview && <div className="flex items-center justify-end gap-1">
-        <ThemeToggle className="border-0 bg-transparent" />
         <form action={setLanguage} className="flex gap-1 text-sm">
           {LOCALES.map((l) => (
             <button key={l} name="lang" value={l} aria-pressed={l === locale} className={cn("size-11 rounded-full uppercase", l === locale ? "bg-foreground/80 text-background" : "opacity-75 hover:opacity-100")}>

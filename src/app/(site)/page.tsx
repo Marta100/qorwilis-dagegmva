@@ -1,8 +1,5 @@
 import Link from "next/link";
-import { Check, Mail } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
-import { Ornament } from "@/components/ornament";
-import { WeddingNames } from "@/components/wedding-names";
 import { PLANS, pick } from "@/lib/config";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
@@ -10,66 +7,18 @@ import { featuredVendors, listCategories } from "@/lib/dataService";
 import { buttonVariants } from "@/components/ui/button";
 import { VendorCard } from "@/components/vendor-card";
 import { BusinessButton } from "@/components/business-modal";
+import { EventCards, HomeHero } from "@/components/home-hero";
+import { getSession } from "@/lib/auth";
 
 export default async function Home() {
-  const [{ t, locale }, categories, featured] = await Promise.all([getI18n(), listCategories(), featuredVendors(3)]);
+  const [{ t, locale }, categories, featured, session] = await Promise.all([getI18n(), listCategories(), featuredVendors(3), getSession()]);
   const h = t.home;
+  const createHref = session?.role === "host" ? "/dashboard#create" : "/register";
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b">
-        <div className="pointer-events-none absolute -left-24 -top-24 size-96 rounded-full bg-champagne blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 right-0 size-96 rounded-full bg-sage-soft blur-3xl" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-[1.15fr_1fr] md:py-24">
-          <div>
-            <h1 className="text-4xl font-semibold leading-tight md:text-5xl lg:text-6xl">{h.heroTitle}</h1>
-            <p className="mt-6 max-w-xl text-lg text-muted-foreground">{h.heroText}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/register" className={buttonVariants({ className: "h-12 rounded-full px-7 text-base shadow-md" })}>
-                <Mail aria-hidden className="size-5" /> {h.ctaInvite}
-              </Link>
-              <Link href="/vendors" className={buttonVariants({ variant: "outline", className: "h-12 rounded-full px-7 text-base" })}>
-                {h.ctaVendors}
-              </Link>
-            </div>
-            <p className="mt-5 text-sm font-medium text-primary">{h.eyebrow}</p>
-            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-              <li className="flex items-center gap-1.5"><Check aria-hidden className="size-4 text-sage-ink" /> {fmt(h.freeNote, { n: PLANS.free.limit })}</li>
-              <li className="flex items-center gap-1.5"><Check aria-hidden className="size-4 text-sage-ink" /> {h.trust1}</li>
-              <li className="flex items-center gap-1.5"><Check aria-hidden className="size-4 text-sage-ink" /> {h.trust2}</li>
-            </ul>
-          </div>
-
-          {/* Invitation preview */}
-          <div className="relative mx-auto w-full max-w-sm">
-            <div className="tpl-georgian rounded-3xl p-3 shadow-xl">
-              <div className="tpl-frame rounded-2xl bg-card/80 px-6 py-8 text-center">
-                <p className="text-sm tpl-accent">{t.invite.invited}</p>
-                <p className="tpl-heading wedding-names mt-3 text-4xl"><WeddingNames text="ნინო & გიორგი" /></p>
-                <p className="mt-2 text-sm">12.06 · 15:00 · თელავი</p>
-                <Ornament template="georgian" className="my-4" />
-                <div className="space-y-1 text-left text-xs">
-                  {["13:00 ხელმოწერა", "15:00 ჯვრისწერა", "19:00 ქორწილი"].map((x) => (
-                    <p key={x} className="flex items-center gap-2"><span aria-hidden className="size-1.5 rounded-full bg-[color:var(--tpl-accent)]" />{x}</p>
-                  ))}
-                </div>
-                <div className="mt-5 grid grid-cols-2 gap-1.5 text-xs">
-                  <span className="rounded-full bg-primary py-1.5 text-primary-foreground">{t.rsvp.yes}</span>
-                  <span className="rounded-full border py-1.5">{t.rsvp.no}</span>
-                </div>
-              </div>
-            </div>
-            <div className="absolute -bottom-5 left-2 rounded-2xl sm:-left-6 border bg-card px-4 py-3 text-sm shadow-lg">
-              <p className="font-medium">{h.previewGuest}</p>
-              <p className="text-sage-ink">{h.previewStatus}</p>
-            </div>
-            <div className="absolute -top-4 right-2 rounded-2xl sm:-right-4 border bg-card px-4 py-2 text-center shadow-lg">
-              <p className="text-2xl font-semibold text-primary">27</p>
-              <p className="text-xs text-muted-foreground">{t.kpi.confirmed}</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Signed-in hosts go straight to creating an event. */}
+      <HomeHero t={t} href={createHref} />
+      <EventCards t={t} href={createHref} />
 
       {/* Categories */}
       <section className="mx-auto max-w-6xl px-4 py-16">
@@ -167,12 +116,12 @@ export default async function Home() {
 
       {/* For business */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[color-mix(in_oklch,var(--sage),black_22%)] to-[color-mix(in_oklch,var(--sage),black_35%)] p-8 text-white dark:from-[oklch(0.4_0.07_165)] dark:to-[oklch(0.33_0.06_165)] md:flex-row md:items-center md:p-10">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#5a2c40] to-[#3b1d2a] p-8 text-white md:flex-row md:items-center md:p-10">
           <div>
             <h2 className="text-2xl font-semibold md:text-3xl">{h.businessTitle}</h2>
             <p className="mt-2 max-w-2xl text-white/95">{h.businessText}</p>
           </div>
-          <BusinessButton className="min-h-11 whitespace-normal rounded-full bg-white px-6 py-2 text-center font-medium text-sage-ink shadow dark:bg-card hover:bg-white/90">
+          <BusinessButton className="min-h-11 whitespace-normal rounded-full bg-white px-6 py-2 text-center font-medium text-[#3b1d2a] shadow hover:bg-white/90">
             {t.business.title}
           </BusinessButton>
         </div>

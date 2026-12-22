@@ -25,7 +25,7 @@ export function AccountMenu({ greeting, name, email, label, emailLabel, homeHref
     <details ref={ref} className={cn("relative min-w-0", className)}>
       <summary
         title={label}
-        className="flex h-11 min-w-0 cursor-pointer list-none items-center gap-1 rounded-full px-2 text-sm text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden"
+        className="flex h-9 min-w-0 cursor-pointer list-none items-center gap-1.5 rounded-md border border-[#d8cbb5] bg-[#fbf8f2] px-3 text-sm text-foreground hover:border-gold [&::-webkit-details-marker]:hidden"
       >
         <span className="truncate">{greeting}</span>
         <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg>

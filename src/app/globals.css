@@ -59,100 +59,53 @@
 }
 
 :root {
-  /* Luxury editorial: ivory silk ground, royal emerald for buttons and headings, brushed champagne gold
-     for fine borders and ornaments. Burgundy and blush appear only as status (terracotta-*) and invitation accents.
-     sage-* carries emerald for success. */
-  --background: #faf7f2;
-  --foreground: #1b2a26;
-  --card: #fffdf9;
-  --card-foreground: #1b2a26;
-  --popover: #fffdf9;
-  --popover-foreground: #1b2a26;
-  --primary: #123c35;
-  --primary-foreground: #faf7f2;
-  --secondary: #f3eee4;
-  --secondary-foreground: #123c35;
-  --muted: #f3efe8;
-  --muted-foreground: #5a6560;
-  --accent: #f1e9da;
-  --accent-foreground: #123c35;
-  --destructive: oklch(0.53 0.18 28);
-  --destructive-foreground: #fffdf9;
-  --border: #e6dcc8;
-  --input: #988a70;
-  --ring: #123c35;
-  --gold: #c5a46d;
-  --gold-foreground: #1b2a26;
-  --champagne: #f1e6d2;
+  /* Sand & Stone: one editorial theme. Warm sand ground, cream cards, stone-charcoal ink and buttons,
+     champagne-gold hairlines, plum for headings. Invitation templates (.tpl-*) keep their own colours.
+     sage-* stays for success, terracotta-* (burgundy) for warnings and declines. */
+  --background: #f4eee3;
+  --foreground: #2a2622;
+  --card: #fbf8f2;
+  --card-foreground: #2a2622;
+  --popover: #fdfaf5;
+  --popover-foreground: #2a2622;
+  --primary: #3b3530;
+  --primary-foreground: #f8f3ea;
+  --secondary: #e4d9c8;
+  --secondary-foreground: #2a2622;
+  --muted: #e6ddcf;
+  --muted-foreground: #5c534a;
+  --accent: #e2d5c1;
+  --accent-foreground: #2a2622;
+  --destructive: oklch(0.5 0.17 28);
+  --destructive-foreground: #f8f3ea;
+  --border: #d5c7b0;
+  --input: #8c7d67;
+  --ring: #8a6b38;
+  --gold: #c4a468;
+  --gold-foreground: #2a2622;
+  --champagne: #eadcc3;
   --sage: #2f6b5a;
-  --sage-soft: #e4efe9;
+  --sage-soft: #dfe8df;
   /* Sage dark enough to read as text on sage-soft. */
-  --sage-ink: #123c35;
+  --sage-ink: #1f4a3e;
   --terracotta: #6e2438;
-  --terracotta-soft: #f6e6e7;
-  --amber-soft: #f8edd3;
-  --chart-1: #123c35;
-  --chart-2: #c5a46d;
+  --terracotta-soft: #f2e1e0;
+  --amber-soft: #f1e3c4;
+  --chart-1: #3b3530;
+  --chart-2: #b8955a;
   --chart-3: #6e2438;
-  --chart-4: #d89a9e;
-  --chart-5: #5a6560;
+  --chart-4: #c9a2a0;
+  --chart-5: #8c7d67;
   --radius: 0.9rem;
-  --sidebar: #f6f1e8;
-  --sidebar-foreground: #1b2a26;
-  --sidebar-primary: #123c35;
-  --sidebar-primary-foreground: #faf7f2;
-  --sidebar-accent: #f1e9da;
-  --sidebar-accent-foreground: #123c35;
-  --sidebar-border: #e6dcc8;
-  --sidebar-ring: #123c35;
-  --heading: #123c35;
-}
-
-/* Dark theme: velvety emerald-charcoal, never pure black; ivory text, champagne gold buttons and accents. */
-.dark {
-  color-scheme: dark;
-  --background: #082119;
-  --foreground: #f3eee4;
-  --card: #0d2c21;
-  --card-foreground: #f3eee4;
-  --popover: #113428;
-  --popover-foreground: #f3eee4;
-  --primary: #c5a46d;
-  --primary-foreground: #082119;
-  --secondary: #14392c;
-  --secondary-foreground: #f3eee4;
-  --muted: #113327;
-  --muted-foreground: #b7cbc0;
-  --accent: #1a4434;
-  --accent-foreground: #f3eee4;
-  --destructive: oklch(0.72 0.15 28);
-  --destructive-foreground: #082119;
-  --border: #22503e;
-  --input: #5c8a75;
-  --ring: #c5a46d;
-  --gold: #c5a46d;
-  --gold-foreground: #082119;
-  --champagne: #263a26;
-  --sage: #7fc2a8;
-  --sage-soft: #164636;
-  --sage-ink: #a9dcc6;
-  --terracotta: #d89a9e;
-  --terracotta-soft: #3a2228;
-  --amber-soft: #313320;
-  --chart-1: #7fc2a8;
-  --chart-2: #c5a46d;
-  --chart-3: #d89a9e;
-  --chart-4: #8a5560;
-  --chart-5: #5c8a75;
-  --sidebar: #0d2c21;
-  --sidebar-foreground: #f3eee4;
-  --sidebar-primary: #c5a46d;
-  --sidebar-primary-foreground: #082119;
-  --sidebar-accent: #1a4434;
-  --sidebar-accent-foreground: #f3eee4;
-  --sidebar-border: #22503e;
-  --sidebar-ring: #c5a46d;
-  --heading: #f3eee4;
+  --sidebar: #efe7da;
+  --sidebar-foreground: #2a2622;
+  --sidebar-primary: #3b3530;
+  --sidebar-primary-foreground: #f8f3ea;
+  --sidebar-accent: #e2d5c1;
+  --sidebar-accent-foreground: #2a2622;
+  --sidebar-border: #d5c7b0;
+  --sidebar-ring: #8a6b38;
+  --heading: #4b2537;
 }
 
 @layer base {
@@ -201,6 +154,9 @@
   --tpl-accent: #7a5b2b;
   --tpl-line: #c5a46d;
   --tpl-text: #1b2a26;
+  /* Each template brings its own button colour, so the invitation keeps its mood inside the Sand & Stone site. */
+  --primary: #6b4f24;
+  --primary-foreground: #fbf8f1;
 }
 .tpl-georgian {
   background-color: #f4eee2;
@@ -210,6 +166,8 @@
   --tpl-line: #c5a46d;
   --tpl-text: #1b2a26;
   --tpl-band: #123c35;
+  --primary: #123c35;
+  --primary-foreground: #faf7f2;
   --tpl-corners:
     url(/ornaments/georgian-tl.svg) top left / var(--tpl-corner-size) no-repeat,
     url(/ornaments/georgian-tr.svg) top right / var(--tpl-corner-size) no-repeat,
@@ -224,6 +182,8 @@
   --tpl-accent: #6e2438;
   --tpl-line: #2f6b5a;
   --tpl-text: #1b2a26;
+  --primary: #6e2438;
+  --primary-foreground: #fbf6f2;
   --tpl-corners:
     url(/ornaments/floral-tl.svg) top left / var(--tpl-corner-size) no-repeat,
     url(/ornaments/floral-br.svg) bottom right / var(--tpl-corner-size) no-repeat;
@@ -236,44 +196,8 @@
     oklch(0.985 0.012 90);
   --tpl-accent: oklch(0.58 0.14 40);
   --tpl-text: oklch(0.3 0.04 50);
-}
-/* Dark invitations: deep emerald night versions, accents lifted for contrast. */
-.dark .tpl-classic {
-  background: linear-gradient(180deg, #082119, #0d2c21);
-  --tpl-accent: #d9bd8a;
-  --tpl-line: #c5a46d;
-  --tpl-text: #f3eee4;
-}
-.dark .tpl-georgian {
-  background-color: #082119;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%23C5A46D' fill-opacity='.1'%3E%3Cpath d='M28 17l3.2 11-3.2 11-3.2-11zM17 28l11-3.2 11 3.2-11 3.2z'/%3E%3Ccircle cx='28' cy='28' r='2.2'/%3E%3Cpath d='M0 4l4-4 4 4-4 4zM48 4l4-4 4 4-4 4zM0 52l4-4 4 4-4 4zM48 52l4-4 4 4-4 4z'/%3E%3C/g%3E%3C/svg%3E");
-  --tpl-accent: #d9bd8a;
-  --tpl-line: #c5a46d;
-  --tpl-text: #f3eee4;
-  --tpl-band: #1f4d3a;
-  --tpl-corners:
-    url(/ornaments/georgian-dark-tl.svg) top left / var(--tpl-corner-size) no-repeat,
-    url(/ornaments/georgian-dark-tr.svg) top right / var(--tpl-corner-size) no-repeat,
-    url(/ornaments/georgian-dark-br.svg) bottom right / var(--tpl-corner-size) no-repeat,
-    url(/ornaments/georgian-dark-bl.svg) bottom left / var(--tpl-corner-size) no-repeat;
-}
-.dark .tpl-floral {
-  background:
-    radial-gradient(ellipse at top left, rgb(216 154 158 / 0.16), transparent 55%),
-    radial-gradient(ellipse at bottom right, rgb(127 194 168 / 0.16), transparent 55%),
-    #082119;
-  --tpl-accent: #e7b3b8;
-  --tpl-line: #7fc2a8;
-  --tpl-text: #f3eee4;
-}
-.dark .tpl-kids {
-  background:
-    radial-gradient(circle at 10% 15%, oklch(0.4 0.08 90 / 0.6) 0 40px, transparent 41px),
-    radial-gradient(circle at 90% 25%, oklch(0.38 0.06 200 / 0.6) 0 30px, transparent 31px),
-    radial-gradient(circle at 80% 90%, oklch(0.4 0.07 20 / 0.6) 0 50px, transparent 51px),
-    #0b281e;
-  --tpl-accent: oklch(0.8 0.12 45);
-  --tpl-text: oklch(0.93 0.02 60);
+  --primary: oklch(0.5 0.14 40);
+  --primary-foreground: oklch(0.99 0.01 90);
 }
 /*
  * Each template has its own frame and heading voice, not only a background:
@@ -354,7 +278,5 @@
   @page { margin: 14mm; }
   body * { visibility: hidden; }
   .print-area, .print-area * { visibility: visible; }
-  /* Paper is always light, even when the screen is in dark mode. */
-  .dark .print-area { --card: oklch(1 0 0); --card-foreground: oklch(0.2 0 0); --foreground: oklch(0.2 0 0); --muted-foreground: oklch(0.45 0 0); --border: oklch(0.88 0 0); }
   .print-area { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none !important; border: 0 !important; }
 }
