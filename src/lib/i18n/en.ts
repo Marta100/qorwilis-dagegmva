@@ -249,6 +249,7 @@ const en: Dict = {
     qrDownload: "Download PNG",
     more: "More",
     title: "My events",
+    hello: "Hello, {name}",
     empty: "You don't have any events yet. Create your first one — it's free.",
     newEvent: "+ New event",
     createTitle: "New event",
