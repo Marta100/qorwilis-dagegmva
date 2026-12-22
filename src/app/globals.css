@@ -111,46 +111,46 @@
 /* Dark theme: velvety emerald-charcoal, never pure black; ivory text, champagne gold buttons and accents. */
 .dark {
   color-scheme: dark;
-  --background: #0f1916;
+  --background: #082119;
   --foreground: #f3eee4;
-  --card: #162420;
+  --card: #0d2c21;
   --card-foreground: #f3eee4;
-  --popover: #1b2c27;
+  --popover: #113428;
   --popover-foreground: #f3eee4;
   --primary: #c5a46d;
-  --primary-foreground: #0f1916;
-  --secondary: #1e302a;
+  --primary-foreground: #082119;
+  --secondary: #14392c;
   --secondary-foreground: #f3eee4;
-  --muted: #1a2a25;
-  --muted-foreground: #b6c0ba;
-  --accent: #24372f;
+  --muted: #113327;
+  --muted-foreground: #b7cbc0;
+  --accent: #1a4434;
   --accent-foreground: #f3eee4;
   --destructive: oklch(0.72 0.15 28);
-  --destructive-foreground: #0f1916;
-  --border: #2a3b35;
-  --input: #62746c;
+  --destructive-foreground: #082119;
+  --border: #22503e;
+  --input: #5c8a75;
   --ring: #c5a46d;
   --gold: #c5a46d;
-  --gold-foreground: #0f1916;
-  --champagne: #2c2f26;
+  --gold-foreground: #082119;
+  --champagne: #263a26;
   --sage: #7fc2a8;
-  --sage-soft: #1d3a31;
+  --sage-soft: #164636;
   --sage-ink: #a9dcc6;
   --terracotta: #d89a9e;
-  --terracotta-soft: #3a2027;
-  --amber-soft: #332c1c;
+  --terracotta-soft: #3a2228;
+  --amber-soft: #313320;
   --chart-1: #7fc2a8;
   --chart-2: #c5a46d;
   --chart-3: #d89a9e;
   --chart-4: #8a5560;
-  --chart-5: #62746c;
-  --sidebar: #162420;
+  --chart-5: #5c8a75;
+  --sidebar: #0d2c21;
   --sidebar-foreground: #f3eee4;
   --sidebar-primary: #c5a46d;
-  --sidebar-primary-foreground: #0f1916;
-  --sidebar-accent: #24372f;
+  --sidebar-primary-foreground: #082119;
+  --sidebar-accent: #1a4434;
   --sidebar-accent-foreground: #f3eee4;
-  --sidebar-border: #2a3b35;
+  --sidebar-border: #22503e;
   --sidebar-ring: #c5a46d;
   --heading: #f3eee4;
 }
@@ -237,15 +237,15 @@
   --tpl-accent: oklch(0.58 0.14 40);
   --tpl-text: oklch(0.3 0.04 50);
 }
-/* Dark invitations: emerald-charcoal night versions, accents lifted for contrast. */
+/* Dark invitations: deep emerald night versions, accents lifted for contrast. */
 .dark .tpl-classic {
-  background: linear-gradient(180deg, #0f1916, #142420);
+  background: linear-gradient(180deg, #082119, #0d2c21);
   --tpl-accent: #d9bd8a;
   --tpl-line: #c5a46d;
   --tpl-text: #f3eee4;
 }
 .dark .tpl-georgian {
-  background-color: #0f1916;
+  background-color: #082119;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%23C5A46D' fill-opacity='.1'%3E%3Cpath d='M28 17l3.2 11-3.2 11-3.2-11zM17 28l11-3.2 11 3.2-11 3.2z'/%3E%3Ccircle cx='28' cy='28' r='2.2'/%3E%3Cpath d='M0 4l4-4 4 4-4 4zM48 4l4-4 4 4-4 4zM0 52l4-4 4 4-4 4zM48 52l4-4 4 4-4 4z'/%3E%3C/g%3E%3C/svg%3E");
   --tpl-accent: #d9bd8a;
   --tpl-line: #c5a46d;
@@ -261,7 +261,7 @@
   background:
     radial-gradient(ellipse at top left, rgb(216 154 158 / 0.16), transparent 55%),
     radial-gradient(ellipse at bottom right, rgb(127 194 168 / 0.16), transparent 55%),
-    #0f1916;
+    #082119;
   --tpl-accent: #e7b3b8;
   --tpl-line: #7fc2a8;
   --tpl-text: #f3eee4;
@@ -271,7 +271,7 @@
     radial-gradient(circle at 10% 15%, oklch(0.4 0.08 90 / 0.6) 0 40px, transparent 41px),
     radial-gradient(circle at 90% 25%, oklch(0.38 0.06 200 / 0.6) 0 30px, transparent 31px),
     radial-gradient(circle at 80% 90%, oklch(0.4 0.07 20 / 0.6) 0 50px, transparent 51px),
-    oklch(0.2 0.012 70);
+    #0b281e;
   --tpl-accent: oklch(0.8 0.12 45);
   --tpl-text: oklch(0.93 0.02 60);
 }
