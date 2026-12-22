@@ -445,6 +445,8 @@ const en: Dict = {
     messagePlaceholder: "With love, we invite you…",
     timeline: "Event schedule",
     timelineTime: "Time",
+    hour: "Hour",
+    minute: "Minute",
     timelineTitle: "What's happening",
     timelinePlace: "Where (optional)",
     addTimeline: "+ Add to schedule",

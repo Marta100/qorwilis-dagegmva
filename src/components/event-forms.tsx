@@ -4,7 +4,7 @@ import { startTransition, useActionState, useEffect, useState, useTransition } f
 import { createEventAction, deleteEventAction, saveEventDetails } from "@/app/actions/events";
 import { BANKS, EVENT_ICONS, EVENT_TYPES, TEMPLATES, type BankId, type EventType, type TemplateId } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
-import { DEFAULT_COVER_CROP, formatEventDate, isVideoFile, videoSrc } from "@/lib/event-utils";
+import { DEFAULT_COVER_CROP, formatEventDate, isVideoFile, normTime, videoSrc } from "@/lib/event-utils";
 import type { CoverCrop, TimelineItem } from "@/lib/data/types";
 import { useToast } from "@/components/toast";
 import { Ornament } from "@/components/ornament";
@@ -47,10 +47,48 @@ function DateInput({ defaultValue = "", className, name = "date", required = tru
   );
 }
 
-/** 24-hour time as text: native time inputs show AM/PM on many phones. */
-function TimeInput(props: React.ComponentProps<typeof Input>) {
+const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, "0"));
+
+/**
+ * 24-hour time as hour + minute selects: native time inputs show AM/PM on many phones, and numeric
+ * keyboards on many Androids have no ":" for a typed time. Posts "HH:MM" (or "") under `name`.
+ */
+function TimeInput({ name = "time", value, defaultValue = "", onChange, className, "aria-label": ariaLabel }: {
+  name?: string;
+  value?: string;
+  defaultValue?: string;
+  onChange?: (v: string) => void;
+  className?: string;
+  "aria-label"?: string;
+}) {
   const { t } = useI18n();
-  return <Input name="time" type="text" inputMode="numeric" pattern="[0-2][0-9]:[0-5][0-9]" maxLength={5} placeholder="18:00" aria-label={t.event.time} {...props} />;
+  const [own, setOwn] = useState(defaultValue);
+  const raw = value ?? own;
+  const [h = "", m = ""] = normTime(raw).split(":").filter(Boolean);
+  const set = (hh: string, mm: string) => {
+    const v = hh ? `${hh}:${mm || "00"}` : "";
+    setOwn(v);
+    onChange?.(v);
+  };
+  const label = ariaLabel ?? t.event.time;
+  const cls = "h-full flex-1 px-1.5 text-base tabular-nums";
+  return (
+    <span role="group" aria-label={label} className={cn("flex items-center gap-1", className)}>
+      {/* A saved value that isn't a time (old free text) is kept as is until the host picks one. */}
+      {name && <input type="hidden" name={name} value={normTime(raw) || raw} />}
+      <NativeSelect value={h} onChange={(ev) => set(ev.target.value, m)} aria-label={`${label}: ${t.event.hour}`} className={cls}>
+        <option value="">--</option>
+        {HOURS.map((x) => <option key={x} value={x}>{x}</option>)}
+      </NativeSelect>
+      <span aria-hidden className="font-semibold">:</span>
+      <NativeSelect value={m} disabled={!h} onChange={(ev) => set(h, ev.target.value)} aria-label={`${label}: ${t.event.minute}`} className={cls}>
+        <option value="">--</option>
+        {/* Keep an exact saved minute (e.g. 18:07) selectable. */}
+        {(m && !MINUTES.includes(m) ? [...MINUTES, m].sort() : MINUTES).map((x) => <option key={x} value={x}>{x}</option>)}
+      </NativeSelect>
+    </span>
+  );
 }
 
 export function keepValues(action: (fd: FormData) => void) {
@@ -133,7 +171,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
   const [cover, setCover] = useState(initial.coverUrl);
   const [crop, setCrop] = useState(initial.coverCrop);
   const [video, setVideo] = useState(initial.videoUrl);
-  const [timeline, setTimeline] = useState<(TimelineItem & { key: number })[]>(initial.timeline.map((x, i) => ({ ...x, key: i })));
+  const [timeline, setTimeline] = useState<(TimelineItem & { key: number })[]>(initial.timeline.map((x, i) => ({ ...x, time: normTime(x.time) || x.time, key: i })));
   const [giftEnabled, setGiftEnabled] = useState(initial.giftEnabled);
 
   // Remembers which save result the last edit came after: a later successful save clears it, a failed one keeps it.
@@ -145,7 +183,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
     template !== initial.template ||
     cover !== initial.coverUrl ||
     (["x", "y", "scale", "rotate"] as const).some((k) => crop[k] !== initial.coverCrop[k]) ||
-    JSON.stringify(timeline.map(({ time, title, place }) => [time, title, place || ""])) !== JSON.stringify(initial.timeline.map(({ time, title, place }) => [time, title, place || ""]));
+    JSON.stringify(timeline.map(({ time, title, place }) => [time, title, place || ""])) !== JSON.stringify(initial.timeline.map(({ time, title, place }) => [normTime(time) || time, title, place || ""]));
 
   useEffect(() => {
     if (state?.ok) toast(t.common.saved);
@@ -215,8 +253,8 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
       <section className="space-y-3 rounded-2xl border bg-card p-5">
         <h3 className="font-semibold">{e.timeline}</h3>
         {timeline.map((item) => (
-          <div key={item.key} className="grid grid-cols-[6rem_1fr_auto] gap-2 sm:grid-cols-[6rem_1fr_1fr_auto]">
-            <TimeInput name={undefined} value={item.time} onChange={(ev) => setItem(item.key, "time", ev.target.value)} aria-label={e.timelineTime} className="h-11" />
+          <div key={item.key} className="grid grid-cols-[8rem_1fr_auto] gap-2 sm:grid-cols-[8rem_1fr_1fr_auto]">
+            <TimeInput name="" value={item.time} onChange={(v) => setItem(item.key, "time", v)} aria-label={e.timelineTime} className="h-11" />
             <Input value={item.title} onChange={(ev) => setItem(item.key, "title", ev.target.value)} placeholder={e.timelineTitle} aria-label={e.timelineTitle} maxLength={120} className="h-11" />
             <Input value={item.place ?? ""} onChange={(ev) => setItem(item.key, "place", ev.target.value)} placeholder={e.timelinePlace} aria-label={e.timelinePlace} maxLength={120} className="col-span-2 h-11 sm:col-span-1" />
             <button type="button" onClick={() => setTimeline((tl) => tl.filter((x) => x.key !== item.key))} aria-label={`${t.common.delete}: ${item.title || item.time || e.timeline}`} className="row-start-1 flex min-w-11 items-center justify-center rounded-lg px-2 text-muted-foreground hover:text-destructive sm:row-start-auto [grid-column:3] sm:[grid-column:auto]"><X aria-hidden className="size-4" /></button>

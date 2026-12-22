@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { isOwnVideoUrl } from "@/lib/upload";
-import { youtubeId } from "@/lib/event-utils";
+import { normTime, youtubeId } from "@/lib/event-utils";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { assertRole } from "@/lib/auth";
@@ -43,6 +43,12 @@ function tbilisi(date: string, time = "12:00") {
   return new Date(`${date}T${time || "12:00"}:00+04:00`).toISOString();
 }
 
+/** The posted time as "HH:MM" ("18.00", "1800", "9:30" accepted); anything else is left for the schema to reject. */
+const timeField = (fd: FormData) => {
+  const v = String(fd.get("time") ?? "");
+  return normTime(v) || v.trim();
+};
+
 const optUrl = z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(500)]);
 const optLocalOrUrl = z.union([z.literal(""), z.string().regex(/^\/(files|mock)\/[\w.-]+$/), z.url({ protocol: /^https$/ }).max(500)]);
 
@@ -58,7 +64,7 @@ export async function createEventAction(_: FormState, formData: FormData): Promi
       time: z.string().regex(/^\d{2}:\d{2}$/).or(z.literal("")),
       locationName: z.string().trim().max(160),
     })
-    .safeParse(Object.fromEntries(formData));
+    .safeParse({ ...Object.fromEntries(formData), time: timeField(formData) });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? t.common.error };
   const d = parsed.data;
   const e = await createEvent(s.userId, { type: d.type, title: d.title, hosts: d.hosts, date: tbilisi(d.date, d.time), locationName: d.locationName }, locale);
@@ -71,8 +77,9 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
   // Disabled or unchecked inputs are not sent by the browser: start from empty values.
   const raw = {
     address: "", mapUrl: "", message: "", coverUrl: "", coverCrop: "", videoUrl: "", rsvpDeadline: "", timeline: "[]",
-    giftTitle: "", giftIban: "", giftHolder: "", time: "", hosts: "", locationName: "",
+    giftTitle: "", giftIban: "", giftHolder: "", hosts: "", locationName: "",
     ...Object.fromEntries(formData),
+    time: timeField(formData),
   };
   const parsed = z
     .object({
@@ -107,7 +114,8 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
       .array(z.object({ time: z.string().max(10), title: z.string().trim().max(120), place: z.string().trim().max(120).optional() }))
       .max(20)
       .parse(JSON.parse(d.timeline || "[]"))
-      .filter((i) => i.title);
+      .filter((i) => i.title)
+      .map((i) => ({ ...i, time: normTime(i.time) || i.time }));
   } catch {
     return { error: t.common.error };
   }

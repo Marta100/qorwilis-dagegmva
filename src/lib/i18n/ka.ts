@@ -443,6 +443,8 @@ const ka = {
     messagePlaceholder: "სიყვარულით გეპატიჟებით…",
     timeline: "წვეულების განრიგი",
     timelineTime: "დრო",
+    hour: "საათი",
+    minute: "წუთი",
     timelineTitle: "რა ხდება",
     timelinePlace: "სად (არასავალდებულო)",
     addTimeline: "+ განრიგის დამატება",

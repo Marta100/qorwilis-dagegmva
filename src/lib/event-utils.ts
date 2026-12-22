@@ -33,6 +33,14 @@ export function toInputs(iso: string | undefined) {
   return { date: d.toISOString().slice(0, 10), time: d.toISOString().slice(11, 16) };
 }
 
+/** "18:00", "18.00", "1800", "9:30", "9" → "HH:MM" (24-hour); "" when it isn't a time of day. */
+export function normTime(s: string | undefined) {
+  const m = /^\s*(\d{1,2})(?:\s*[:.h\-\s]\s*(\d{1,2})|(\d{2}))?\s*$/.exec(s ?? "");
+  if (!m) return "";
+  const h = Number(m[1]), min = Number(m[2] ?? m[3] ?? 0);
+  return h < 24 && min < 60 ? `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}` : "";
+}
+
 export function daysUntil(iso: string, now: number) {
   return Math.ceil((new Date(iso).getTime() - now) / 86_400_000);
 }
