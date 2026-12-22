@@ -3,7 +3,7 @@ import assert from "node:assert";
 import { formatEventDate, normTime } from "../src/lib/event-utils";
 import { validateFullName, validateMemberName } from "../src/lib/validation";
 import { calcPackage, dropAnswered, flattenGuests, guestStats, overLimit } from "../src/lib/stats";
-import { ageGroupsFor } from "../src/lib/config";
+import { ageGroupsFor, pkgUnder6 } from "../src/lib/config";
 
 assert.deepStrictEqual(formatEventDate("2027-06-12T11:00:00.000Z", "ka"), { date: "შაბათი, 12 ივნისი, 2027", time: "15:00" });
 // 22:30 UTC is already the next day in Tbilisi.
@@ -38,6 +38,7 @@ assert.equal(calcPackage(guestStats(rows, false), { basePrice: 0, includedAdults
   assert.equal(calcPackage(st, pkg).kids, 1);
   assert.equal(calcPackage(st, { ...pkg, mode: "perGuest" }).total, 2 * 50);
   assert.equal(st.counted, 3);
+  assert.ok(pkgUnder6("engagement") && pkgUnder6("christening") && !pkgUnder6("wedding") && !pkgUnder6("birthday"));
   assert.equal(calcPackage(guestStats(ch, false), { ...pkg, mode: "perGuest" }).total, 3 * 50); // other types: everyone pays
 }
 // Kids center (birthdays): children × price + parents' order; 0-3 free when babiesFree; no limits.

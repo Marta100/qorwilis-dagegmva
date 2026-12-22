@@ -3,7 +3,7 @@ import { fmt, type Dict } from "@/lib/i18n";
 import type { GuestStats } from "@/lib/stats";
 
 export function KpiCards({ stats, t, wedding, eventId, expected }: { stats: GuestStats; t: Dict; wedding?: boolean; eventId?: string; expected?: number }) {
-  // Weddings and christenings use the under 6 / 6-10 age groups.
+  // Weddings, christenings and engagements use the under 6 / 6-10 age groups.
   const under6Ages = wedding || stats.under6Rule;
   const y = stats.ages.yes;
   // With an invited count, pending = invited minus everyone who answered; without it, only guests the host listed as pending.

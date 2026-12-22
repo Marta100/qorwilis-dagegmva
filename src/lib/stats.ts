@@ -46,7 +46,7 @@ export type GuestStats = {
   noSeat: number;
   /** People counted toward the plan limit (attending, minus wedding guests under 6). */
   counted: number;
-  /** Weddings and christenings: attending under-6s take no paid package seat (plan limit unaffected for christenings). */
+  /** Weddings, christenings, engagements: attending under-6s take no paid package seat (plan limit unaffected except on weddings). */
   under6Rule: boolean;
   /** Attending guests under 6 left out of the package's seats and price. */
   pkgNoSeat: number;
@@ -58,7 +58,7 @@ export const isKid = (a: AgeGroup) => KID_GROUPS.includes(a);
 const noSeatAt = (a: AgeGroup, wedding: boolean) => wedding && (a === NO_SEAT || a === "child0_3");
 
 /** wedding: only weddings let under-6s go without a seat; elsewhere (e.g. a wedding later retyped) they count.
- *  christening: under-6s go without a paid package seat only; they still count toward the plan limit. */
+ *  christening: christening/engagement (pkgUnder6): under-6s go without a paid package seat only; they still count toward the plan limit. */
 export function guestStats(rows: GuestRow[], wedding: boolean, christening = false): GuestStats {
   const byStatus = { yes: 0, no: 0, pending: 0 };
   const ages = { yes: zero(), no: zero(), pending: zero() };
@@ -70,7 +70,7 @@ export function guestStats(rows: GuestRow[], wedding: boolean, christening = fal
   const kidsYes = ages.yes.child0_3 + ages.yes.child4_10 + ages.yes.under6 + ages.yes.child6_10;
   const noSeat = wedding ? ages.yes.under6 + ages.yes.child0_3 : 0;
   const under6Rule = wedding || christening;
-  // Legacy christening replies: 0-3 is under 6 (free); 4-10 can't be split, so it stays a paid seat.
+  // Legacy christening/engagement replies: 0-3 is under 6 (free); 4-10 can't be split, so it stays a paid seat.
   const pkgNoSeat = under6Rule ? ages.yes.under6 + ages.yes.child0_3 : 0;
   return { byStatus, ages, adultsYes, kidsYes, wedding, noSeat, counted: byStatus.yes - noSeat, under6Rule, pkgNoSeat };
 }

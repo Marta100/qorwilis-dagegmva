@@ -1,4 +1,4 @@
-import { AGE_GROUPS, BRAND, EVENT_ICONS, NO_SEAT, ageGroupsFor, pick, type AgeGroup, type Locale } from "@/lib/config";
+import { AGE_GROUPS, BRAND, EVENT_ICONS, NO_SEAT, ageGroupsFor, pick, type AgeGroup, type Locale, pkgUnder6 } from "@/lib/config";
 import { listCategories, listRsvps, getVendorsByIds, type EventDoc } from "@/lib/dataService";
 import { fmt, type Dict } from "@/lib/i18n";
 import { formatEventDate, stamp } from "@/lib/event-utils";
@@ -8,9 +8,9 @@ import { calcPackage, dropAnswered, flattenGuests, guestStats } from "@/lib/stat
 export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { event: EventDoc; t: Dict; locale: Locale; heading?: "h1" | "h2" }) {
   const [rsvps, vendors, categories] = await Promise.all([listRsvps(event._id), getVendorsByIds(event.selectedVendors), listCategories()]);
   const rows = flattenGuests(dropAnswered(rsvps));
-  const stats = guestStats(rows, event.type === "wedding", event.type === "christening");
+  const stats = guestStats(rows, event.type === "wedding", pkgUnder6(event.type));
   const wedding = event.type === "wedding";
-  // Under-6 rows are marked "no seat" wherever the package leaves them out (weddings, christenings).
+  // Under-6 rows are marked "no seat" wherever the package leaves them out (weddings, christenings, engagements).
   const noSeatRow = stats.under6Rule;
   // Weddings use one schema: legacy 0-3 guests are under 6 (no seat), legacy 4-10 are seated like 6-10.
   const y: Record<AgeGroup, number> = wedding

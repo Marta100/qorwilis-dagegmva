@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getEvent, getRsvpByDevice, isId, upsertGuestRsvp } from "@/lib/dataService";
-import { AGE_GROUPS, MAX_EXTRA_GUESTS, NO_SEAT, RSVP_STATUSES, type AgeGroup, type RsvpStatus } from "@/lib/config";
+import { AGE_GROUPS, MAX_EXTRA_GUESTS, NO_SEAT, RSVP_STATUSES, pkgUnder6, type AgeGroup, type RsvpStatus } from "@/lib/config";
 import { isHardNameError, normalizeName, validateFullName, validateMemberName, type NameError } from "@/lib/validation";
 
 export type RsvpPayload = {
@@ -39,8 +39,8 @@ export async function submitRsvp(eventId: string, payload: RsvpPayload): Promise
   if (!parsed.success) return { ok: false, error: "invalid" };
   const d = parsed.data;
   const wedding = event.type === "wedding";
-  // Wedding-style age groups (under 6 / 6-10) are only offered on weddings and christenings.
-  if (!wedding && event.type !== "christening" && [d.ageGroup, ...d.members.map((m) => m.ageGroup)].some((a) => a === NO_SEAT || a === "child6_10")) return { ok: false, error: "invalid" };
+  // Wedding-style age groups (under 6 / 6-10) are only offered on weddings, christenings and engagements.
+  if (!wedding && !pkgUnder6(event.type) && [d.ageGroup, ...d.members.map((m) => m.ageGroup)].some((a) => a === NO_SEAT || a === "child6_10")) return { ok: false, error: "invalid" };
   // Adults-only wedding: the form offers no age choice, so everyone is an adult.
   const age = (a: AgeGroup): AgeGroup => (wedding && event.adultsOnly ? "adult" : a);
 

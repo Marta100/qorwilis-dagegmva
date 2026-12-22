@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { requireRole } from "./auth";
+import { pkgUnder6 } from "./config";
 import { getOwnedEvent, isId, listEvents, listRsvps } from "./dataService";
 import { dropAnswered, flattenGuests, guestStats, overLimit, seated } from "./stats";
 
@@ -21,5 +22,5 @@ export const loadGuests = cache(async (eventId: string) => {
   const { event } = await loadHostEvent(eventId);
   const all = flattenGuests(dropAnswered(await listRsvps(eventId)));
   const wedding = event.type === "wedding";
-  return { rows: all, over: overLimit(all, event.plan, wedding), stats: guestStats(all, wedding, event.type === "christening"), countedAll: all.filter((r) => seated(r, wedding)).length };
+  return { rows: all, over: overLimit(all, event.plan, wedding), stats: guestStats(all, wedding, pkgUnder6(event.type)), countedAll: all.filter((r) => seated(r, wedding)).length };
 });
