@@ -45,7 +45,7 @@ export function PlanPicker({ eventId, value, plan }: { eventId: string; value?: 
         {fit && fits && <span className="text-muted-foreground">{fmt(t.guests.planFits, { plan: t.pricing[plan] })}</span>}
         {fit && !fits && (
           <>
-            {t.pricing.recommend} <b className="text-base">{t.pricing[fit]}</b>{" "}
+            <b className="text-base">{fmt(t.guests.planFits, { plan: t.pricing[fit] })}</b>{" "}
             <span className="text-primary">{`${PLANS[fit].price} ₾`}</span>
             <span className="block text-muted-foreground">{Number.isFinite(PLANS[fit].limit) ? fmt(t.pricing.guests, { n: PLANS[fit].limit }) : t.pricing.unlimitedGuests}</span>
             <Link href={`/dashboard/${eventId}/plan`} className={buttonVariants({ size: "sm", className: "mt-2 rounded-full" })}>{t.common.upgrade}</Link>
