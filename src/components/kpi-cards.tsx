@@ -1,5 +1,4 @@
 import { Baby, Check, Hourglass, User, X } from "lucide-react";
-import { InvitedCount } from "@/components/invited-count";
 import { fmt, type Dict } from "@/lib/i18n";
 import type { GuestStats } from "@/lib/stats";
 
@@ -12,7 +11,7 @@ export function KpiCards({ stats, t, wedding, eventId, expected }: { stats: Gues
     { label: t.kpi.declined, value: stats.byStatus.no, sub: t.kpi.people, tone: "bg-terracotta-soft text-terracotta", icon: X },
     ...(wedding && eventId
       ? [{ label: t.kpi.pending, value: pending, sub: expected ? fmt(t.kpi.pendingOf, { n: expected }) : stats.byStatus.pending ? t.kpi.pendingListed : t.kpi.invitedHint,
-          tone: "bg-amber-soft text-foreground", icon: Hourglass, extra: <InvitedCount eventId={eventId} value={expected} /> }]
+          tone: "bg-amber-soft text-foreground", icon: Hourglass }]
       : []),
     { label: t.kpi.adults, value: stats.adultsYes, sub: fmt(t.kpi.teens, { n: y.teen11 }), tone: "bg-champagne text-primary", icon: User },
     { label: t.kpi.kids, value: stats.kidsYes, sub: wedding ? fmt(t.kpi.kidsBreakdownWedding, { a: y.under6 + y.child0_3, b: y.child6_10 + y.child4_10 }) : fmt(t.kpi.kidsBreakdown, { a: y.child0_3, b: y.child4_10 }), tone: "bg-sage-soft text-sage-ink", icon: Baby },

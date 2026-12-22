@@ -6,6 +6,7 @@ import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { AddGuestForm, GuestTable } from "@/components/guest-table";
 import { KpiCards } from "@/components/kpi-cards";
+import { PlanPicker } from "@/components/plan-picker";
 import { buttonVariants } from "@/components/ui/button";
 import { planLabel } from "@/components/pricing-cards";
 
@@ -19,6 +20,7 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/[even
   return (
     <div className="space-y-6">
       <KpiCards stats={stats} t={t} wedding={event.type === "wedding"} eventId={eventId} expected={event.expectedGuests} />
+      <PlanPicker eventId={eventId} value={event.expectedGuests} plan={event.plan} />
 
       {over > 0 ? (
         <div className="flex flex-col gap-3 rounded-2xl border-2 border-gold bg-amber-soft p-4 sm:flex-row sm:items-center">

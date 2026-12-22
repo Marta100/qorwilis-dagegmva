@@ -333,6 +333,7 @@ const en: Dict = {
     member: "Family member",
     export: "Export to Excel",
     limitBanner: "The {plan} plan covers {limit} guests and {n} more have replied. You can still see every reply; upgrade to export to Excel.",
+    planFits: "Your {plan} plan covers this.",
     limitNear: "{n} guests left on the {plan} plan. Guests can still reply after that and you will see every answer; only Excel export locks above the limit.",
     exportLocked: "Excel export needs a bigger plan.",
   },

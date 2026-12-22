@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getI18n } from "@/lib/i18n/server";
 import { PlanBasics, PricingCards } from "@/components/pricing-cards";
-import { PlanPicker } from "@/components/plan-picker";
 import { buttonVariants } from "@/components/ui/button";
 
 export const metadata = { title: "ფასები" };
@@ -13,7 +12,6 @@ export default async function PricingPage() {
       <h1 className="text-center text-4xl font-semibold">{t.pricing.title}</h1>
       <p className="mt-2 text-center text-muted-foreground">{t.pricing.subtitle}</p>
       <p className="mb-8 mt-1 text-center text-sm text-muted-foreground">{t.pricing.countNote}</p>
-      <PlanPicker />
       <PlanBasics t={t} />
       <PricingCards
         t={t}
