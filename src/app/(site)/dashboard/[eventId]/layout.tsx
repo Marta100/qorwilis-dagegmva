@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import QRCode from "qrcode";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { EVENT_ICONS, PLANS } from "@/lib/config";
 import { loadGuests, loadHostEvent, loadHostEvents } from "@/lib/host";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
-import { getOrigin } from "@/lib/origin";
 import { formatEventDate } from "@/lib/event-utils";
-import { EventSwitcher, ShareBox, TabNav, type Tab } from "@/components/dashboard-nav";
+import { EventSwitcher, TabNav, type Tab } from "@/components/dashboard-nav";
 import { planLabel } from "@/components/pricing-cards";
 
 export async function generateMetadata({ params }: LayoutProps<"/dashboard/[eventId]">): Promise<Metadata> {
@@ -20,7 +18,7 @@ export async function generateMetadata({ params }: LayoutProps<"/dashboard/[even
 export default async function EventLayout({ children, params }: LayoutProps<"/dashboard/[eventId]">) {
   const { eventId } = await params;
   const { session, event } = await loadHostEvent(eventId);
-  const [{ t, locale }, events, origin] = await Promise.all([getI18n(), loadHostEvents(session.userId), getOrigin()]);
+  const [{ t, locale }, events] = await Promise.all([getI18n(), loadHostEvents(session.userId)]);
   const base = `/dashboard/${eventId}`;
   const pro = PLANS[event.plan].pro;
   const limit = PLANS[event.plan].limit;
@@ -38,8 +36,6 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
     { href: `${base}/plan`, label: t.dash.tabs.plan, icon: "plan", more: true },
   ];
   const { date, time } = formatEventDate(event.date, locale);
-  const inviteUrl = `${origin}/invite/${eventId}`;
-  const qr = await QRCode.toDataURL(inviteUrl, { width: 480, margin: 1, color: { dark: "#3b2f22", light: "#ffffff" } });
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 px-4 py-8">
@@ -53,9 +49,6 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
         </p>
         <h1 className="mt-1 text-3xl font-semibold md:text-4xl">{event.title}</h1>
       </header>
-      <div className="print:hidden">
-        <ShareBox url={inviteUrl} title={event.title} qr={qr} />
-      </div>
       <TabNav tabs={tabs} moreLabel={t.dash.more} />
       <div>{children}</div>
     </div>

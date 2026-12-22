@@ -1,10 +1,12 @@
 import Link from "next/link";
+import QRCode from "qrcode";
 import { PLANS } from "@/lib/config";
 import { loadHostEvent } from "@/lib/host";
 import { getI18n } from "@/lib/i18n/server";
 import { realCover, toInputs } from "@/lib/event-utils";
 import { getOrigin } from "@/lib/origin";
 import { DeleteEventButton, EventDetailsForm } from "@/components/event-forms";
+import { ShareBox } from "@/components/dashboard-nav";
 
 export default async function DetailsPage({ params, searchParams }: PageProps<"/dashboard/[eventId]/details">) {
   const { eventId } = await params;
@@ -12,6 +14,8 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
   const { event: e } = await loadHostEvent(eventId);
   const [{ t }, origin] = await Promise.all([getI18n(), getOrigin()]);
   const { date, time } = toInputs(e.date);
+  const inviteUrl = `${origin}/invite/${e._id}`;
+  const qr = await QRCode.toDataURL(inviteUrl, { width: 480, margin: 1, color: { dark: "#3b2f22", light: "#ffffff" } });
   return (
     <div className="space-y-5">
       {isNew === "1" && (
@@ -32,7 +36,8 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
         key={e._id}
         eventId={e._id}
         pro={PLANS[e.plan].pro}
-        inviteUrl={`${origin}/invite/${e._id}`}
+        inviteUrl={inviteUrl}
+        share={<ShareBox url={inviteUrl} title={e.title} qr={qr} />}
         initial={{
           type: e.type,
           title: e.title,

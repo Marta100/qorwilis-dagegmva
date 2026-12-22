@@ -116,7 +116,7 @@ export type EventFormValues = {
   giftHolder: string;
 };
 
-export function EventDetailsForm({ eventId, initial, pro, inviteUrl }: { eventId: string; initial: EventFormValues; pro: boolean; inviteUrl: string }) {
+export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { eventId: string; initial: EventFormValues; pro: boolean; inviteUrl: string; share?: React.ReactNode }) {
   const { t } = useI18n();
   const toast = useToast();
   const e = t.event;
@@ -331,7 +331,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl }: { eventId
         <Button type="submit" disabled={pending} className="h-11 rounded-full px-8">{pending ? t.common.saving : t.common.save}</Button>
       </div>
     </form>
-    <GuestPreview url={inviteUrl} reloadKey={state} />
+    <GuestPreview url={inviteUrl} reloadKey={state} share={share} />
     </>
   );
 }
