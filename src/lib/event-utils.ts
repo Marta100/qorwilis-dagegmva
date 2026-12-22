@@ -1,7 +1,7 @@
 import type { Dict } from "./i18n";
 import { DATE_LOCALES } from "./i18n";
 import type { Locale } from "./config";
-import type { EventDoc } from "./data/types";
+import type { CoverCrop, EventDoc } from "./data/types";
 
 /** Gift fund title: custom one, else "honeymoon fund" for weddings and "gift fund" for others. */
 export function fundTitle(e: Pick<EventDoc, "type" | "gift">, t: Dict) {
@@ -71,6 +71,9 @@ export function stamp(iso: string | Date) {
 }
 
 /** Demo events ship a drawn placeholder cover (/mock/event-*.svg); treat it as "no cover yet". */
+/** Matches the old fixed framing (centered, upper third), so covers saved before the framer look the same. */
+export const DEFAULT_COVER_CROP: CoverCrop = { x: 50, y: 30, scale: 1, rotate: 0 };
+
 export const realCover = (url?: string) => (url && !url.startsWith("/mock/event-") ? url : undefined);
 
 /** An uploaded clip (ours or on Cloudinary), as opposed to a YouTube link. */

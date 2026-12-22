@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 import { PLANS } from "@/lib/config";
 import { loadHostEvent } from "@/lib/host";
 import { getI18n } from "@/lib/i18n/server";
-import { realCover, toInputs } from "@/lib/event-utils";
+import { DEFAULT_COVER_CROP, realCover, toInputs } from "@/lib/event-utils";
 import { getOrigin } from "@/lib/origin";
 import { DeleteEventButton, EventDetailsForm } from "@/components/event-forms";
 import { ShareBox } from "@/components/dashboard-nav";
@@ -50,6 +50,7 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
           message: e.message ?? "",
           template: e.template,
           coverUrl: realCover(e.coverUrl) ?? "",
+          coverCrop: e.coverCrop ?? DEFAULT_COVER_CROP,
           videoUrl: e.videoUrl ?? "",
           rsvpDeadline: toInputs(e.rsvpDeadline).date,
           timeline: e.timeline,

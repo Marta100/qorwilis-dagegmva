@@ -70,7 +70,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
   const { t } = await getI18n();
   // Disabled or unchecked inputs are not sent by the browser: start from empty values.
   const raw = {
-    address: "", mapUrl: "", message: "", coverUrl: "", videoUrl: "", rsvpDeadline: "", timeline: "[]",
+    address: "", mapUrl: "", message: "", coverUrl: "", coverCrop: "", videoUrl: "", rsvpDeadline: "", timeline: "[]",
     giftTitle: "", giftIban: "", giftHolder: "", time: "", hosts: "", locationName: "",
     ...Object.fromEntries(formData),
   };
@@ -86,6 +86,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
       message: z.string().trim().max(1500),
       template: z.enum(TEMPLATES),
       coverUrl: optLocalOrUrl,
+      coverCrop: z.string().max(200),
       videoUrl: z.string().max(500),
       rsvpDeadline: z.iso.date().or(z.literal("")),
       timeline: z.string().max(10_000),
@@ -111,6 +112,20 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
     return { error: t.common.error };
   }
 
+  let coverCrop: EventDoc["coverCrop"];
+  try {
+    coverCrop = d.coverUrl && d.coverCrop
+      ? z.object({
+          x: z.number().min(0).max(100),
+          y: z.number().min(0).max(100),
+          scale: z.number().min(1).max(3),
+          rotate: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
+        }).parse(JSON.parse(d.coverCrop))
+      : undefined;
+  } catch {
+    return { error: t.event.invalidField + " coverCrop" };
+  }
+
   // Video: our own upload or a YouTube link, nothing else.
   if (d.videoUrl && !youtubeId(d.videoUrl) && !isOwnVideoUrl(d.videoUrl)) return { error: t.event.videoInvalid };
 
@@ -130,6 +145,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
     // Kids template is not offered for weddings.
     template: wedding && d.template === "kids" ? "classic" : d.template,
     coverUrl: d.coverUrl || undefined,
+    coverCrop,
     // Video is a paid-plan feature.
     videoUrl: PLANS[event.plan].pro ? d.videoUrl || undefined : event.videoUrl,
     rsvpDeadline: d.rsvpDeadline ? tbilisi(d.rsvpDeadline, "23:59") : undefined,

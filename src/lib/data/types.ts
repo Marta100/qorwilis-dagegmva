@@ -121,6 +121,9 @@ export interface GiftFund {
   holder: string;
 }
 
+/** Cover framing: focus point x/y in % (0–100), zoom 1–3, rotation in 90° steps. */
+export type CoverCrop = { x: number; y: number; scale: number; rotate: 0 | 90 | 180 | 270 };
+
 export interface EventDoc {
   _id: string;
   owner: string;
@@ -135,6 +138,8 @@ export interface EventDoc {
   timeline: TimelineItem[];
   template: TemplateId;
   coverUrl?: string;
+  /** How the host framed the cover (see CoverImage). Unset = centered, upper-third focus. */
+  coverCrop?: CoverCrop;
   videoUrl?: string;
   rsvpDeadline?: string;
   gift: GiftFund;

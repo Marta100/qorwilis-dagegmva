@@ -12,6 +12,7 @@ import { formatEventDate, fundTitle, googleCalendarUrl, mapLink, realCover, vide
 import { isOwnVideoUrl } from "@/lib/upload";
 import { RsvpForm } from "@/components/rsvp-form";
 import { WeddingNames } from "@/components/wedding-names";
+import { CoverImage } from "@/components/cover-image";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CopyButton } from "@/components/copy-button";
 import { buttonVariants } from "@/components/ui/button";
@@ -58,9 +59,8 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
         {/* Header card */}
         <section className="overflow-hidden rounded-[2rem] bg-card/85 shadow-xl backdrop-blur">
           {realCover(e.coverUrl) && (
-            // Upper-third focus keeps faces in couple portraits inside the 16:10 crop.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={realCover(e.coverUrl)} alt="" className="aspect-[16/10] w-full object-cover object-[50%_30%] dark:brightness-[.8]" />
+            // Framed by the host in the editor (default: upper-third focus keeps faces inside the 16:10 crop).
+            <CoverImage src={realCover(e.coverUrl)!} crop={e.coverCrop} className="aspect-[16/10] w-full" imgClassName="dark:brightness-[.8]" />
           )}
           <div className="p-3">
             <div className="tpl-frame rounded-[1.5rem] px-6 py-8 text-center">

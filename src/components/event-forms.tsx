@@ -4,13 +4,14 @@ import { startTransition, useActionState, useEffect, useState, useTransition } f
 import { createEventAction, deleteEventAction, saveEventDetails } from "@/app/actions/events";
 import { BANKS, EVENT_ICONS, EVENT_TYPES, TEMPLATES, type BankId, type EventType, type TemplateId } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
-import { formatEventDate, isVideoFile, videoSrc } from "@/lib/event-utils";
-import type { TimelineItem } from "@/lib/data/types";
+import { DEFAULT_COVER_CROP, formatEventDate, isVideoFile, videoSrc } from "@/lib/event-utils";
+import type { CoverCrop, TimelineItem } from "@/lib/data/types";
 import { useToast } from "@/components/toast";
 import { Ornament } from "@/components/ornament";
 import { GuestPreview } from "@/components/guest-preview";
 import { WeddingNames } from "@/components/wedding-names";
 import { ImageUploader } from "@/components/uploader";
+import { CoverFramer } from "@/components/cover-image";
 import { VideoUploader } from "@/components/video-uploader";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
@@ -105,6 +106,7 @@ export type EventFormValues = {
   message: string;
   template: TemplateId;
   coverUrl: string;
+  coverCrop: CoverCrop;
   videoUrl: string;
   rsvpDeadline: string;
   timeline: TimelineItem[];
@@ -129,6 +131,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
   // The playful kids template is for birthdays and other parties, never weddings.
   const templates = TEMPLATES.filter((x) => x !== "kids" || type !== "wedding");
   const [cover, setCover] = useState(initial.coverUrl);
+  const [crop, setCrop] = useState(initial.coverCrop);
   const [video, setVideo] = useState(initial.videoUrl);
   const [timeline, setTimeline] = useState<(TimelineItem & { key: number })[]>(initial.timeline.map((x, i) => ({ ...x, key: i })));
   const [giftEnabled, setGiftEnabled] = useState(initial.giftEnabled);
@@ -141,6 +144,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
     type !== initial.type ||
     template !== initial.template ||
     cover !== initial.coverUrl ||
+    (["x", "y", "scale", "rotate"] as const).some((k) => crop[k] !== initial.coverCrop[k]) ||
     JSON.stringify(timeline.map(({ time, title, place }) => [time, title, place || ""])) !== JSON.stringify(initial.timeline.map(({ time, title, place }) => [time, title, place || ""]));
 
   useEffect(() => {
@@ -174,6 +178,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
     <form onSubmit={keepValues(action)} onChange={() => setEditedAfter(state)} className="space-y-6">
       <input type="hidden" name="template" value={template} />
       <input type="hidden" name="coverUrl" value={cover} />
+      <input type="hidden" name="coverCrop" value={JSON.stringify(crop)} />
       <input type="hidden" name="videoUrl" value={video} />
       <input type="hidden" name="timeline" value={JSON.stringify(timeline.map(({ time, title, place }) => ({ time, title, place: place || undefined })))} />
 
@@ -258,11 +263,10 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
         <Field label={e.cover}>
           {cover ? (
             <div className="space-y-3">
-              {/* Whole photo, uncropped; the invitation's own 16:10 crop shows in the guest preview below. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cover} alt="" className="aspect-[4/3] w-full max-w-md rounded-xl border border-gold/40 bg-champagne/60 object-contain" />
+              {/* Same 16:10 frame and transform as the invitation hero. */}
+              <CoverFramer src={cover} crop={crop} onChange={setCrop} className="max-w-md" />
               <div className="flex flex-wrap items-start gap-2">
-                <ImageUploader onUploaded={setCover} label={e.replaceCover} />
+                <ImageUploader onUploaded={(url) => { setCover(url); setCrop(DEFAULT_COVER_CROP); }} label={e.replaceCover} />
                 <Button type="button" variant="outline" onClick={() => setCover("")}
                   className="border-border text-muted-foreground hover:border-destructive/50 hover:bg-destructive/5 hover:text-destructive">
                   <X aria-hidden className="size-4" /> {e.removeCover}
@@ -274,7 +278,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
               <ImagePlus aria-hidden className="size-8 text-gold" strokeWidth={1.5} />
               <p className="font-heading text-lg">{e.coverEmpty}</p>
               <p className="max-w-xs text-sm text-muted-foreground">{e.coverHint}</p>
-              <ImageUploader onUploaded={setCover} label={e.coverEmpty} className="mt-1" />
+              <ImageUploader onUploaded={(url) => { setCover(url); setCrop(DEFAULT_COVER_CROP); }} label={e.coverEmpty} className="mt-1" />
             </div>
           )}
         </Field>
