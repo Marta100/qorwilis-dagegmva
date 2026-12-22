@@ -258,9 +258,9 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
         <Field label={e.cover}>
           {cover ? (
             <div className="space-y-3">
-              {/* Same crop as the invitation: 16:10, focus on the upper third. */}
+              {/* Whole photo, uncropped; the invitation's own 16:10 crop shows in the guest preview below. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cover} alt="" className="aspect-[16/10] w-full max-w-md rounded-xl border border-gold/40 object-cover object-[50%_30%]" />
+              <img src={cover} alt="" className="aspect-[4/3] w-full max-w-md rounded-xl border border-gold/40 bg-champagne/60 object-contain" />
               <div className="flex flex-wrap items-start gap-2">
                 <ImageUploader onUploaded={setCover} label={e.replaceCover} />
                 <Button type="button" variant="outline" onClick={() => setCover("")}

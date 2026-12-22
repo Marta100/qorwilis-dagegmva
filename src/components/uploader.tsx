@@ -13,17 +13,21 @@ const TARGET_BYTES = 3 * 1024 * 1024;
  */
 async function shrink(file: File, max = 1920): Promise<File | null> {
   if (file.type === "image/gif") return file;
+  const src = URL.createObjectURL(file);
   try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    // An <img> applies the EXIF rotation in every current browser (createImageBitmap's option is ignored by some
+    // Safari versions); naturalWidth/Height and drawImage are then already upright. The re-encoded JPEG has no EXIF.
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
+    canvas.width = Math.round(img.naturalWidth * scale);
+    canvas.height = Math.round(img.naturalHeight * scale);
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = "#fff"; // JPEG has no transparency: keep transparent PNG areas white, not black
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     for (const q of [0.85, 0.75, 0.6]) {
       const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", q));
       if (blob && (blob.size <= TARGET_BYTES || q === 0.6)) return new File([blob], "photo.jpg", { type: "image/jpeg" });
@@ -31,6 +35,8 @@ async function shrink(file: File, max = 1920): Promise<File | null> {
     return null;
   } catch {
     return null;
+  } finally {
+    URL.revokeObjectURL(src);
   }
 }
 
