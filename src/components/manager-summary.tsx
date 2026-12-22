@@ -69,7 +69,9 @@ export async function ManagerSummary({ event, t, locale, heading: H = "h1" }: { 
         <section className="mt-5">
           <h2 className="mb-2 text-base font-semibold text-foreground/85">{s.package}</h2>
           <p>
-            {pkg.mode === "perGuest" ? (
+            {pkg.mode === "kidsCenter" ? (
+              <>{t.pkg.modeKidsCenter}: <b>{fmt(t.pkg.kidsFormula, { n: pkg.kids, price: event.package.basePrice })} + {event.package.parentsOrder ?? 0} ₾</b></>
+            ) : pkg.mode === "perGuest" ? (
               <>{t.pkg.modePerGuest}: <b>{fmt(t.pkg.perGuestFormula, { n: pkg.guests, price: event.package.basePrice })}</b></>
             ) : (
               <>

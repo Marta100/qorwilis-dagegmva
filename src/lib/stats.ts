@@ -72,7 +72,7 @@ export type PackageResult = {
   kids: number;
   extraAdults: number;
   extraKids: number;
-  mode: "perGuest" | "fixed";
+  mode: NonNullable<PackageSettings["mode"]>;
   /** Seated guests charged in perGuest mode (adults + kids). */
   guests: number;
   extraCost: number;
@@ -97,6 +97,10 @@ export function calcPackage(stats: GuestStats, p: PackageSettings): PackageResul
   // fixed: one package price, then extra* for each guest above the included counts.
   const mode = packageMode(p, stats.wedding);
   const guests = adults + kids;
+  // Kids center: every child pays (0-3 free via babiesFree), plus the parents' own order; no package limits.
+  if (mode === "kidsCenter") {
+    return { mode, adults, kids, guests, extraAdults: 0, extraKids: 0, extraCost: 0, total: kids * p.basePrice + (p.parentsOrder ?? 0), spotsLeft: null, level: "ok" };
+  }
   const extraCost = mode === "fixed" ? extraAdults * p.extraAdult + extraKids * p.extraKid : 0;
 
   const lefts = [

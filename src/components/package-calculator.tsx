@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 const money = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
-export function PackageCalculator({ eventId, stats, initial }: { eventId: string; stats: GuestStats; initial: PackageSettings }) {
+export function PackageCalculator({ eventId, stats, initial, birthday = false }: { eventId: string; stats: GuestStats; initial: PackageSettings; birthday?: boolean }) {
   const { t } = useI18n();
   const toast = useToast();
   const p = t.pkg;
@@ -28,7 +28,7 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
         type="number"
         inputMode="decimal"
         min={0}
-        value={String(s[k])}
+        value={String(s[k] ?? 0)}
         onChange={(e) => setS((x) => ({ ...x, [k]: Math.max(0, Number(e.target.value) || 0) }))}
         className="h-11 text-lg"
       />
@@ -52,6 +52,8 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
 
   const mode = packageMode(s, stats.wedding);
   const perGuest = mode === "perGuest";
+  const kidsCenter = mode === "kidsCenter";
+  const modes = birthday ? (["perGuest", "fixed", "kidsCenter"] as const) : (["perGuest", "fixed"] as const);
   const extraPeople = r.extraAdults + r.extraKids;
   // No price yet: show what to fill in, not a green "all fine, 0 ₾".
   const unset = s.basePrice === 0;
@@ -67,23 +69,24 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
         </div>
         <fieldset className="space-y-2">
           <legend className="mb-1.5 text-sm font-medium">{p.modeLabel}</legend>
-          <div className="grid grid-cols-2 gap-1 rounded-xl border bg-background p-1">
-            {(["perGuest", "fixed"] as const).map((m) => (
+          <div className={cn("grid gap-1 rounded-xl border bg-background p-1", modes.length === 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-2")}>
+            {modes.map((m) => (
               <button key={m} type="button" aria-pressed={mode === m} onClick={() => setS((x) => ({ ...x, mode: m }))}
                 className={cn("rounded-lg px-3 py-2 text-sm font-medium transition", mode === m ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted")}>
-                {m === "perGuest" ? p.modePerGuest : p.modeFixed}
+                {m === "perGuest" ? p.modePerGuest : m === "fixed" ? p.modeFixed : p.modeKidsCenter}
               </button>
             ))}
           </div>
-          <p className="text-sm text-muted-foreground">{perGuest ? p.modePerGuestHint : p.modeFixedHint}</p>
+          <p className="text-sm text-muted-foreground">{perGuest ? p.modePerGuestHint : kidsCenter ? p.modeKidsCenterHint : p.modeFixedHint}</p>
         </fieldset>
-        {num("basePrice", perGuest ? p.perGuestPrice : p.basePrice)}
-        <div className="grid grid-cols-2 gap-3">
+        {num("basePrice", perGuest ? p.perGuestPrice : kidsCenter ? p.perChildPrice : p.basePrice)}
+        {kidsCenter && num("parentsOrder", p.parentsOrder, p.parentsOrderHint)}
+        {!kidsCenter && <div className="grid grid-cols-2 gap-3">
           {num("includedAdults", perGuest ? p.maxAdults : p.includedAdults, p.zeroHint)}
           {num("includedKids", perGuest ? p.maxKids : p.includedKids, p.zeroHint)}
           {!perGuest && num("extraAdult", p.extraAdult)}
           {!perGuest && num("extraKid", p.extraKid)}
-        </div>
+        </div>}
         {!stats.wedding && toggle("babiesFree", p.babiesFree)}
         <Button
           type="button"
@@ -101,7 +104,8 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
       </section>
 
       <section className="space-y-4">
-        <div
+        {/* Kids center has no package limits, so there is no limit status to report once a price is set. */}
+        {(unset || !kidsCenter) && <div
           role="status"
           className={cn(
             "rounded-2xl border-2 p-4 text-sm font-medium",
@@ -118,7 +122,7 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
             : r.level === "near"
               ? fmt(p.near, { n: Math.max(0, r.spotsLeft ?? 0) })
               : p.ok}
-        </div>
+        </div>}
 
         <div className="grid grid-cols-2 gap-3">
           {[
@@ -145,9 +149,14 @@ export function PackageCalculator({ eventId, stats, initial }: { eventId: string
 
         {!unset && <div className="rounded-2xl border bg-card p-5 shadow-sm">
           {/* The caption names the formula behind the total, so the number never looks arbitrary. */}
-          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{p.formula}: {perGuest ? p.modePerGuest : p.fixedFormula}</p>
+          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{p.formula}: {perGuest ? p.modePerGuest : kidsCenter ? p.modeKidsCenterHint : p.fixedFormula}</p>
           <dl className="space-y-2 text-sm">
-            {perGuest ? (
+            {kidsCenter ? (
+              <>
+                <div className="flex justify-between"><dt className="text-muted-foreground">{fmt(p.kidsFormula, { n: r.kids, price: money(s.basePrice) })}</dt><dd>{money(r.kids * s.basePrice)} ₾</dd></div>
+                <div className="flex justify-between"><dt className="text-muted-foreground">{p.parentsOrderLine}</dt><dd>{money(s.parentsOrder ?? 0)} ₾</dd></div>
+              </>
+            ) : perGuest ? (
               <div className="flex justify-between"><dt className="text-muted-foreground">{fmt(p.perGuestFormula, { n: r.guests, price: money(s.basePrice) })}</dt><dd>{money(r.total)} ₾</dd></div>
             ) : (
               <>

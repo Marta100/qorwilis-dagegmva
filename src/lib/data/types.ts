@@ -103,8 +103,10 @@ export interface ChecklistItem {
 export interface PackageSettings {
   /** perGuest: basePrice per seated guest; fixed: basePrice for the package + extra* above the included counts.
    *  Unset (older events): perGuest for weddings, fixed otherwise (see packageMode). */
-  mode?: "perGuest" | "fixed";
+  mode?: "perGuest" | "fixed" | "kidsCenter";
+  /** kidsCenter (birthdays only): basePrice per child; parentsOrder is one amount for the parents' coffee, tea, extra dishes. */
   basePrice: number;
+  parentsOrder?: number;
   includedAdults: number;
   includedKids: number;
   extraAdult: number;

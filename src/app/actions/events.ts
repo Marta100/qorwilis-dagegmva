@@ -174,8 +174,9 @@ export async function deleteEventAction(eventId: string) {
 }
 
 const packageSchema = z.object({
-  mode: z.enum(["perGuest", "fixed"]).optional(),
+  mode: z.enum(["perGuest", "fixed", "kidsCenter"]).optional(),
   basePrice: z.number().min(0).max(10_000_000),
+  parentsOrder: z.number().min(0).max(1_000_000).optional(),
   includedAdults: z.number().int().min(0).max(100_000),
   includedKids: z.number().int().min(0).max(100_000),
   extraAdult: z.number().min(0).max(1_000_000),
@@ -184,9 +185,11 @@ const packageSchema = z.object({
 });
 
 export async function savePackage(eventId: string, settings: PackageSettings) {
-  await own(eventId);
+  const { event } = await own(eventId);
   const parsed = packageSchema.safeParse(settings);
   if (!parsed.success) return { ok: false };
+  // The entertainment-center mode is offered for birthdays only.
+  if (parsed.data.mode === "kidsCenter" && event.type !== "birthday") return { ok: false };
   await updateEvent(eventId, { package: parsed.data });
   refresh(eventId);
   return { ok: true };
