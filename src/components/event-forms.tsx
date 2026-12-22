@@ -72,7 +72,8 @@ function TimeInput({ name = "time", value, defaultValue = "", onChange, classNam
     onChange?.(v);
   };
   const label = ariaLabel ?? t.event.time;
-  const cls = "h-full flex-1 px-1.5 text-base tabular-nums";
+  // min-w keeps both digits plus the native arrow visible on narrow phones ("02", never "0").
+  const cls = "h-full min-w-[4.5rem] flex-1 pl-3 pr-2 text-base tabular-nums";
   return (
     <span role="group" aria-label={label} className={cn("flex items-center gap-1", className)}>
       {/* A saved value that isn't a time (old free text) is kept as is until the host picks one. */}
@@ -121,7 +122,8 @@ export function CreateEventForm() {
       </div>
       <Field label={t.event.title}><Input name="title" required placeholder={t.event.titlePlaceholder[type]} className="h-11 bg-card" /></Field>
       <Field label={t.event.hosts}><Input name="hosts" placeholder={t.event.hostsPlaceholder[type]} className="h-11 bg-card" /></Field>
-      <div className="grid grid-cols-[1fr_6rem] gap-2">
+      {/* Stacked on phones so the time selects are never squeezed by the date field. */}
+      <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         <Field label={t.event.date}><DateInput className="h-11 bg-card" /></Field>
         <Field label={t.event.time}><TimeInput defaultValue="18:00" className="h-11 bg-card" /></Field>
       </div>
@@ -253,11 +255,11 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
       <section className="space-y-3 rounded-2xl border bg-card p-5">
         <h3 className="font-semibold">{e.timeline}</h3>
         {timeline.map((item) => (
-          <div key={item.key} className="grid grid-cols-[8rem_1fr_auto] gap-2 sm:grid-cols-[8rem_1fr_1fr_auto]">
-            <TimeInput name="" value={item.time} onChange={(v) => setItem(item.key, "time", v)} aria-label={e.timelineTime} className="h-11" />
-            <Input value={item.title} onChange={(ev) => setItem(item.key, "title", ev.target.value)} placeholder={e.timelineTitle} aria-label={e.timelineTitle} maxLength={120} className="h-11" />
+          <div key={item.key} className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[auto_1fr_1fr_auto]">
+            <TimeInput name="" value={item.time} onChange={(v) => setItem(item.key, "time", v)} aria-label={e.timelineTime} className="h-11 justify-self-start" />
+            <Input value={item.title} onChange={(ev) => setItem(item.key, "title", ev.target.value)} placeholder={e.timelineTitle} aria-label={e.timelineTitle} maxLength={120} className="col-span-2 h-11 sm:col-span-1" />
             <Input value={item.place ?? ""} onChange={(ev) => setItem(item.key, "place", ev.target.value)} placeholder={e.timelinePlace} aria-label={e.timelinePlace} maxLength={120} className="col-span-2 h-11 sm:col-span-1" />
-            <button type="button" onClick={() => setTimeline((tl) => tl.filter((x) => x.key !== item.key))} aria-label={`${t.common.delete}: ${item.title || item.time || e.timeline}`} className="row-start-1 flex min-w-11 items-center justify-center rounded-lg px-2 text-muted-foreground hover:text-destructive sm:row-start-auto [grid-column:3] sm:[grid-column:auto]"><X aria-hidden className="size-4" /></button>
+            <button type="button" onClick={() => setTimeline((tl) => tl.filter((x) => x.key !== item.key))} aria-label={`${t.common.delete}: ${item.title || item.time || e.timeline}`} className="row-start-1 flex min-w-11 items-center justify-center rounded-lg px-2 text-muted-foreground hover:text-destructive sm:row-start-auto [grid-column:2] sm:[grid-column:auto]"><X aria-hidden className="size-4" /></button>
           </div>
         ))}
         {timeline.length < 20 && (
