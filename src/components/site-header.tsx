@@ -9,6 +9,7 @@ import { logout, setLanguage } from "@/app/actions/auth";
 import { buttonVariants } from "@/components/ui/button";
 import { BusinessButton } from "@/components/business-modal";
 import { MobileMenu } from "@/components/mobile-menu";
+import { AccountMenu } from "@/components/account-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -63,10 +64,19 @@ export async function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 md:gap-4">
         <Logo />
         {/* basis-0 + min-w-0: only takes leftover room and truncates, so it never pushes the buttons. Hidden md–lg, where the nav fills the row. */}
-        {greetName ? (
-          <p title={greetName} className="min-w-0 max-w-[14rem] flex-1 basis-0 truncate text-sm text-muted-foreground md:hidden xl:block xl:max-w-[16rem]">
-            {fmt(t.dash.hello, { name: greetName })}
-          </p>
+        {session && greetName ? (
+          <AccountMenu
+            className="max-w-[14rem] flex-1 basis-0 md:hidden xl:block xl:max-w-[16rem]"
+            greeting={fmt(t.dash.hello, { name: greetName })}
+            name={greetName}
+            email={user?.email}
+            label={t.nav.account}
+            emailLabel={t.nav.email}
+            homeHref={homeFor(session.role)}
+            homeLabel={panelLabel}
+            logoutLabel={t.nav.logout}
+            logout={logout}
+          />
         ) : null}
         <nav className="hidden items-center gap-1 text-sm md:flex">{links("flex h-11 items-center rounded-full px-3 hover:text-primary")}</nav>
         <div className="ml-auto flex min-w-0 items-center gap-2">

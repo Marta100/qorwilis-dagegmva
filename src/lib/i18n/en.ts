@@ -6,6 +6,8 @@ const en: Dict = {
     description: "Plan your wedding, birthday or celebration: invitations, RSVP, guest list, gift fund and vendors in one place.",
   },
   nav: {
+    account: "My account",
+    email: "Email",
     darkMode: "Dark mode",
     lightMode: "Light mode",
     vendors: "Vendors",
