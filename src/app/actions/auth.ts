@@ -7,15 +7,11 @@ import { z } from "zod";
 import { createUser, findUserByEmail } from "@/lib/dataService";
 import { isDuplicateKey } from "@/lib/data/mongo";
 import { clearSessionCookie, setSessionCookie } from "@/lib/auth";
-import { homeFor } from "@/lib/jwt";
+import { homeFor, safeNext } from "@/lib/jwt";
 import { getI18n } from "@/lib/i18n/server";
 import { LOCALE_COOKIE, isLocale } from "@/lib/i18n";
 
 export type FormState = { error?: string; ok?: boolean; message?: string; field?: "email" } | undefined;
-
-function safeNext(next: unknown, fallback: string) {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
-}
 
 function sameText(a: string, b: string) {
   const x = Buffer.from(a);

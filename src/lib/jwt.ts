@@ -36,3 +36,9 @@ export async function verifySession(token: string | undefined): Promise<Session 
 export function homeFor(role: SessionRole) {
   return role === "admin" ? "/admin" : role === "vendor" ? "/vendor-panel" : "/dashboard";
 }
+
+/** Only paths on this site. Parsed like a browser would, so "/\\evil.com" can't leave it. */
+export function safeNext(next: unknown, fallback: string) {
+  const base = "http://local";
+  return typeof next === "string" && next.startsWith("/") && URL.canParse(next, base) && new URL(next, base).origin === base ? next : fallback;
+}

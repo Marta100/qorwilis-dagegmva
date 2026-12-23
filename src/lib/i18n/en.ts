@@ -276,6 +276,11 @@ const en: Dict = {
     invalidEmail: "Enter a valid email.",
     passwordMin: "Password must be at least 8 characters.",
     nameRequired: "Enter your name.",
+    google: "Continue with Google",
+    or: "or",
+    googleFailed: "Google sign-in didn't work. Please try again.",
+    googleEmailTaken: "This email is already registered with a password. Log in with your email and password.",
+    googleNew: "You don't have an account with this Google address yet. Choose who you are, then continue with Google.",
   },
   dash: {
     planUsage: "{n} / {limit} guest limit",

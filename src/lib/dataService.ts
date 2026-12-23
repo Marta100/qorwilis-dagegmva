@@ -51,6 +51,14 @@ export function createUser(input: { name: string; email: string; passwordHash: s
   });
 }
 
+export function findUserByGoogleId(googleId: string) {
+  return db().users.findOne({ googleId });
+}
+
+export function createGoogleUser(input: { name: string; email: string; googleId: string; role: Role }) {
+  return db().users.insert({ ...input, providers: ["google"], favorites: [] });
+}
+
 export function getUsersByIds(ids: string[]) {
   return db().users.find({ _id: { $in: ids } });
 }

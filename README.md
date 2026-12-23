@@ -31,7 +31,7 @@ Photos: Cloudinary when its keys are set, otherwise `data/uploads/` (served at `
 
 ## Deploy to Vercel
 1. Import the GitHub repo in Vercel.
-2. Add `MONGODB_URI`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, the `CLOUDINARY_*` keys and the `PLATFORM_*` bank details.
+2. Add `MONGODB_URI`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, the `CLOUDINARY_*` keys and the `PLATFORM_*` bank details.
    In MongoDB Atlas → Network Access, allow `0.0.0.0/0` (Vercel has no fixed IPs).
 3. Deploy.
 

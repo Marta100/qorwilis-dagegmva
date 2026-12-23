@@ -5,8 +5,8 @@ import type { AgeGroup, BankId, EventType, GuestStatus, L10n, PlanId, TemplateId
 
 export type Role = "host" | "vendor" | "admin";
 
-/** How the user signs in. "google" is reserved for later. */
-export type AuthProvider = { provider: "password" } | { provider: "google"; googleId: string };
+/** How the user signs in. */
+export type AuthProvider = "password" | "google";
 
 export interface UserDoc {
   _id: string;
@@ -15,7 +15,9 @@ export interface UserDoc {
   role: Role;
   /** Only for the "password" provider. */
   passwordHash?: string;
-  providers: AuthProvider["provider"][];
+  /** Only for the "google" provider: Google's permanent account id (`sub`). */
+  googleId?: string;
+  providers: AuthProvider[];
   favorites: string[];
   isDemo?: boolean;
   createdAt: string;
