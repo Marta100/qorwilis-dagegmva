@@ -1,4 +1,6 @@
 "use client";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
 import { RotateCw, Undo2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { CoverCrop } from "@/lib/data/types";
@@ -103,7 +105,7 @@ export function CoverFramer({ src, crop, onChange, className }: {
   };
 
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className={cn("space-y-4", className)}>
       <div
         ref={stage}
         className="relative cursor-grab touch-none overflow-hidden rounded-xl border border-gold/40 active:cursor-grabbing"
@@ -123,28 +125,28 @@ export function CoverFramer({ src, crop, onChange, className }: {
         onPointerCancel={end}
       >
         <CoverImage src={src} crop={crop} imgRef={img} className="aspect-[16/10] w-full" />
-        <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-3 pb-2 pt-6 text-center text-xs text-white">
+        <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-3 pb-2 pt-6 text-center text-sm text-white">
           {t.event.coverDrag}
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="flex min-w-40 flex-1 items-center gap-2 text-sm text-muted-foreground">
-          {t.event.coverZoom}
-          <input
-            type="range"
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-64 flex-1 items-center gap-4">
+          <Label id="cover-zoom">{t.event.coverZoom}</Label>
+          <Slider
+            aria-labelledby="cover-zoom"
             min={1}
             max={3}
             step={0.01}
-            value={crop.scale}
-            onChange={(ev) => setScale(Number(ev.target.value))}
-            className="flex-1 accent-gold"
+            value={[crop.scale]}
+            onValueChange={(v) => setScale(Array.isArray(v) ? v[0] : v)}
+            className="flex-1"
           />
-        </label>
+        </div>
         <Button type="button" variant="outline" onClick={() => onChange((c) => ({ ...c, rotate: ((c.rotate + 90) % 360) as CoverCrop["rotate"] }))}>
-          <RotateCw aria-hidden className="size-4" /> {t.event.coverRotate}
+          <RotateCw aria-hidden className="size-5" /> {t.event.coverRotate}
         </Button>
         <Button type="button" variant="outline" onClick={() => onChange(DEFAULT_COVER_CROP)}>
-          <Undo2 aria-hidden className="size-4" /> {t.event.coverReset}
+          <Undo2 aria-hidden className="size-5" /> {t.event.coverReset}
         </Button>
       </div>
     </div>

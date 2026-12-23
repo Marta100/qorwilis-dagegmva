@@ -8,6 +8,7 @@ import { createUser, findUserByEmail } from "@/lib/dataService";
 import { isDuplicateKey } from "@/lib/data/mongo";
 import { clearSessionCookie, setSessionCookie } from "@/lib/auth";
 import { homeFor, safeNext } from "@/lib/jwt";
+import { rateLimited } from "@/lib/rate-limit";
 import { getI18n } from "@/lib/i18n/server";
 import { LOCALE_COOKIE, isLocale } from "@/lib/i18n";
 
@@ -21,6 +22,7 @@ function sameText(a: string, b: string) {
 
 export async function register(_: FormState, formData: FormData): Promise<FormState> {
   const { t } = await getI18n();
+  if (await rateLimited("register")) return { error: t.auth.tooMany };
   const schema = z.object({
     name: z.string().trim().min(1, t.auth.nameRequired).max(100),
     // Trim + lowercase first, so " Name@Mail.com " matches the stored address.
@@ -45,6 +47,7 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
 
 export async function login(_: FormState, formData: FormData): Promise<FormState> {
   const { t } = await getI18n();
+  if (await rateLimited("login")) return { error: t.auth.tooMany };
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 

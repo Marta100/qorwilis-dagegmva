@@ -1,3 +1,5 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import Link from "next/link";
 import { Download, Lock } from "lucide-react";
 import { ageGroupsFor, planFeatures } from "@/lib/config";
@@ -23,37 +25,37 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/[even
       <PlanPicker eventId={eventId} value={event.expectedGuests} plan={event.plan} limit={limit} />
 
       {over > 0 ? (
-        <div className="flex flex-col gap-3 rounded-2xl border-2 border-gold bg-amber-soft p-4 sm:flex-row sm:items-center">
-          <p className="flex-1 text-sm font-medium">{fmt(t.guests.limitBanner, { plan: planLabel(t, event.plan), limit, n: over })}</p>
-          <Link href={`/dashboard/${eventId}/plan`} className={buttonVariants({ className: "h-11 rounded-full px-5" })}>{t.common.upgrade}</Link>
-        </div>
+        <Alert variant="warning" role="status" className="flex flex-wrap items-center gap-4 border-2">
+          <p className="flex-1 basis-72 text-lg font-medium">{fmt(t.guests.limitBanner, { plan: planLabel(t, event.plan), limit, n: over })}</p>
+          <Link href={`/dashboard/${eventId}/plan`} className={buttonVariants()}>{t.common.upgrade}</Link>
+        </Alert>
       ) : (
         left <= 5 && (
-          <p className="rounded-2xl border border-gold/60 bg-amber-soft p-3 text-sm">
+          <Alert variant="warning" role="status"><AlertDescription>
             {fmt(t.guests.limitNear, { plan: planLabel(t, event.plan), n: Math.max(0, left) })}{" "}
             <Link href={`/dashboard/${eventId}/plan`} className="font-medium text-primary underline">{t.common.upgrade}</Link>
-          </p>
+          </AlertDescription></Alert>
         )
       )}
 
-      <section className="rounded-2xl border bg-card p-4 shadow-sm md:p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold">{t.guests.title}</h2>
-          <div className="flex flex-wrap gap-2">
+      <Card><CardContent>
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-semibold">{t.guests.title}</h2>
+          <div className="flex flex-wrap gap-3">
             <AddGuestForm eventId={eventId} ageGroups={ageGroupsFor(event.type, event.adultsOnly)} />
             {over > 0 ? (
-              <Link href={`/dashboard/${eventId}/plan`} title={t.guests.exportLocked} className={buttonVariants({ variant: "outline", className: "h-11 rounded-full text-muted-foreground" })}>
-                <Lock aria-hidden className="size-4" /> {t.guests.export}
+              <Link href={`/dashboard/${eventId}/plan`} title={t.guests.exportLocked} className={buttonVariants({ variant: "outline", className: "text-muted-foreground" })}>
+                <Lock aria-hidden className="size-5" /> {t.guests.export}
               </Link>
             ) : (
-              <a href={`/api/export/guests?event=${eventId}`} className={buttonVariants({ variant: "outline", className: "h-11 rounded-full" })}>
-                <Download aria-hidden className="size-4" /> {t.guests.export}
+              <a href={`/api/export/guests?event=${eventId}`} className={buttonVariants({ variant: "outline" })}>
+                <Download aria-hidden className="size-5" /> {t.guests.export}
               </a>
             )}
           </div>
         </div>
         <GuestTable eventId={eventId} rows={rows} />
-      </section>
+      </CardContent></Card>
     </div>
   );
 }

@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useAutoClose } from "@/components/mobile-menu";
-import { buttonVariants } from "@/components/ui/button";
+import { ChevronDown, LayoutDashboard, LogOut } from "lucide-react";
+import { startTransition } from "react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,41 +23,26 @@ export function AccountMenu({ greeting, name, email, label, emailLabel, homeHref
   logout: () => Promise<void>;
   className?: string;
 }) {
-  const ref = useAutoClose();
+  const initial = name.trim().charAt(0).toUpperCase();
   return (
-    <details ref={ref} className={cn("relative min-w-0", className)}>
-      <summary
-        title={label}
-        className="flex h-11 min-w-0 cursor-pointer list-none items-center gap-2 rounded-full pr-1 text-left text-[13px] leading-tight text-foreground hover:text-[#5d1a29] [&::-webkit-details-marker]:hidden"
-      >
-        <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#c8a86c] bg-[#efe3cb] font-heading text-base text-[#4a1521]">
-          {name.trim().charAt(0).toUpperCase()}
-        </span>
-        <span className="hidden max-w-[8.5rem] min-w-0 sm:block"><span className="line-clamp-2">{greeting}</span></span>
-        <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg>
-      </summary>
-      {/* Phones: full-width under the header; larger screens: anchored under the greeting. */}
-      <div className="fixed inset-x-4 top-16 z-50 rounded-2xl border bg-popover p-4 text-popover-foreground shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-1 sm:w-72">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-        <div className="mt-3 flex items-center gap-3">
-          <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">
-            {name.trim().charAt(0).toUpperCase()}
-          </span>
-          <p className="min-w-0 truncate font-semibold">{name}</p>
-        </div>
-        {email && (
-          <div className="mt-3 rounded-xl bg-muted px-3 py-2 text-sm">
-            <p className="text-xs text-muted-foreground">{emailLabel}</p>
-            <p className="truncate">{email}</p>
+    <DropdownMenu>
+      <DropdownMenuTrigger title={label} aria-label={label} render={<Button type="button" variant="ghost" className={cn("shrink-0 px-1 pr-3", className)} />}>
+        <Avatar><AvatarFallback>{initial}</AvatarFallback></Avatar>
+        <span className="hidden max-w-44 truncate sm:max-md:block lg:max-xl:block">{greeting}</span>
+        <ChevronDown aria-hidden className="size-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-80">
+        <div className="flex items-center gap-4 p-4">
+          <Avatar size="lg"><AvatarFallback className="bg-primary text-primary-foreground">{initial}</AvatarFallback></Avatar>
+          <div className="min-w-0">
+            <p className="truncate text-lg font-semibold">{name}</p>
+            {email && <p className="truncate text-sm text-muted-foreground"><span className="sr-only">{emailLabel}: </span>{email}</p>}
           </div>
-        )}
-        <div className="mt-3 space-y-1">
-          <Link href={homeHref} className={cn(buttonVariants(), "h-11 w-full rounded-xl")}>{homeLabel}</Link>
-          <form action={logout}>
-            <button className={buttonVariants({ variant: "ghost", className: "h-11 w-full" })}>{logoutLabel}</button>
-          </form>
         </div>
-      </div>
-    </details>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link href={homeHref} />}><LayoutDashboard aria-hidden className="size-5" /> {homeLabel}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => startTransition(logout)}><LogOut aria-hidden className="size-5" /> {logoutLabel}</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

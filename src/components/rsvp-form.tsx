@@ -10,7 +10,10 @@ import { useToast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { NativeSelect } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Alert } from "@/components/ui/alert";
+import { Field, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 
 const DEVICE_KEY = "gvewvie-device-id";
@@ -50,7 +53,7 @@ export function RsvpForm({ eventId, closed, ageGroups, under6Note, solo }: { eve
   const [pending, start] = useTransition();
   const askAge = ageGroups.length > 1;
   // An earlier answer may hold an older age group: keep it selectable instead of silently changing it.
-  const options = (current: AgeGroup) => (ageGroups.includes(current) ? ageGroups : [...ageGroups, current]).map((a) => <option key={a} value={a}>{t.ageGroups[a]}</option>);
+  const options = (current: AgeGroup) => (ageGroups.includes(current) ? ageGroups : [...ageGroups, current]).map((a) => <NativeSelectOption key={a} value={a}>{t.ageGroups[a]}</NativeSelectOption>);
 
   // Load this device's earlier answer, if any.
   useEffect(() => {
@@ -92,8 +95,8 @@ export function RsvpForm({ eventId, closed, ageGroups, under6Note, solo }: { eve
       // Bring the first problem into view: otherwise a tap on the bottom button seems to do nothing.
       const form = e.currentTarget as HTMLFormElement;
       requestAnimationFrame(() => {
-        const first = form.querySelector<HTMLElement>('[aria-invalid="true"], input[name="rsvp-status"]:not(:checked)');
-        const target = nameError ? form.querySelector<HTMLElement>("#rsvp-name") : !status ? form.querySelector<HTMLElement>('input[name="rsvp-status"]') : first;
+        const first = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+        const target = nameError ? form.querySelector<HTMLElement>("#rsvp-name") : !status ? form.querySelector<HTMLElement>('[role="radio"]') : first;
         target?.focus({ preventScroll: true });
         target?.scrollIntoView({ block: "center", behavior: "smooth" });
       });
@@ -123,9 +126,9 @@ export function RsvpForm({ eventId, closed, ageGroups, under6Note, solo }: { eve
     const thanks = done === "yes" ? r.thanksYes : r.thanksNo;
     return (
       <div className="space-y-4 text-center">
-        <div className="flex justify-center tpl-accent">{done === "yes" ? <PartyPopper aria-hidden className="size-10" strokeWidth={1.5} /> : <Mail aria-hidden className="size-10" strokeWidth={1.5} />}</div>
-        <p className="font-heading text-2xl font-semibold">{thanks}</p>
-        <div className="mx-auto max-w-xs rounded-2xl bg-background/70 p-4 text-sm">
+        <div className="flex justify-center tpl-accent">{done === "yes" ? <PartyPopper aria-hidden className="size-16" strokeWidth={1.5} /> : <Mail aria-hidden className="size-16" strokeWidth={1.5} />}</div>
+        <p className="font-heading text-3xl font-semibold">{thanks}</p>
+        <div className="mx-auto max-w-sm rounded-2xl bg-background/70 p-6">
           <p className="font-medium">{name}</p>
           <p className="text-muted-foreground">
             {t.statuses[done]} · {fmt(r.total, { n: done === "no" ? 1 : 1 + members.length })}
@@ -140,8 +143,8 @@ export function RsvpForm({ eventId, closed, ageGroups, under6Note, solo }: { eve
         </div>
         {hasEarlier && !closed && <p className="text-sm text-muted-foreground">{r.already}</p>}
         {!closed && (
-          <Button type="button" variant="outline" className="h-11 rounded-full px-5" onClick={() => setDone(null)}>
-            <Pencil aria-hidden className="size-4" /> {r.change}
+          <Button type="button" variant="outline" onClick={() => setDone(null)}>
+            <Pencil aria-hidden /> {r.change}
           </Button>
         )}
       </div>
@@ -150,28 +153,27 @@ export function RsvpForm({ eventId, closed, ageGroups, under6Note, solo }: { eve
 
   if (closed) return <p className="text-center text-muted-foreground">{t.invite.closed}</p>;
 
-  // Native radios: arrow keys and screen readers work without extra code.
   const statusBtn = (s: RsvpStatus, label: string, Icon: typeof Check, on: string) => (
-    <label
+    <FieldLabel
       key={s}
       className={cn(
-        "flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 px-2 py-3 text-sm font-medium transition has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/60",
+        "relative w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-6 text-center text-lg transition has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/60",
         status === s ? on : "border-border bg-card hover:border-gold",
       )}
     >
-      <input type="radio" name="rsvp-status" value={s} checked={status === s} onChange={() => setStatus(s)} className="sr-only" aria-describedby={touched && !status ? "rsvp-status-error" : undefined} />
-      <Icon aria-hidden className="size-6" />
+      <RadioGroupItem value={s} aria-describedby={touched && !status ? "rsvp-status-error" : undefined} className="absolute right-3 top-3" />
+      <Icon aria-hidden className="size-8" />
       {label}
-    </label>
+    </FieldLabel>
   );
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-5">
+    <form onSubmit={submit} noValidate className="space-y-7">
       {/* Full name */}
-      <div className="space-y-1.5">
-        <label htmlFor="rsvp-name" className="text-sm font-medium">
+      <Field>
+        <FieldLabel htmlFor="rsvp-name">
           {r.fullName} <span className="text-terracotta">*</span>
-        </label>
+        </FieldLabel>
         <Input
           id="rsvp-name"
           value={name}
@@ -182,40 +184,40 @@ export function RsvpForm({ eventId, closed, ageGroups, under6Note, solo }: { eve
           maxLength={80}
           aria-invalid={touched && !!nameError}
           aria-describedby={touched && nameError ? "rsvp-name-error" : undefined}
-          className="h-11 bg-card text-base"
+          className="bg-card"
         />
         {touched && nameError && (
-          <p id="rsvp-name-error" role="alert" className="text-sm text-destructive">{err(nameError)}</p>
+          <FieldError id="rsvp-name-error">{err(nameError)}</FieldError>
         )}
-      </div>
+      </Field>
 
       {/* Status */}
-      <div className="space-y-1.5">
-        <p id="rsvp-status-label" className="text-sm font-medium">{r.status} <span className="text-terracotta">*</span></p>
-        <div role="radiogroup" aria-labelledby="rsvp-status-label" className="grid grid-cols-2 gap-2">
+      <Field>
+        <FieldTitle id="rsvp-status-label">{r.status} <span className="text-terracotta">*</span></FieldTitle>
+        <RadioGroup value={status} onValueChange={(v) => setStatus(v as RsvpStatus)} aria-labelledby="rsvp-status-label" className="grid-cols-2">
           {statusBtn("yes", r.yes, Check, "border-sage bg-sage-soft text-sage-ink")}
           {statusBtn("no", r.no, X, "border-terracotta bg-terracotta-soft text-terracotta")}
-        </div>
-        {touched && !status && <p id="rsvp-status-error" role="alert" className="text-sm text-destructive">{r.errors.required}</p>}
-      </div>
+        </RadioGroup>
+        {touched && !status && <FieldError id="rsvp-status-error">{r.errors.required}</FieldError>}
+      </Field>
 
       {status !== "no" && (
         <>
           {askAge && (
-            <div className="space-y-1.5">
-              <label htmlFor="rsvp-age" className="text-sm font-medium">{r.yourAge}</label>
-              <NativeSelect id="rsvp-age" value={ageGroup} onChange={(e) => setAgeGroup(e.target.value as AgeGroup)} className="h-11 bg-card">
+            <Field>
+              <FieldLabel htmlFor="rsvp-age">{r.yourAge}</FieldLabel>
+              <NativeSelect id="rsvp-age" value={ageGroup} onChange={(e) => setAgeGroup(e.target.value as AgeGroup)} className="[&_select]:bg-card">
                 {options(ageGroup)}
               </NativeSelect>
-            </div>
+            </Field>
           )}
 
           {/* Family members */}
-          {!solo && <div className="space-y-2">
-            {members.length > 0 && <p className="text-sm font-medium">{r.family}</p>}
+          {!solo && <div className="space-y-4">
+            {members.length > 0 && <p className="font-medium">{r.family}</p>}
             {members.map((m, i) => (
-              <div key={m.key} className="rounded-2xl border bg-card p-3">
-                <div className="space-y-2">
+              <div key={m.key} className="rounded-2xl border bg-card p-4 sm:p-5">
+                <div className="space-y-3">
                   <Input
                     value={m.name}
                     onChange={(e) => setMembers((ms) => ms.map((x) => (x.key === m.key ? { ...x, name: e.target.value } : x)))}
@@ -224,58 +226,60 @@ export function RsvpForm({ eventId, closed, ageGroups, under6Note, solo }: { eve
                     aria-invalid={touched && !!memberErrors[i]}
                     aria-describedby={touched && memberErrors[i] ? `rsvp-member-${m.key}-error` : undefined}
                     maxLength={80}
-                    className="h-11 w-full bg-card text-base"
+                    className="bg-card"
                   />
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-3">
                   {askAge ? (
                   <NativeSelect
                     value={m.ageGroup}
                     onChange={(e) => setMembers((ms) => ms.map((x) => (x.key === m.key ? { ...x, ageGroup: e.target.value as AgeGroup } : x)))}
                     aria-label={r.yourAge}
-                    className="h-11 flex-1"
+                    className="min-w-40 flex-1"
                   >
                     {options(m.ageGroup)}
                   </NativeSelect>
                   ) : <span className="flex-1" />}
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => setMembers((ms) => ms.filter((x) => x.key !== m.key))}
                     aria-label={`${r.removeMember}: ${m.name || fmt(r.memberN, { n: i + 1 })}`}
-                    className="h-11 shrink-0 rounded-lg border px-4 text-sm text-muted-foreground hover:bg-muted hover:text-destructive"
+                    className="text-muted-foreground hover:text-destructive"
                   >
                     {r.removeMember}
-                  </button>
+                  </Button>
                   </div>
                 </div>
-                {touched && memberErrors[i] && <p id={`rsvp-member-${m.key}-error`} role="alert" className="mt-1 text-sm text-destructive">{err(memberErrors[i])}</p>}
+                {touched && memberErrors[i] && <FieldError id={`rsvp-member-${m.key}-error`} className="mt-2">{err(memberErrors[i])}</FieldError>}
               </div>
             ))}
             {members.length < MAX_EXTRA_GUESTS ? (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={() => setMembers((ms) => [...ms, { key: Date.now(), name: "", ageGroup: "adult" }])}
-                className="w-full rounded-2xl border-2 border-dashed border-gold/60 py-3 text-sm font-medium text-primary transition hover:bg-champagne/50"
+                className="min-h-16 w-full rounded-2xl border-2 border-dashed border-gold/60 text-primary hover:bg-champagne/50"
               >
                 {r.addMember}
-              </button>
+              </Button>
             ) : (
-              <p className="text-center text-xs text-muted-foreground">{fmt(r.maxMembers, { n: MAX_EXTRA_GUESTS })}</p>
+              <p className="text-center text-sm text-muted-foreground">{fmt(r.maxMembers, { n: MAX_EXTRA_GUESTS })}</p>
             )}
-            {under6Note && <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">{r.under6Note}</p>}
+            {under6Note && <p className="rounded-xl bg-muted px-5 py-4 text-sm text-muted-foreground">{r.under6Note}</p>}
           </div>}
         </>
       )}
 
-      <div className="space-y-1.5">
-        <label htmlFor="rsvp-note" className="text-sm font-medium">
+      <Field>
+        <FieldLabel htmlFor="rsvp-note">
           {r.note} <span className="font-normal text-muted-foreground">({t.common.optional})</span>
-        </label>
+        </FieldLabel>
         <Textarea id="rsvp-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder={r.notePlaceholder} maxLength={500} rows={3} className="bg-card" />
-      </div>
+      </Field>
 
-      {serverError && <p role="alert" className="rounded-xl bg-terracotta-soft p-3 text-sm text-terracotta">{serverError}</p>}
+      {serverError && <Alert variant="destructive">{serverError}</Alert>}
 
-      <Button type="submit" disabled={pending} className="h-12 w-full rounded-full text-base shadow-md">
+      <Button type="submit" disabled={pending} size="lg" className="w-full shadow-md">
         {pending ? r.sending : hasEarlier ? r.update : r.submit}
         {!pending && status && status !== "no" && <span className="ml-1 opacity-80">· {fmt(r.total, { n: total })}</span>}
       </Button>

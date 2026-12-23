@@ -1,4 +1,8 @@
 "use client";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { FieldError } from "@/components/ui/field";
+import { FormField } from "@/components/form-field";
 import { X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { requestFeaturedAction, saveVendorProfile, type VendorInput } from "@/app/actions/vendor";
@@ -9,17 +13,8 @@ import { ImageUploader } from "@/components/uploader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { NativeSelect } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
-
-function Field({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
-  return (
-    <label className={cn("block space-y-1.5", wide && "sm:col-span-2")}>
-      <span className="text-sm font-medium">{label}</span>
-      {children}
-    </label>
-  );
-}
 
 type Category = { slug: string; icon: string; name: L10n };
 
@@ -36,12 +31,12 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => set(k, e.target.value),
   });
   const numField = (k: "priceFrom" | "priceTo" | "capacity") => (
-    <Input type="number" min={0} value={d[k]} onChange={(e) => set(k, e.target.value === "" ? "" : Number(e.target.value))} className="h-10" />
+    <Input type="number" min={0} value={d[k]} onChange={(e) => set(k, e.target.value === "" ? "" : Number(e.target.value))} />
   );
 
   return (
     <form
-      className="space-y-6"
+      className="space-y-7"
       onSubmit={(e) => {
         e.preventDefault();
         setError("");
@@ -52,73 +47,73 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
         });
       }}
     >
-      <section className="grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2">
-        <Field label={p.name} wide><Input {...text("name")} required maxLength={100} className="h-10" /></Field>
-        <Field label={p.category}>
-          <NativeSelect value={d.category} onChange={(e) => set("category", e.target.value)} required className="h-10">
-            <option value="">—</option>
-            {categories.map((c) => <option key={c.slug} value={c.slug}>{pick(c.name, locale)}</option>)}
+      <Card><CardContent className="grid gap-6 sm:grid-cols-2">
+        <FormField label={p.name} className="sm:col-span-2"><Input {...text("name")} required maxLength={100} /></FormField>
+        <FormField label={p.category}>
+          <NativeSelect value={d.category} onChange={(e) => set("category", e.target.value)} required>
+            <NativeSelectOption value="">—</NativeSelectOption>
+            {categories.map((c) => <NativeSelectOption key={c.slug} value={c.slug}>{pick(c.name, locale)}</NativeSelectOption>)}
           </NativeSelect>
-        </Field>
-        <Field label={p.city}>
-          <NativeSelect value={d.city} onChange={(e) => set("city", e.target.value)} required className="h-10">
-            <option value="">—</option>
-            {CITIES.map((c) => <option key={c.id} value={c.id}>{pick(c.name, locale)}</option>)}
+        </FormField>
+        <FormField label={p.city}>
+          <NativeSelect value={d.city} onChange={(e) => set("city", e.target.value)} required>
+            <NativeSelectOption value="">—</NativeSelectOption>
+            {CITIES.map((c) => <NativeSelectOption key={c.id} value={c.id}>{pick(c.name, locale)}</NativeSelectOption>)}
           </NativeSelect>
-        </Field>
-        <Field label={p.priceFrom}>{numField("priceFrom")}</Field>
-        <Field label={p.priceTo}>{numField("priceTo")}</Field>
-        <Field label={p.capacity}>{numField("capacity")}</Field>
-        <Field label={p.phone}><Input {...text("phone")} type="tel" placeholder={p.phonePlaceholder} className="h-10" /></Field>
-        <Field label={p.whatsapp}><Input {...text("whatsapp")} type="tel" placeholder={p.phonePlaceholder} className="h-10" /></Field>
-        <Field label={p.viber}><Input {...text("viber")} type="tel" placeholder={p.phonePlaceholder} className="h-10" /></Field>
-        <Field label={p.address}><Input {...text("address")} maxLength={200} className="h-10" /></Field>
-        <Field label={p.mapUrl} wide><Input {...text("mapUrl")} placeholder="https://maps.app.goo.gl/…" className="h-10" /></Field>
+        </FormField>
+        <FormField label={p.priceFrom}>{numField("priceFrom")}</FormField>
+        <FormField label={p.priceTo}>{numField("priceTo")}</FormField>
+        <FormField label={p.capacity}>{numField("capacity")}</FormField>
+        <FormField label={p.phone}><Input {...text("phone")} type="tel" placeholder={p.phonePlaceholder} /></FormField>
+        <FormField label={p.whatsapp}><Input {...text("whatsapp")} type="tel" placeholder={p.phonePlaceholder} /></FormField>
+        <FormField label={p.viber}><Input {...text("viber")} type="tel" placeholder={p.phonePlaceholder} /></FormField>
+        <FormField label={p.address}><Input {...text("address")} maxLength={200} /></FormField>
+        <FormField label={p.mapUrl} className="sm:col-span-2"><Input {...text("mapUrl")} placeholder="https://maps.app.goo.gl/…" /></FormField>
         {/* Optional links: fill only what the business has; the profile shows only filled ones. */}
         <div className="space-y-1 sm:col-span-2">
-          <p className="text-sm font-medium">{p.links}</p>
+          <p className="text-xl font-semibold">{p.links}</p>
           <p className="text-sm text-muted-foreground">{p.linksHint}</p>
         </div>
-        <Field label={p.website}><Input {...text("website")} inputMode="url" placeholder="example.ge" maxLength={300} className="h-10" /></Field>
-        <Field label={p.facebook}><Input {...text("facebook")} inputMode="url" placeholder="facebook.com/…" maxLength={300} className="h-10" /></Field>
-        <Field label={p.instagram}><Input {...text("instagram")} placeholder="@" maxLength={120} className="h-10" /></Field>
-      </section>
+        <FormField label={p.website}><Input {...text("website")} inputMode="url" placeholder="example.ge" maxLength={300} /></FormField>
+        <FormField label={p.facebook}><Input {...text("facebook")} inputMode="url" placeholder="facebook.com/…" maxLength={300} /></FormField>
+        <FormField label={p.instagram}><Input {...text("instagram")} placeholder="@" maxLength={120} /></FormField>
+      </CardContent></Card>
 
-      <section className="space-y-4 rounded-2xl border bg-card p-5">
-        <Field label={p.shortKa}><Input {...text("shortKa")} required maxLength={160} className="h-10" /></Field>
-        <Field label={p.shortEn}><Input {...text("shortEn")} maxLength={160} className="h-10" /></Field>
-        <Field label={p.descKa}><Textarea value={d.descKa} onChange={(e) => set("descKa", e.target.value)} required rows={5} maxLength={5000} /></Field>
-        <Field label={p.descEn}><Textarea value={d.descEn} onChange={(e) => set("descEn", e.target.value)} rows={3} maxLength={5000} /></Field>
-      </section>
+      <Card><CardContent className="space-y-6">
+        <FormField label={p.shortKa}><Input {...text("shortKa")} required maxLength={160} /></FormField>
+        <FormField label={p.shortEn}><Input {...text("shortEn")} maxLength={160} /></FormField>
+        <FormField label={p.descKa}><Textarea value={d.descKa} onChange={(e) => set("descKa", e.target.value)} required rows={5} maxLength={5000} /></FormField>
+        <FormField label={p.descEn}><Textarea value={d.descEn} onChange={(e) => set("descEn", e.target.value)} rows={3} maxLength={5000} /></FormField>
+      </CardContent></Card>
 
-      <section className="space-y-3 rounded-2xl border bg-card p-5">
-        <p className="font-medium">{p.services}</p>
+      <Card><CardContent className="space-y-5">
+        <p className="text-xl font-semibold">{p.services}</p>
         {d.services.map((s, i) => (
-          <div key={i} className="flex gap-2">
-            <Input value={s.name} onChange={(e) => set("services", d.services.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder={p.serviceName} maxLength={120} className="h-10 flex-1" />
-            <Input type="number" min={0} value={s.price} onChange={(e) => set("services", d.services.map((x, j) => (j === i ? { ...x, price: Number(e.target.value) || 0 } : x)))} aria-label={p.servicePrice} className="h-10 w-28" />
-            <button type="button" aria-label={t.common.delete} onClick={() => set("services", d.services.filter((_, j) => j !== i))} className="flex min-w-11 items-center justify-center text-muted-foreground hover:text-destructive"><X aria-hidden className="size-4" /></button>
+          <div key={i} className="flex flex-wrap gap-3">
+            <Input value={s.name} onChange={(e) => set("services", d.services.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder={p.serviceName} maxLength={120} className="min-w-56 flex-1 basis-full sm:basis-0" />
+            <Input type="number" min={0} value={s.price} onChange={(e) => set("services", d.services.map((x, j) => (j === i ? { ...x, price: Number(e.target.value) || 0 } : x)))} aria-label={p.servicePrice} className="w-36 max-sm:flex-1" />
+            <Button type="button" variant="ghost" size="icon" aria-label={t.common.delete} onClick={() => set("services", d.services.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-destructive"><X aria-hidden /></Button>
           </div>
         ))}
         {d.services.length < 30 && (
-          <Button type="button" variant="outline" className="rounded-full" onClick={() => set("services", [...d.services, { name: "", price: 0 }])}>{p.addService}</Button>
+          <Button type="button" variant="outline" onClick={() => set("services", [...d.services, { name: "", price: 0 }])}>{p.addService}</Button>
         )}
-      </section>
+      </CardContent></Card>
 
-      <section className="space-y-3 rounded-2xl border bg-card p-5">
-        <p className="font-medium">{p.photos} ({d.photos.length}/12)</p>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+      <Card><CardContent className="space-y-5">
+        <p className="text-xl font-semibold">{p.photos} ({d.photos.length}/12)</p>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {d.photos.map((src) => (
-            <div key={src} className={cn("relative overflow-hidden rounded-lg border-2", d.coverUrl === src ? "border-gold" : "border-transparent")}>
+            <div key={src} className={cn("relative overflow-hidden rounded-xl border-2", d.coverUrl === src ? "border-gold" : "border-transparent")}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" className="aspect-square w-full object-cover" />
-              <div className="absolute inset-x-1 bottom-1 flex justify-between gap-1">
+              <div className="absolute inset-x-2 bottom-2 flex flex-wrap items-center justify-between gap-1">
                 {d.coverUrl !== src ? (
-                  <button type="button" onClick={() => set("coverUrl", src)} className="rounded-full bg-card/90 px-2 text-xs">{p.makeCover}</button>
+                  <Button type="button" variant="secondary" size="sm" className="px-3" onClick={() => set("coverUrl", src)}>{p.makeCover}</Button>
                 ) : (
-                  <span className="rounded-full bg-gold px-2 text-xs text-gold-foreground">{p.cover}</span>
+                  <Badge variant="gold">{p.cover}</Badge>
                 )}
-                <button type="button" aria-label={t.common.delete} onClick={() => setD((x) => ({ ...x, photos: x.photos.filter((y) => y !== src), coverUrl: x.coverUrl === src ? "" : x.coverUrl }))} className="flex size-8 items-center justify-center rounded-full bg-card/90"><X aria-hidden className="size-4" /></button>
+                <Button type="button" variant="secondary" size="icon-sm" aria-label={t.common.delete} onClick={() => setD((x) => ({ ...x, photos: x.photos.filter((y) => y !== src), coverUrl: x.coverUrl === src ? "" : x.coverUrl }))} className="ml-auto"><X aria-hidden /></Button>
               </div>
             </div>
           ))}
@@ -126,13 +121,13 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
         {d.photos.length < 12 && (
           <ImageUploader multiple onUploaded={(url) => setD((x) => ({ ...x, photos: [...x.photos, url].slice(0, 12), coverUrl: x.coverUrl || url }))} />
         )}
-      </section>
+      </CardContent></Card>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" className="h-11 rounded-full px-6" disabled={pending}>{pending ? t.common.saving : p.submit}</Button>
-        {error && <span className="text-sm text-destructive">{error}</span>}
+        <Button type="submit" size="lg" disabled={pending}>{pending ? t.common.saving : p.submit}</Button>
+        <FieldError>{error}</FieldError>
       </div>
-      <p className="text-xs text-muted-foreground">{p.editNote}</p>
+      <p className="text-sm text-muted-foreground">{p.editNote}</p>
     </form>
   );
 }
@@ -141,7 +136,7 @@ export function FeaturedRequest({ requested }: { requested: boolean }) {
   const { t } = useI18n();
   const [pending, start] = useTransition();
   return (
-    <Button type="button" variant={requested ? "ghost" : "default"} disabled={pending} className="h-10 rounded-full px-5" onClick={() => start(() => requestFeaturedAction(!requested))}>
+    <Button type="button" variant={requested ? "ghost" : "default"} disabled={pending} onClick={() => start(() => requestFeaturedAction(!requested))}>
       {requested ? t.vendorPanel.cancelFeatured : t.vendorPanel.requestFeatured}
     </Button>
   );

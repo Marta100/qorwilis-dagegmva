@@ -1,5 +1,7 @@
 "use client";
-import { X } from "lucide-react";
+import { Images, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { deletePhotoAction } from "@/app/actions/events";
@@ -15,14 +17,14 @@ export function GuestAlbumUpload({ eventId }: { eventId: string }) {
   const router = useRouter();
   const [name, setName] = useState("");
   return (
-    <div className="mx-auto mt-5 max-w-sm space-y-3">
-      <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.album.yourName} aria-label={t.album.yourName} maxLength={60} className="h-10 bg-card text-center" />
+    <div className="mx-auto mt-5 max-w-md space-y-4">
+      <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.album.yourName} aria-label={t.album.yourName} maxLength={60} className="bg-card text-center" />
       <ImageUploader
         multiple
         endpoint={`/api/album/${eventId}`}
         extra={{ name }}
         label={t.album.upload}
-        className="[&_button]:h-12 [&_button]:w-full [&_button]:rounded-full"
+        className="[&_button]:w-full"
         onUploaded={() => {
           toast(t.album.thanks);
           router.refresh();
@@ -52,27 +54,29 @@ export function HostAlbum({ eventId, photos }: { eventId: string; photos: { _id:
     });
   };
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <ImageUploader multiple endpoint={`/api/album/${eventId}`} extra={{ name: "" }} onUploaded={() => router.refresh()} />
       {shown.length === 0 ? (
-        <p className="py-8 text-center text-muted-foreground">{t.album.empty}</p>
+        <Empty><EmptyHeader><EmptyMedia variant="icon"><Images aria-hidden /></EmptyMedia><EmptyDescription>{t.album.empty}</EmptyDescription></EmptyHeader></Empty>
       ) : (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {shown.map((p) => (
             <figure key={p._id} className="group relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.url} alt="" loading="lazy" className="aspect-square w-full rounded-xl object-cover" />
               {p.uploaderName && (
-                <figcaption className="absolute inset-x-0 bottom-0 rounded-b-xl bg-black/45 px-2 py-1 text-xs text-white">{p.uploaderName}</figcaption>
+                <figcaption className="absolute inset-x-0 bottom-0 rounded-b-xl bg-black/45 px-3 py-2 text-sm text-white">{p.uploaderName}</figcaption>
               )}
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="icon-sm"
                 aria-label={t.common.delete}
                 onClick={() => remove(p._id)}
-                className="absolute right-1.5 top-1.5 size-10 rounded-full bg-card/90 text-sm shadow transition md:size-8 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
+                className="absolute right-2 top-2 bg-card/90 shadow"
               >
-                <X aria-hidden className="size-4" />
-              </button>
+                <X aria-hidden className="size-5" />
+              </Button>
             </figure>
           ))}
         </div>

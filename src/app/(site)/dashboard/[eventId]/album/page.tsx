@@ -1,4 +1,6 @@
-import { Images } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
+import { Download, ExternalLink, Images } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { planFeatures } from "@/lib/config";
@@ -24,29 +26,29 @@ export default async function AlbumPage({ params }: PageProps<"/dashboard/[event
   ]);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[18rem_1fr]">
-      <section className="print-area h-fit space-y-3 rounded-2xl border bg-card p-5 text-center shadow-sm">
-        <h2 className="font-semibold">{t.album.qrTitle}</h2>
+    <div className="grid gap-6 lg:grid-cols-[24rem_minmax(0,1fr)]">
+      <Card className="print-area h-fit text-center"><CardContent className="space-y-4">
+        <h2 className="text-xl font-semibold">{t.album.qrTitle}</h2>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={qr} alt={url} className="mx-auto w-56 rounded-xl border p-2" />
+        <img src={qr} alt={url} className="mx-auto w-72 max-w-full rounded-xl border p-2" />
         <p className="font-heading text-lg">{event.title}</p>
         <p className="text-sm text-muted-foreground">{t.album.guestTitle}</p>
-        <p className="break-all font-mono text-xs text-muted-foreground">{url}</p>
+        <p className="break-all font-mono text-sm text-muted-foreground">{url}</p>
         <div className="flex flex-wrap justify-center gap-2 print:hidden">
-          <a href={qr} download={`qr-${eventId}.png`} className="inline-flex h-10 items-center rounded-full border px-4 text-sm hover:bg-muted">⬇ {t.album.downloadQr}</a>
+          <a href={qr} download={`qr-${eventId}.png`} className={buttonVariants({ variant: "outline" })}><Download aria-hidden /> {t.album.downloadQr}</a>
           <PrintButton label={t.common.print} />
         </div>
-      </section>
-      <section className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm print:hidden">
+      </CardContent></Card>
+      <Card className="print:hidden"><CardContent className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-semibold">{t.album.title}</h2>
+            <h2 className="text-2xl font-semibold">{t.album.title}</h2>
             <p className="text-sm text-muted-foreground">{t.album.subtitle}</p>
           </div>
-          <Link href={`/invite/${eventId}/album`} target="_blank" className="text-sm text-primary hover:underline">{fmt(t.album.photos, { n: photos.length })} ↗</Link>
+          <Link href={`/invite/${eventId}/album`} target="_blank" className={buttonVariants({ variant: "outline" })}>{fmt(t.album.photos, { n: photos.length })} <ExternalLink aria-hidden /></Link>
         </div>
         <HostAlbum eventId={eventId} photos={photos} />
-      </section>
+      </CardContent></Card>
     </div>
   );
 }

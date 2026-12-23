@@ -1,5 +1,10 @@
 "use client";
-import { Check, Heart, Plus } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Alert } from "@/components/ui/alert";
+import { FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Check, Heart, Plus, Star } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import Link from "next/link";
 import { submitReview, toggleFavorite } from "@/app/actions/catalog";
@@ -22,8 +27,8 @@ export function AddToEvent({ vendorId, events }: { vendorId: string; events: { i
 
   if (events.length === 0)
     return (
-      <Link href="/dashboard" className={buttonVariants({ className: "h-11 w-full rounded-full" })}>
-        <Plus aria-hidden className="size-4" /> {t.vendor.noEvents}
+      <Link href="/dashboard" className={buttonVariants({ className: "w-full" })}>
+        <Plus aria-hidden className="size-5" /> {t.vendor.noEvents}
       </Link>
     );
 
@@ -53,33 +58,35 @@ export function AddToEvent({ vendorId, events }: { vendorId: string; events: { i
         type="button"
         disabled={pending}
         variant={anySelected ? "outline" : "default"}
-        className="h-11 w-full rounded-full"
+        className="w-full rounded-full"
         onClick={() => toggle(state[0].id)}
       >
-        {anySelected ? <><Check aria-hidden className="size-4" /> {t.vendor.addedToEvent}</> : <><Plus aria-hidden className="size-4" /> {t.vendor.addToEvent}</>}
+        {anySelected ? <><Check aria-hidden className="size-5" /> {t.vendor.addedToEvent}</> : <><Plus aria-hidden className="size-5" /> {t.vendor.addToEvent}</>}
       </Button>
     );
 
   return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium">{t.vendor.addToEvent}</p>
+    <div className="space-y-3">
+      <p className="font-medium">{t.vendor.addToEvent}</p>
       {state.map((e) => (
-        <button
+        <Button
           key={e.id}
           type="button"
+          variant="outline"
+          aria-pressed={e.selected}
           disabled={pending}
           onClick={() => {
             setOpen(true);
             toggle(e.id);
           }}
           className={cn(
-            "flex w-full items-center justify-between gap-2 flex min-h-11 rounded-xl border px-3 py-2.5 text-left text-sm transition",
+            "w-full justify-between rounded-xl px-4 text-left",
             e.selected ? "border-sage bg-sage-soft" : "hover:border-gold",
           )}
         >
           <span className="truncate">{e.title}</span>
-          {e.selected ? <Check aria-hidden className="size-4 text-sage-ink" /> : <Plus aria-hidden className="size-4 text-primary" />}
-        </button>
+          {e.selected ? <Check aria-hidden className="size-5 text-sage-ink" /> : <Plus aria-hidden className="size-5 text-primary" />}
+        </Button>
       ))}
     </div>
   );
@@ -94,7 +101,7 @@ export function FavoriteButton({ vendorId, initial }: { vendorId: string; initia
     <Button
       type="button"
       variant="outline"
-      className="h-11 w-full rounded-full"
+      className="w-full rounded-full"
       disabled={pending}
       onClick={() =>
         start(async () => {
@@ -107,7 +114,7 @@ export function FavoriteButton({ vendorId, initial }: { vendorId: string; initia
         })
       }
     >
-      <Heart aria-hidden className={cn("size-4", fav && "fill-terracotta text-terracotta")} /> {fav ? t.vendor.favorited : t.vendor.favorite}
+      <Heart aria-hidden className={cn(fav && "fill-terracotta text-terracotta")} /> {fav ? t.vendor.favorited : t.vendor.favorite}
     </Button>
   );
 }
@@ -116,29 +123,21 @@ export function ReviewForm({ vendorId }: { vendorId: string }) {
   const { t } = useI18n();
   const [state, action, pending] = useActionState(submitReview.bind(null, vendorId), undefined);
   const [rating, setRating] = useState(0);
-  if (state?.ok) return <p className="flex items-center gap-1.5 rounded-xl bg-sage-soft p-4 text-sm text-sage-ink"><Check aria-hidden className="size-4" /> {t.common.saved}</p>;
+  if (state?.ok) return <Alert variant="success" role="status"><Check aria-hidden className="size-5" /> {t.common.saved}</Alert>;
   return (
-    <form action={action} className="space-y-3 rounded-2xl border bg-card p-4">
-      <p className="font-medium">{t.vendor.writeReview}</p>
-      <input type="hidden" name="rating" value={rating} />
-      <div className="flex gap-1 text-2xl" role="radiogroup" aria-label={t.vendor.rating}>
+    <Card><CardContent><form action={action} className="space-y-5">
+      <p className="text-xl font-semibold">{t.vendor.writeReview}</p>
+      <Input type="hidden" name="rating" value={rating} />
+      <ToggleGroup value={rating ? [String(rating)] : []} onValueChange={([v]) => v && setRating(Number(v))} aria-label={t.vendor.rating} spacing={1}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            type="button"
-            role="radio"
-            aria-checked={rating === n}
-            aria-label={String(n)}
-            onClick={() => setRating(n)}
-            className={cn("size-11", n <= rating ? "text-gold" : "text-muted-foreground/40")}
-          >
-            ★
-          </button>
+          <ToggleGroupItem key={n} value={String(n)} aria-label={String(n)} className="size-12 min-w-0 p-0 hover:bg-champagne aria-pressed:bg-transparent">
+            <Star aria-hidden className={cn("size-8", n <= rating ? "fill-gold text-gold" : "text-muted-foreground/60")} />
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
       <Textarea name="text" placeholder={t.vendor.reviewText} aria-label={t.vendor.reviewText} maxLength={2000} />
-      {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
-      <Button type="submit" disabled={pending || rating === 0} className="h-11 rounded-full px-6">{t.vendor.submitReview}</Button>
-    </form>
+      <FieldError>{state?.error}</FieldError>
+      <Button type="submit" disabled={pending || rating === 0}>{t.vendor.submitReview}</Button>
+    </form></CardContent></Card>
   );
 }

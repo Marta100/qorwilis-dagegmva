@@ -14,7 +14,7 @@ export default async function PublicSummaryPage({ params }: PageProps<"/summary/
   if (!event) notFound();
   return (
     <div className="min-h-screen bg-muted/40 px-3 py-8">
-      <div className="mx-auto mb-4 flex max-w-3xl justify-end print:hidden">
+      <div className="mx-auto mb-4 flex max-w-4xl justify-end print:hidden">
         <PrintButton label={t.common.print} />
       </div>
       <ManagerSummary event={event} t={t} locale={locale} />

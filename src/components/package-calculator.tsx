@@ -1,4 +1,12 @@
 "use client";
+import { Card, CardContent } from "@/components/ui/card";
+import { Alert } from "@/components/ui/alert";
+import { FormField } from "@/components/form-field";
+import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
+import { Switch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useMemo, useState, useTransition } from "react";
 import { savePackage } from "@/app/actions/events";
 import { fmt } from "@/lib/i18n";
@@ -23,32 +31,22 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false, c
   const dirty = JSON.stringify(s) !== JSON.stringify(initial);
 
   const num = (k: keyof PackageSettings, label: string, hint?: string) => (
-    <label className="block space-y-1.5">
-      <span className="text-sm font-medium">{label}</span>
+    <FormField label={label} hint={hint}>
       <Input
         type="number"
         inputMode="decimal"
         min={0}
         value={String(s[k] ?? 0)}
         onChange={(e) => setS((x) => ({ ...x, [k]: Math.max(0, Number(e.target.value) || 0) }))}
-        className="h-11 text-lg"
+       
       />
-      {hint && <span className="text-sm text-muted-foreground">{hint}</span>}
-    </label>
+    </FormField>
   );
   const toggle = (k: "babiesFree", label: string) => (
-    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border bg-background px-4 py-3">
-      <span className="text-sm">{label}</span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={s[k]}
-        onClick={() => setS((x) => ({ ...x, [k]: !x[k] }))}
-        className={cn("relative h-6 w-11 shrink-0 rounded-full transition", s[k] ? "bg-sage" : "bg-input")}
-      >
-        <span className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow transition-all", s[k] ? "left-[1.375rem]" : "left-0.5")} />
-      </button>
-    </label>
+    <Label className="cursor-pointer justify-between gap-4 rounded-xl border bg-background p-5 font-normal">
+      {label}
+      <Switch checked={s[k]} onCheckedChange={(on) => setS((x) => ({ ...x, [k]: on }))} />
+    </Label>
   );
 
   const mode = packageMode(s, stats.wedding);
@@ -62,38 +60,39 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false, c
   const bar = (used: number, limit: number) => (limit > 0 ? Math.min(100, (used / limit) * 100) : 0);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
-      <section className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Card className="h-fit"><CardContent className="space-y-7">
         <div>
-          <h2 className="text-xl font-semibold">{p.title}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{corporate ? p.subtitleCorporate : stats.under6Rule ? p.subtitleWedding : p.subtitle}</p>
+          <h2 className="text-2xl font-semibold">{p.title}</h2>
+          <p className="mt-2 text-muted-foreground">{corporate ? p.subtitleCorporate : stats.under6Rule ? p.subtitleWedding : p.subtitle}</p>
         </div>
-        <fieldset className="space-y-2">
-          <legend className="mb-1.5 text-sm font-medium">{p.modeLabel}</legend>
-          <div className={cn("grid gap-1 rounded-xl border bg-background p-1", modes.length === 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-2")}>
+        <FieldSet>
+          <FieldLegend variant="label">{p.modeLabel}</FieldLegend>
+          {/* An empty value means the chosen mode was pressed again: keep it. */}
+          <ToggleGroup variant="outline" value={[mode]} onValueChange={([m]) => m && setS((x) => ({ ...x, mode: m as (typeof modes)[number] }))} aria-label={p.modeLabel}
+            className={cn("grid w-full gap-2", modes.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
             {modes.map((m) => (
-              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setS((x) => ({ ...x, mode: m }))}
-                className={cn("rounded-lg px-3 py-2 text-sm font-medium transition", mode === m ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted")}>
+              <ToggleGroupItem key={m} value={m} className="h-full rounded-2xl">
                 {m === "perGuest" ? p.modePerGuest : m === "fixed" ? p.modeFixed : p.modeKidsCenter}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
-          <p className="text-sm text-muted-foreground">{perGuest ? p.modePerGuestHint : kidsCenter ? p.modeKidsCenterHint : p.modeFixedHint}</p>
-        </fieldset>
+          </ToggleGroup>
+          <FieldDescription>{perGuest ? p.modePerGuestHint : kidsCenter ? p.modeKidsCenterHint : p.modeFixedHint}</FieldDescription>
+        </FieldSet>
         {num("basePrice", perGuest ? p.perGuestPrice : kidsCenter ? p.perChildPrice : p.basePrice)}
         {kidsCenter && num("parentsOrder", p.parentsOrder, p.parentsOrderHint)}
-        {!kidsCenter && <div className="grid grid-cols-2 gap-3">
+        {!kidsCenter && <div className="grid gap-6 sm:grid-cols-2">
           {num("includedAdults", corporate ? (perGuest ? p.maxEmployees : p.includedEmployees) : perGuest ? p.maxAdults : p.includedAdults, p.zeroHint)}
           {!corporate && num("includedKids", perGuest ? p.maxKids : p.includedKids, p.zeroHint)}
           {!perGuest && num("extraAdult", corporate ? p.extraEmployee : p.extraAdult)}
           {!perGuest && !corporate && num("extraKid", p.extraKid)}
         </div>}
         {!stats.under6Rule && !corporate && toggle("babiesFree", p.babiesFree)}
-        {stats.under6Rule && !stats.wedding && <p className="rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground">{p.under6Rule}</p>}
+        {stats.under6Rule && !stats.wedding && <p className="rounded-xl bg-muted px-5 py-4 text-sm text-muted-foreground">{p.under6Rule}</p>}
         <Button
           type="button"
           disabled={pending || !dirty}
-          className="h-11 w-full rounded-full"
+          className="w-full rounded-full"
           onClick={() =>
             start(async () => {
               const res = await savePackage(eventId, s);
@@ -103,14 +102,14 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false, c
         >
           {pending ? t.common.saving : t.common.save}
         </Button>
-      </section>
+      </CardContent></Card>
 
-      <section className="space-y-4">
+      <section className="space-y-6">
         {/* Kids center has no package limits, so there is no limit status to report once a price is set. */}
-        {(unset || !kidsCenter) && <div
+        {(unset || !kidsCenter) && <Alert
           role="status"
           className={cn(
-            "rounded-2xl border-2 p-4 text-sm font-medium",
+            "border-2 text-lg font-medium",
             unset && "border-dashed border-border bg-card text-muted-foreground",
             !unset && r.level === "over" && "border-terracotta bg-terracotta-soft text-terracotta",
             !unset && r.level === "near" && "border-gold bg-amber-soft",
@@ -124,9 +123,9 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false, c
             : r.level === "near"
               ? fmt(p.near, { n: Math.max(0, r.spotsLeft ?? 0) })
               : p.ok}
-        </div>}
+        </Alert>}
 
-        <div className={cn("grid gap-3", corporate ? "grid-cols-1" : "grid-cols-2")}>
+        <div className={cn("grid gap-6", corporate ? "grid-cols-1" : "sm:grid-cols-2")}>
           {(corporate
             ? [{ label: p.employees, used: r.adults, limit: s.includedAdults, extra: r.extraAdults }]
             : [
@@ -134,53 +133,51 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false, c
                 { label: p.kids, used: r.kids, limit: s.includedKids, extra: r.extraKids },
               ]
           ).map((x) => (
-            <div key={x.label} className="rounded-2xl border bg-card p-4 shadow-sm">
+            <Card key={x.label}><CardContent>
               <p className="text-sm text-muted-foreground">{x.label}</p>
-              <p className="mt-1 text-3xl font-semibold">
+              <p className="mt-1 text-4xl font-semibold">
                 {x.used}
                 {x.limit > 0 && <span className="text-lg font-normal text-muted-foreground"> / {x.limit}</span>}
               </p>
               {x.limit > 0 && (
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-                  <div className={cn("h-full rounded-full", x.extra > 0 ? "bg-terracotta" : x.limit - x.used <= 2 ? "bg-gold" : "bg-sage")} style={{ width: `${bar(x.used, x.limit)}%` }} />
-                </div>
+                <Progress value={bar(x.used, x.limit)} aria-label={x.label} className={cn("mt-4", x.extra > 0 ? "[&_[data-slot=progress-indicator]]:bg-terracotta" : x.limit - x.used <= 2 ? "[&_[data-slot=progress-indicator]]:bg-gold" : "[&_[data-slot=progress-indicator]]:bg-sage")} />
               )}
               {x.extra > 0 && <p className="mt-2 text-sm font-medium text-terracotta">+{x.extra} {p.extra}</p>}
               {x.label === p.kids && freeBabies > 0 && <p className="mt-2 text-sm text-muted-foreground">{fmt(p.babiesNote, { n: freeBabies })}</p>}
               {x.label === p.kids && stats.pkgNoSeat > 0 && <p className="mt-2 text-sm text-muted-foreground">{fmt(p.under6Note, { n: stats.pkgNoSeat })}</p>}
-            </div>
+            </CardContent></Card>
           ))}
         </div>
 
-        {!unset && <div className="rounded-2xl border bg-card p-5 shadow-sm">
+        {!unset && <Card><CardContent>
           {/* The caption names the formula behind the total, so the number never looks arbitrary. */}
-          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{p.formula}: {perGuest ? p.modePerGuest : kidsCenter ? p.modeKidsCenterHint : p.fixedFormula}</p>
-          <dl className="space-y-2 text-sm">
+          <p className="mb-5 font-medium">{p.formula}: {perGuest ? p.modePerGuest : kidsCenter ? p.modeKidsCenterHint : p.fixedFormula}</p>
+          <dl className="space-y-3">
             {kidsCenter ? (
               <>
-                <div className="flex justify-between"><dt className="text-muted-foreground">{fmt(p.kidsFormula, { n: r.kids, price: money(s.basePrice) })}</dt><dd>{money(r.kids * s.basePrice)} ₾</dd></div>
-                <div className="flex justify-between"><dt className="text-muted-foreground">{p.parentsOrderLine}</dt><dd>{money(s.parentsOrder ?? 0)} ₾</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{fmt(p.kidsFormula, { n: r.kids, price: money(s.basePrice) })}</dt><dd className="whitespace-nowrap">{money(r.kids * s.basePrice)} ₾</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{p.parentsOrderLine}</dt><dd className="whitespace-nowrap">{money(s.parentsOrder ?? 0)} ₾</dd></div>
               </>
             ) : perGuest ? (
-              <div className="flex justify-between"><dt className="text-muted-foreground">{fmt(corporate ? p.employeeFormula : p.perGuestFormula, { n: r.guests, price: money(s.basePrice) })}</dt><dd>{money(r.total)} ₾</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{fmt(corporate ? p.employeeFormula : p.perGuestFormula, { n: r.guests, price: money(s.basePrice) })}</dt><dd className="whitespace-nowrap">{money(r.total)} ₾</dd></div>
             ) : (
               <>
-                <div className="flex justify-between"><dt className="text-muted-foreground">{p.basePackage}</dt><dd>{money(s.basePrice)} ₾</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{p.basePackage}</dt><dd className="whitespace-nowrap">{money(s.basePrice)} ₾</dd></div>
                 {r.extraAdults > 0 && (
-                  <div className="flex justify-between"><dt className="text-muted-foreground">{corporate ? p.employees : p.adults}: +{r.extraAdults} × {money(s.extraAdult)} ₾</dt><dd>{money(r.extraAdults * s.extraAdult)} ₾</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{corporate ? p.employees : p.adults}: +{r.extraAdults} × {money(s.extraAdult)} ₾</dt><dd className="whitespace-nowrap">{money(r.extraAdults * s.extraAdult)} ₾</dd></div>
                 )}
                 {r.extraKids > 0 && (
-                  <div className="flex justify-between"><dt className="text-muted-foreground">{p.kids}: +{r.extraKids} × {money(s.extraKid)} ₾</dt><dd>{money(r.extraKids * s.extraKid)} ₾</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{p.kids}: +{r.extraKids} × {money(s.extraKid)} ₾</dt><dd className="whitespace-nowrap">{money(r.extraKids * s.extraKid)} ₾</dd></div>
                 )}
-                <div className="flex justify-between"><dt className="text-muted-foreground">{p.extraCost}</dt><dd className={r.extraCost ? "font-medium text-terracotta" : ""}>{money(r.extraCost)} ₾</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{p.extraCost}</dt><dd className={r.extraCost ? "font-medium text-terracotta" : ""}>{money(r.extraCost)} ₾</dd></div>
               </>
             )}
-            <div className="flex items-baseline justify-between border-t pt-3">
+            <div className="flex items-baseline justify-between border-t pt-5">
               <dt className="font-semibold">{p.total}</dt>
-              <dd className="text-3xl font-semibold text-primary">{money(r.total)} ₾</dd>
+              <dd className="whitespace-nowrap text-4xl font-semibold text-primary">{money(r.total)} ₾</dd>
             </div>
           </dl>
-        </div>}
+        </CardContent></Card>}
       </section>
     </div>
   );

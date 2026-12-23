@@ -1,4 +1,6 @@
 "use client";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -8,16 +10,17 @@ export function FilterPanel({ label, count, children, className }: { label: stri
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button
+      <Button
         type="button"
+        variant="outline"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 items-center justify-center gap-2 rounded-full border bg-background px-4 text-sm font-medium md:hidden"
+        className="md:hidden"
       >
         {label}
-        {count > 0 && <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">{count}</span>}
-        <ChevronDown aria-hidden className={cn("size-4 transition-transform", open && "rotate-180")} />
-      </button>
+        {count > 0 && <Badge>{count}</Badge>}
+        <ChevronDown aria-hidden className={cn("transition-transform", open && "rotate-180")} />
+      </Button>
       <div className={cn(className, !open && "max-md:hidden")}>{children}</div>
     </>
   );

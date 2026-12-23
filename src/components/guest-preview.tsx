@@ -1,4 +1,5 @@
 "use client";
+import { Card, CardContent } from "@/components/ui/card";
 import { useI18n } from "@/lib/i18n/client";
 
 /**
@@ -9,9 +10,9 @@ export function GuestPreview({ url, reloadKey, share }: { url: string; reloadKey
   const { t } = useI18n();
   const e = t.event;
   return (
-    <section id="guest-preview" className="scroll-mt-4 space-y-3 rounded-2xl border bg-card p-5">
+    <Card id="guest-preview" className="scroll-mt-24"><CardContent className="space-y-6">
       <div>
-        <h3 className="font-semibold">{e.guestView}</h3>
+        <h3 className="text-2xl font-semibold">{e.guestView}</h3>
         <p className="text-sm text-muted-foreground">{e.guestViewHint}</p>
       </div>
       {/* Phone-width frame: most guests open the link on a phone. */}
@@ -19,6 +20,6 @@ export function GuestPreview({ url, reloadKey, share }: { url: string; reloadKey
         <iframe key={String(reloadKey)} src={`${url}?preview=1`} title={e.guestView} className="h-[760px] w-full bg-background" />
       </div>
       {share}
-    </section>
+    </CardContent></Card>
   );
 }

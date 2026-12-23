@@ -1,3 +1,5 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { Plus } from "lucide-react";
 import { addTask } from "@/app/actions/events";
 import { loadHostEvent } from "@/lib/host";
@@ -16,27 +18,25 @@ export default async function ChecklistPage({ params }: PageProps<"/dashboard/[e
   const pct = event.checklist.length ? Math.round((done / event.checklist.length) * 100) : 0;
 
   return (
-    <section className="space-y-5 rounded-2xl border bg-card p-5 shadow-sm">
+    <Card><CardContent className="space-y-8">
       <div>
-        <h2 className="text-xl font-semibold">{t.checklist.title}</h2>
+        <h2 className="text-2xl font-semibold">{t.checklist.title}</h2>
         <p className="text-sm text-muted-foreground">{fmt(t.checklist.progress, { done, total: event.checklist.length })}</p>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-sage" style={{ width: `${pct}%` }} />
-        </div>
+        <Progress value={pct} aria-label={t.checklist.title} className="mt-4 [&_[data-slot=progress-indicator]]:bg-sage" />
       </div>
       {groups.map((m) => (
         <div key={m}>
-          <h3 className="text-sm font-semibold text-primary">{m === 0 ? t.checklist.lastMonth : fmt(t.checklist.monthsBefore, { n: m })}</h3>
+          <h3 className="mb-2 text-xl font-semibold text-primary">{m === 0 ? t.checklist.lastMonth : fmt(t.checklist.monthsBefore, { n: m })}</h3>
           <ul className="divide-y">
             {event.checklist.filter((c) => c.monthsBefore === m).map((c) => <TaskRow key={c._id} eventId={eventId} task={c} />)}
           </ul>
         </div>
       ))}
-      <form action={addTask.bind(null, eventId)} className="flex flex-wrap gap-2 border-t pt-4">
-        <Input name="title" required maxLength={160} placeholder={t.checklist.addPlaceholder} aria-label={t.checklist.addPlaceholder} className="h-10 min-w-48 flex-1" />
-        <Input name="monthsBefore" type="number" min={0} max={24} defaultValue={1} aria-label={t.checklist.months} className="h-10 w-20" />
-        <Button type="submit" className="h-11 rounded-full px-5"><Plus aria-hidden className="size-4" /> {t.common.add}</Button>
+      <form action={addTask.bind(null, eventId)} className="flex flex-wrap gap-3 border-t pt-7">
+        <Input name="title" required maxLength={160} placeholder={t.checklist.addPlaceholder} aria-label={t.checklist.addPlaceholder} className="min-w-48 flex-1" />
+        <Input name="monthsBefore" type="number" min={0} max={24} defaultValue={1} aria-label={t.checklist.months} className="w-28" />
+        <Button type="submit"><Plus aria-hidden className="size-5" /> {t.common.add}</Button>
       </form>
-    </section>
+    </CardContent></Card>
   );
 }

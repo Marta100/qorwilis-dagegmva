@@ -1,4 +1,7 @@
 "use client";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -8,7 +11,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import { CopyButton } from "@/components/copy-button";
-import { NativeSelect } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Modal } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
 
@@ -25,10 +28,10 @@ export function EventSwitcher({ current, events }: { current: string; events: { 
         if (v === "__new") router.push("/dashboard");
         else router.push(path.replace(`/dashboard/${current}`, `/dashboard/${v}`));
       }}
-      className="h-11 max-w-xs rounded-full bg-card pr-8 font-medium"
+      className="w-full max-w-sm [&_select]:rounded-full [&_select]:bg-card [&_select]:font-medium"
     >
-      {events.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}
-      <option value="__new">{t.dash.newEvent}</option>
+      {events.map((e) => <NativeSelectOption key={e.id} value={e.id}>{e.title}</NativeSelectOption>)}
+      <NativeSelectOption value="__new">{t.dash.newEvent}</NativeSelectOption>
     </NativeSelect>
   );
 }
@@ -51,7 +54,7 @@ export function TabNav({ tabs }: { tabs: Tab[] }) {
   }, [path]);
 
   return (
-    <nav className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 print:hidden">
+    <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 print:hidden">
       {tabs.map((tab, i) => {
         const active = isActive(tab, i);
         const Icon = TAB_ICONS[tab.icon];
@@ -62,13 +65,13 @@ export function TabNav({ tabs }: { tabs: Tab[] }) {
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm transition",
-              active ? "bg-primary text-primary-foreground shadow-sm" : "bg-card hover:bg-champagne",
+              buttonVariants({ variant: active ? "default" : "ghost", className: "px-5" }),
+              !active && "bg-card hover:bg-champagne",
             )}
           >
-            <Icon aria-hidden className="size-4 shrink-0" />
+            <Icon aria-hidden />
             {tab.label}
-            {tab.pro && <span className={cn("rounded-full px-1.5 text-xs font-bold", active ? "bg-primary-foreground/25" : "bg-gold text-gold-foreground")}>PRO</span>}
+            {tab.pro && <Badge variant="gold" className="min-h-6 px-2 py-0">PRO</Badge>}
           </Link>
         );
       })}
@@ -84,20 +87,20 @@ export function ShareBox({ url, title, qr }: { url: string; title: string; qr: s
   // Read on the client only, so server and first client render agree.
   const native = useSyncExternalStore(() => () => {}, canShare, () => false);
   const text = `${fmt(t.dash.shareMessage, { title })} ${url}`;
-  const chip = "inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm hover:bg-muted";
+  const chip = buttonVariants({ variant: "outline" });
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm md:flex-row md:items-center">
+    <Card className="gap-5 px-(--card-spacing)">
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 text-sm font-semibold"><Link2 aria-hidden className="size-4" /> {t.dash.shareTitle}</p>
+        <p className="flex items-center gap-2 text-xl font-semibold"><Link2 aria-hidden className="size-5" /> {t.dash.shareTitle}</p>
         <p className="truncate font-mono text-sm text-muted-foreground">{url}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {native && (
-          <button type="button" onClick={() => navigator.share({ title, text: fmt(t.dash.shareMessage, { title }), url }).catch(() => {})} className={cn(chip, "border-primary bg-primary text-primary-foreground hover:bg-primary/90")}>
-            <Share2 aria-hidden className="size-4" /> {t.dash.shareNative}
-          </button>
+          <Button type="button" onClick={() => navigator.share({ title, text: fmt(t.dash.shareMessage, { title }), url }).catch(() => {})}>
+            <Share2 aria-hidden className="size-5" /> {t.dash.shareNative}
+          </Button>
         )}
-        <CopyButton text={url} label={t.dash.copyLink} icon={<Copy aria-hidden className="size-4" />} toastText={t.common.copied} variant={native ? "outline" : "default"} className="h-11" />
+        <CopyButton text={url} label={t.dash.copyLink} icon={<Copy aria-hidden className="size-5" />} toastText={t.common.copied} variant={native ? "outline" : "default"} />
         <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className={chip}>
           {t.dash.whatsapp}
         </a>
@@ -105,23 +108,23 @@ export function ShareBox({ url, title, qr }: { url: string; title: string; qr: s
         <a href={`viber://forward?text=${encodeURIComponent(text)}`} className={cn(chip, "hidden pointer-coarse:inline-flex")}>
           {t.dash.viber}
         </a>
-        <button type="button" onClick={() => setQrOpen(true)} className={chip}>
-          <QrCode aria-hidden className="size-4" /> {t.dash.qr}
-        </button>
+        <Button type="button" variant="outline" onClick={() => setQrOpen(true)}>
+          <QrCode aria-hidden className="size-5" /> {t.dash.qr}
+        </Button>
         <a href={url} target="_blank" rel="noopener noreferrer" className={chip}>
-          {t.dash.openInvite} <ExternalLink aria-hidden className="size-4" />
+          {t.dash.openInvite} <ExternalLink aria-hidden className="size-5" />
         </a>
       </div>
       <Modal open={qrOpen} onClose={() => setQrOpen(false)} title={t.dash.qrTitle}>
         <div className="space-y-4 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qr} alt={t.dash.qrTitle} className="mx-auto size-56 rounded-xl border bg-white p-2" />
+          <img src={qr} alt={t.dash.qrTitle} className="mx-auto size-72 max-w-full rounded-xl border bg-white p-2" />
           <p className="text-sm text-muted-foreground">{t.dash.qrHint}</p>
-          <a href={qr} download="gvewvie-invite-qr.png" className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground">
+          <a href={qr} download="gvewvie-invite-qr.png" className={buttonVariants()}>
             {t.dash.qrDownload}
           </a>
         </div>
       </Modal>
-    </div>
+    </Card>
   );
 }

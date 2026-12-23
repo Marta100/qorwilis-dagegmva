@@ -1,3 +1,5 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import { getI18n } from "@/lib/i18n/server";
@@ -7,13 +9,13 @@ import { buttonVariants } from "@/components/ui/button";
 export async function ProLock({ eventId, title, text, icon, children }: { eventId: string; title: string; text: string; icon: React.ReactNode; children?: React.ReactNode }) {
   const { t } = await getI18n();
   return (
-    <section className="relative overflow-hidden rounded-2xl border-2 border-gold/60 bg-gradient-to-br from-champagne/80 to-card p-6 shadow-sm">
-      <span className="absolute right-4 top-4 rounded-full bg-gold px-3 py-1 text-xs font-bold text-gold-foreground">{t.common.pro}</span>
+    <Card className="relative border-2 border-gold/60 bg-gradient-to-br from-champagne/80 to-card"><CardContent>
+      <Badge variant="gold" className="absolute right-6 top-6">{t.common.pro}</Badge>
       <div className="text-primary">{icon}</div>
-      <h2 className="mt-2 text-xl font-semibold">{title}</h2>
-      <p className="mt-1 flex max-w-lg gap-1.5 text-sm text-muted-foreground"><Lock aria-hidden className="mt-0.5 size-4 shrink-0" /> {text}</p>
+      <h2 className="mt-4 text-2xl font-semibold">{title}</h2>
+      <p className="mt-1 flex max-w-2xl gap-2.5 text-muted-foreground"><Lock aria-hidden className="mt-1 size-5 shrink-0" /> {text}</p>
       {children}
-      <Link href={`/dashboard/${eventId}/plan`} className={buttonVariants({ className: "mt-5 h-11 rounded-full px-6" })}>{t.common.upgrade}</Link>
-    </section>
+      <Link href={`/dashboard/${eventId}/plan`} className={buttonVariants({ className: "mt-8" })}>{t.common.upgrade}</Link>
+    </CardContent></Card>
   );
 }

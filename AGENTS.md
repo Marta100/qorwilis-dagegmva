@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## UI components
+
+Always use the shadcn components in `src/components/ui`; never write raw HTML controls (`button`, `input`, `select`, `label`, `table`, `dialog`, `details` and so on) or hand-made cards, badges, alerts and progress bars. ESLint rejects raw controls outside `src/components/ui`. If a component is missing, add it with `npx shadcn@latest add <name>`. Links that look like buttons use `buttonVariants`.
+
+Sizes live in those components and in the type scale in `src/app/globals.css`. Change them there, not with one-off `h-*` or `text-[..px]` classes.

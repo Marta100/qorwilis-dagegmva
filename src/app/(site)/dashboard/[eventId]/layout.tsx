@@ -1,3 +1,4 @@
+import { buttonVariants } from "@/components/ui/button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Star } from "lucide-react";
@@ -38,16 +39,16 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
   const { date, time } = formatEventDate(event.date, locale);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 px-4 py-8">
+    <div className="mx-auto max-w-7xl space-y-7 px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <EventSwitcher current={eventId} events={events.map((e) => ({ id: e._id, title: e.title }))} />
-        <Link href={`${base}/plan`} className="flex h-11 items-center gap-1.5 rounded-full bg-champagne px-4 text-sm font-medium"><Star aria-hidden className="size-4 text-gold" /> {Number.isFinite(limit) ? <span title={planLabel(t, event.plan)}>{fmt(t.dash.planUsage, { n: countedAll, limit })}</span> : planLabel(t, event.plan)}</Link>
+        <Link href={`${base}/plan`} className={buttonVariants({ variant: "outline", className: "border-gold/60 bg-champagne hover:bg-champagne/70" })}><Star aria-hidden className="size-5 fill-gold text-gold" /> {Number.isFinite(limit) ? <span title={planLabel(t, event.plan)}>{fmt(t.dash.planUsage, { n: countedAll, limit })}</span> : planLabel(t, event.plan)}</Link>
       </div>
       <header className="print:hidden">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground">
           {EVENT_ICONS[event.type]} {t.eventTypes[event.type]} · <span className="capitalize">{date}</span> · {time}
         </p>
-        <h1 className="mt-1 text-3xl font-semibold md:text-4xl">{event.title}</h1>
+        <h1 className="mt-2 text-4xl font-semibold">{event.title}</h1>
         {TEST_UNLOCK_ALL_FEATURES && <p className="mt-2 text-sm text-muted-foreground">{t.dash.testingMode}</p>}
       </header>
       <TabNav tabs={tabs} />

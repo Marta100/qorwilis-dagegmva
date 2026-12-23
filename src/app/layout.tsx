@@ -5,7 +5,7 @@ import { BRAND } from "@/lib/config";
 import { DICTS } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { I18nProvider } from "@/lib/i18n/client";
-import { ToastProvider } from "@/components/toast";
+import { Toaster } from "@/components/ui/sonner";
 
 const geoSans = Noto_Sans_Georgian({ variable: "--font-geo-sans", subsets: ["georgian", "latin"] });
 // wdth axis lets the display face use a condensed cut (no Georgian script font exists on Google Fonts).
@@ -36,7 +36,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <I18nProvider locale={locale}>
-          <ToastProvider>{children}</ToastProvider>
+          {children}
+          <Toaster position="bottom-center" className="print:hidden" />
         </I18nProvider>
       </body>
     </html>

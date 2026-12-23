@@ -1,4 +1,7 @@
 "use client";
+import { Input } from "@/components/ui/input";
+import { FieldError } from "@/components/ui/field";
+import { Progress } from "@/components/ui/progress";
 import { useRef, useState } from "react";
 import { Film } from "lucide-react";
 import { MAX_VIDEO_MB, MAX_VIDEO_SECONDS, VIDEO_TYPES } from "@/lib/config";
@@ -66,17 +69,15 @@ export function VideoUploader({ onUploaded, label, disabled }: { onUploaded: (ur
 
   return (
     <div>
-      <input ref={input} type="file" accept={VIDEO_TYPES.join(",")} className="hidden"
+      <Input ref={input} type="file" accept={VIDEO_TYPES.join(",")} className="hidden"
         onChange={(ev) => { const f = ev.target.files?.[0]; ev.target.value = ""; if (f) void upload(f); }} />
       <Button type="button" variant="outline" disabled={disabled || progress !== null} onClick={() => input.current?.click()}>
-        <Film aria-hidden className="size-4" /> {progress !== null ? fmt(e.videoUploading, { p: progress }) : label}
+        <Film aria-hidden className="size-5" /> {progress !== null ? fmt(e.videoUploading, { p: progress }) : label}
       </Button>
       {progress !== null && (
-        <div className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-muted" aria-hidden>
-          <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${progress}%` }} />
-        </div>
+        <Progress value={progress} aria-label={label} className="mt-3 max-w-md" />
       )}
-      {error && <p role="alert" className="mt-1 text-sm text-destructive">{error}</p>}
+      {error && <FieldError className="mt-2">{error}</FieldError>}
     </div>
   );
 }

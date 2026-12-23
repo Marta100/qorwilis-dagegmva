@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Briefcase, Cake, CalendarDays, Cross, Gem, Gift, Headset, ListChecks, Mail, PenLine, Users, Wallet } from "lucide-react";
 import { Envelope } from "@/components/envelope";
 import type { Dict } from "@/lib/i18n";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 const GOLD = "#c8a86c";
@@ -126,21 +128,21 @@ export function HomeHero({ t, href }: { t: Dict; href: string }) {
   return (
     <section className="relative overflow-hidden border-b border-[#e6dac4] bg-[linear-gradient(100deg,#f7f2e9,#f4eee3_55%,#efe5d5)]">
       <Branch className="-left-3 top-4 hidden h-[88%] w-24 md:block" />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-5 pb-8 pt-10 md:pl-20 lg:h-[26rem] lg:grid-cols-[minmax(0,31rem)_1fr] lg:gap-8 lg:py-0 xl:pl-14">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-10 pt-14 md:pl-24 lg:h-[34rem] lg:grid-cols-2 lg:gap-10 lg:py-0 xl:h-[38rem] xl:pl-16">
         <div className="relative z-10">
-          <h1 className="text-[2rem] font-medium leading-[1.22] text-[#4a1521] sm:text-[2.4rem] lg:text-[2.3rem] xl:text-[2.45rem]">{h.heroTitle}</h1>
-          <p className="mt-5 max-w-[30rem] text-[17px] leading-relaxed text-[#3a3935]">{h.heroText}</p>
-          <Link href={href} className="mt-8 inline-flex h-12 items-center gap-2.5 rounded-full bg-[#5d1a29] px-7 text-[15px] font-medium text-[#faf8f4] shadow-[0_8px_18px_rgb(74_21_33/0.25)] transition hover:bg-[#4a1521] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-            {h.ctaInvite} <ArrowRight aria-hidden className="size-4" />
+          <h1 className="text-wrap text-[clamp(2.125rem,1.6rem+1.6vw,2.875rem)] font-medium leading-[1.18] text-[#4a1521]">{h.heroTitle}</h1>
+          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed sm:text-xl sm:leading-relaxed text-[#3a3935]">{h.heroText}</p>
+          <Link href={href} className={buttonVariants({ size: "lg", className: "mt-10 shadow-[0_8px_18px_rgb(74_21_33/0.25)]" })}>
+            {h.ctaInvite} <ArrowRight aria-hidden />
           </Link>
-          <div aria-hidden className="mt-8 hidden items-center gap-2 sm:flex">
+          <div aria-hidden className="mt-10 hidden items-center gap-2 sm:flex">
             <span className="h-px w-56 bg-gradient-to-r from-transparent to-[#c8a86c]/70" />
             <Sprig />
           </div>
         </div>
         {/* Collage: decorative, hidden from screen readers; bleeds off the right and bottom edges like the mockup. */}
-        <div aria-hidden className="relative h-[19rem] select-none sm:h-[24rem] lg:h-full">
-          <div className="@container absolute left-0 top-0 aspect-[648/418] w-[150%] sm:w-[118%] lg:w-[40.5rem]">
+        <div aria-hidden className="relative h-[19rem] select-none sm:h-[28rem] lg:h-full">
+          <div className="@container absolute left-0 top-0 aspect-[648/418] w-[150%] sm:w-[118%] lg:w-[52.7rem] xl:w-[58.9rem]">
             <BlankEnvelope className="left-[43%] top-[-8%] w-[23%]" />
             <BlankEnvelope className="left-[11.5%] top-[77.5%] w-[20%]" />
 
@@ -266,11 +268,11 @@ function SectionTitle({ title, text, id }: { title: string; text: string; id?: s
       <div className="flex items-center justify-center gap-3">
         <span aria-hidden className="hidden h-px max-w-48 flex-1 bg-gradient-to-r from-transparent to-[#c8a86c]/70 sm:block" />
         <Sprig className="hidden -scale-x-100 sm:block" />
-        <h2 id={id} className="text-[1.75rem] font-medium leading-tight text-[#4a1521] sm:text-[2rem]">{title}</h2>
+        <h2 id={id} className="text-3xl font-medium leading-tight text-[#4a1521]">{title}</h2>
         <Sprig className="hidden sm:block" />
         <span aria-hidden className="hidden h-px max-w-48 flex-1 bg-gradient-to-l from-transparent to-[#c8a86c]/70 sm:block" />
       </div>
-      <p className="mt-2 text-[15px] text-[#5a5752]">{text}</p>
+      <p className="mt-3 text-lg text-[#5a5752]">{text}</p>
     </div>
   );
 }
@@ -279,24 +281,24 @@ function SectionTitle({ title, text, id }: { title: string; text: string; id?: s
 export function EventCards({ t, href }: { t: Dict; href: string }) {
   const h = t.home;
   return (
-    <section id="events" aria-labelledby="events-title" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-12">
+    <section id="events" aria-labelledby="events-title" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-20 sm:px-6">
       <SectionTitle id="events-title" title={h.eventsTitle} text={h.eventsText} />
-      <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
+      <ul className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
         {TYPES.map(([type, Icon], i) => (
           <li key={type}>
             <Link
               href={href}
-              className="group relative flex h-full flex-col items-center overflow-hidden rounded-2xl border border-[#e3d4b6] bg-[#faf8f4] px-3 pb-4 pt-7 text-center shadow-[0_8px_22px_rgb(74_21_33/0.06)] transition duration-300 hover:-translate-y-1 hover:border-[#c8a86c] hover:shadow-[0_14px_28px_rgb(74_21_33/0.11)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group relative flex h-full flex-col items-center overflow-hidden rounded-2xl border border-[#e3d4b6] bg-[#faf8f4] px-1.5 pb-7 pt-10 text-center shadow-[0_8px_22px_rgb(74_21_33/0.06)] transition duration-300 hover:-translate-y-1 sm:px-6 sm:pb-9 sm:pt-12 hover:border-[#c8a86c] hover:shadow-[0_14px_28px_rgb(74_21_33/0.11)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <CornerSprig className="left-1.5 top-1.5 size-11 opacity-80" />
-              {i >= 4 && <CornerSprig className="bottom-1.5 right-1.5 size-11 rotate-180 opacity-80" />}
-              <Icon className="size-11 text-[#9b7d45]" strokeWidth={1.2} />
-              <span className="mt-4 flex min-h-[2.75rem] flex-col justify-center text-[15px] font-medium leading-snug text-[#212421]">
+              <CornerSprig className="left-2 top-2 size-14 sm:size-20 opacity-80" />
+              {i % 2 === 1 && <CornerSprig className="bottom-2 right-2 size-14 sm:size-20 rotate-180 opacity-80" />}
+              <Icon className="size-14 sm:size-18 text-[#9b7d45]" strokeWidth={1.2} />
+              <span className="mt-6 flex min-h-14 max-w-full flex-col justify-center break-words text-sm font-medium leading-snug sm:font-heading sm:text-2xl text-[#212421]">
                 {h.cards[type]}
-                {type === "corporate" && <span className="text-xs font-normal text-[#5a5752]">{h.corporateSub}</span>}
+                {type === "corporate" && <span className="font-sans text-sm font-normal text-[#5a5752] sm:mt-1 sm:text-base">{h.corporateSub}</span>}
               </span>
-              <span aria-hidden className="mt-3 flex size-9 items-center justify-center rounded-full border border-[#d9c7a3] text-[#4a1521] transition group-hover:border-[#5d1a29] group-hover:bg-[#5d1a29] group-hover:text-[#faf8f4]">
-                <ArrowRight className="size-4" />
+              <span aria-hidden className="mt-5 flex size-12 items-center justify-center rounded-full border border-[#d9c7a3] text-[#4a1521] transition group-hover:border-[#5d1a29] group-hover:bg-[#5d1a29] group-hover:text-[#faf8f4]">
+                <ArrowRight className="size-5" />
               </span>
             </Link>
           </li>
@@ -312,32 +314,32 @@ const STRIP_ICONS = [CalendarDays, Users, Wallet, ListChecks, Mail, Headset];
 export function HomeStrip({ t, href }: { t: Dict; href: string }) {
   const h = t.home;
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-10">
-      <ul className="grid grid-cols-2 gap-y-4 border-y border-[#e6dac4] py-5 sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-[#e0d3b8]">
+    <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
+      <ul className="grid gap-x-6 gap-y-7 border-y border-[#e6dac4] py-9 sm:grid-cols-2 lg:grid-cols-3">
         {h.strip.map((label, i) => {
           const Icon = STRIP_ICONS[i];
           return (
-            <li key={label} className="flex items-center justify-center gap-2 px-2 text-[13px] text-[#3a3935] lg:whitespace-nowrap lg:text-[12.5px]">
-              <Icon aria-hidden className="size-6 shrink-0 text-[#9b7d45]" strokeWidth={1.2} />
+            <li key={label} className="flex items-center gap-4 text-lg text-[#3a3935] lg:justify-center">
+              <Icon aria-hidden className="size-9 shrink-0 text-[#9b7d45]" strokeWidth={1.2} />
               {label}
             </li>
           );
         })}
       </ul>
 
-      <div className="relative mt-10 overflow-hidden rounded-2xl border border-[#dccaa6] bg-[linear-gradient(90deg,#f0e4d2,#f7f1e7_50%,#f0e4d2)] px-6 py-9 shadow-[0_10px_26px_rgb(74_21_33/0.07)] md:px-28">
+      <Card className="relative mt-16 overflow-hidden border-[#dccaa6] bg-[linear-gradient(90deg,#f0e4d2,#f7f1e7_50%,#f0e4d2)] px-6 py-12 shadow-[0_10px_26px_rgb(74_21_33/0.07)] sm:py-16 md:px-32">
         <Branch className="-left-2 -top-6 hidden h-48 w-20 rotate-[-30deg] md:block" />
         <Branch className="-right-2 -top-6 hidden h-48 w-20 rotate-[30deg] -scale-x-100 md:block" />
-        <div className="relative flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
+        <div className="relative flex flex-col items-center justify-between gap-8 text-center lg:flex-row lg:text-left">
           <div>
-            <h2 className="text-[1.6rem] font-medium leading-tight text-[#4a1521] md:text-[1.85rem]">{h.ctaTitle}</h2>
-            <p className="mt-2 text-[15px] text-[#3a3935]">{h.ctaText}</p>
+            <h2 className="text-3xl font-medium leading-tight text-[#4a1521]">{h.ctaTitle}</h2>
+            <p className="mt-3 text-lg text-[#3a3935]">{h.ctaText}</p>
           </div>
-          <Link href={href} className="inline-flex h-12 shrink-0 items-center gap-2.5 rounded-full bg-[#5d1a29] px-7 text-[15px] font-medium text-[#faf8f4] shadow-[0_8px_18px_rgb(74_21_33/0.25)] transition hover:bg-[#4a1521] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-            {h.ctaButton} <ArrowRight aria-hidden className="size-4" />
+          <Link href={href} className={buttonVariants({ size: "lg", className: "shadow-[0_8px_18px_rgb(74_21_33/0.25)]" })}>
+            {h.ctaButton} <ArrowRight aria-hidden />
           </Link>
         </div>
-      </div>
+      </Card>
     </section>
   );
 }

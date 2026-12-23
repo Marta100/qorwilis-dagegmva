@@ -1,4 +1,7 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import Link from "next/link";
+import { Camera, Star } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { CITIES, PLAN_IDS, PLANS, pick } from "@/lib/config";
 import { storageMode } from "@/lib/data/store";
@@ -18,12 +21,12 @@ import { planLabel } from "@/components/pricing-cards";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
-    <section className="space-y-3">
-      <h2 className="text-2xl font-semibold">
+    <section className="space-y-5">
+      <h2 className="text-3xl font-semibold">
         {title} {count != null && <span className="text-base text-muted-foreground">({count})</span>}
       </h2>
       {children}
@@ -55,63 +58,63 @@ export default async function AdminPage() {
   const ref = (id: string) => `GV-${id.slice(-6).toUpperCase()}`;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 py-10">
+    <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6 py-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-3xl font-semibold">{a.title}</h1>
-        <p className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
+        <h1 className="text-4xl font-semibold">{a.title}</h1>
+        <Badge variant="secondary">
           {fmt(a.storage, { mode: { file: a.storageFile, memory: a.storageMemory, mongo: a.storageMongo }[storageMode()] })}
-        </p>
+        </Badge>
       </div>
 
       <Section title={a.pendingVendors} count={pending.length}>
         {pending.length === 0 && <p className="text-muted-foreground">{a.noPending}</p>}
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2">
           {pending.map((v) => (
-            <div key={v._id} className="space-y-2 rounded-2xl border bg-card p-4">
+            <Card key={v._id}><CardContent className="space-y-4">
               <div className="flex justify-between gap-2">
                 <Link href={`/vendors/${v._id}`} className="font-semibold text-primary underline">{v.name}</Link>
                 <span className="text-sm text-muted-foreground">{catName(v.category)} · {cityName(v.city)}</span>
               </div>
-              <p className="line-clamp-3 text-sm">{v.short?.ka || v.description?.ka}</p>
-              <p className="text-xs text-muted-foreground">{v.phone} · {v.photos.length} 📷 · {v.services.length} ₾</p>
+              <p className="line-clamp-3">{v.short?.ka || v.description?.ka}</p>
+              <p className="text-sm text-muted-foreground">{v.phone} · {v.photos.length} <Camera aria-hidden className="inline size-4.5 align-[-3px]" /> · {v.services.length} ₾</p>
               <div className="flex flex-wrap gap-2">
                 <form action={approveVendor}>
-                  <input type="hidden" name="id" value={v._id} />
+                  <Input type="hidden" name="id" value={v._id} />
                   <Button size="sm">{a.approve}</Button>
                 </form>
                 <form action={rejectVendor} className="flex flex-1 gap-2">
-                  <input type="hidden" name="id" value={v._id} />
-                  <Input name="reason" placeholder={a.rejectReason} className="h-7" />
+                  <Input type="hidden" name="id" value={v._id} />
+                  <Input name="reason" placeholder={a.rejectReason} />
                   <Button size="sm" variant="destructive">{a.reject}</Button>
                 </form>
               </div>
-            </div>
+            </CardContent></Card>
           ))}
         </div>
       </Section>
 
       <Section title={a.featuredRequests} count={featuredReqs.length}>
         {featuredReqs.length === 0 && <p className="text-muted-foreground">{a.noRequests}</p>}
-        <ul className="divide-y rounded-2xl border bg-card">
+        <Card className="gap-0 py-0 has-[>ul:empty]:hidden"><ul className="divide-y">
           {featuredReqs.map((v) => (
-            <li key={v._id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
+            <li key={v._id} className="flex flex-wrap items-center gap-4 px-6 py-5">
               <Link href={`/vendors/${v._id}`} className="font-medium text-primary underline">{v.name}</Link>
               <Badge variant="secondary">{v.status}</Badge>
               <form action={setFeatured} className="ml-auto">
-                <input type="hidden" name="id" value={v._id} />
-                <input type="hidden" name="featured" value="true" />
-                <Button size="sm">★ {a.makeFeatured}</Button>
+                <Input type="hidden" name="id" value={v._id} />
+                <Input type="hidden" name="featured" value="true" />
+                <Button size="sm"><Star aria-hidden /> {a.makeFeatured}</Button>
               </form>
             </li>
           ))}
-        </ul>
+        </ul></Card>
       </Section>
 
       <Section title={a.planRequests} count={requests.length}>
         {requests.length === 0 && <p className="text-muted-foreground">{a.noRequests}</p>}
-        <ul className="divide-y rounded-2xl border bg-card">
+        <Card className="gap-0 py-0 has-[>ul:empty]:hidden"><ul className="divide-y">
           {requests.map((e) => (
-            <li key={e._id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
+            <li key={e._id} className="flex flex-wrap items-center gap-4 px-6 py-5">
               <span className="font-mono font-semibold">{ref(e._id)}</span>
               <span>{e.title}</span>
               <span className="text-muted-foreground">{ownerEmail.get(e.owner)}</span>
@@ -120,97 +123,97 @@ export default async function AdminPage() {
               </span>
               <span className="text-muted-foreground">{formatDate(e.planRequest!.requestedAt, locale)}</span>
               <form action={setEventPlan} className="ml-auto">
-                <input type="hidden" name="id" value={e._id} />
-                <input type="hidden" name="plan" value={e.planRequest!.plan} />
+                <Input type="hidden" name="id" value={e._id} />
+                <Input type="hidden" name="plan" value={e.planRequest!.plan} />
                 <Button size="sm">{a.activate}</Button>
               </form>
             </li>
           ))}
-        </ul>
+        </ul></Card>
       </Section>
 
       <Section title={a.events} count={events.length}>
-        <div className="overflow-x-auto rounded-2xl border bg-card">
-          <table className="w-full min-w-[40rem] text-sm">
-            <tbody>
+        <Card className="overflow-hidden py-0">
+          <Table className="min-w-[60rem]">
+            <TableBody>
               {events.map((e) => (
-                <tr key={e._id} className="border-t first:border-0">
-                  <td className="p-2 font-mono">{ref(e._id)}</td>
-                  <td className="p-2">{t.eventTypes[e.type]}: {e.title}</td>
-                  <td className="p-2 text-muted-foreground">{ownerEmail.get(e.owner)}</td>
-                  <td className="p-2">{formatDate(e.date, locale)}</td>
-                  <td className="p-2">
+                <TableRow key={e._id}>
+                  <TableCell className="font-mono">{ref(e._id)}</TableCell>
+                  <TableCell>{t.eventTypes[e.type]}: {e.title}</TableCell>
+                  <TableCell className="text-muted-foreground">{ownerEmail.get(e.owner)}</TableCell>
+                  <TableCell>{formatDate(e.date, locale)}</TableCell>
+                  <TableCell>
                     <form action={setEventPlan} className="flex gap-2">
-                      <input type="hidden" name="id" value={e._id} />
-                      <NativeSelect name="plan" defaultValue={e.plan} className="h-7 w-36">
-                        {PLAN_IDS.map((p) => <option key={p} value={p}>{planLabel(t, p)}</option>)}
+                      <Input type="hidden" name="id" value={e._id} />
+                      <NativeSelect name="plan" defaultValue={e.plan} className="w-36">
+                        {PLAN_IDS.map((p) => <NativeSelectOption key={p} value={p}>{planLabel(t, p)}</NativeSelectOption>)}
                       </NativeSelect>
                       <Button size="sm" variant="outline">{a.activate}</Button>
                     </form>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
       </Section>
 
       <Section title={a.reviews}>
-        <ul className="divide-y rounded-2xl border bg-card">
+        <Card className="gap-0 py-0 has-[>ul:empty]:hidden"><ul className="divide-y">
           {reviews.map((r) => (
-            <li key={r._id} className="flex flex-wrap items-start gap-3 p-3 text-sm">
-              <span className="text-gold">{"★".repeat(r.rating)}</span>
+            <li key={r._id} className="flex flex-wrap items-start gap-4 px-6 py-5">
+              <span className="flex items-center gap-1 font-medium"><Star aria-hidden className="size-5 fill-gold text-gold" /> {r.rating}/5</span>
               <span className="font-medium">{vendorName.get(r.vendor)}</span>
               <span className="text-muted-foreground">{r.userName}</span>
               <span className="flex-1">{r.text}</span>
               {r.hidden && <Badge variant="secondary">{a.hidden}</Badge>}
               <form action={setReviewHidden}>
-                <input type="hidden" name="id" value={r._id} />
-                <input type="hidden" name="hidden" value={String(!r.hidden)} />
+                <Input type="hidden" name="id" value={r._id} />
+                <Input type="hidden" name="hidden" value={String(!r.hidden)} />
                 <Button size="sm" variant="outline">{r.hidden ? a.show : a.hide}</Button>
               </form>
             </li>
           ))}
-        </ul>
+        </ul></Card>
       </Section>
 
       <Section title={a.allVendors} count={vendors.length}>
-        <ul className="divide-y rounded-2xl border bg-card">
+        <Card className="gap-0 py-0 has-[>ul:empty]:hidden"><ul className="divide-y">
           {vendors.map((v) => (
-            <li key={v._id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
+            <li key={v._id} className="flex flex-wrap items-center gap-4 px-6 py-5">
               <Link href={`/vendors/${v._id}`} className="font-medium text-primary underline">{v.name}</Link>
               <span className="text-muted-foreground">{catName(v.category)} · {cityName(v.city)}</span>
               <Badge variant={v.status === "approved" ? "default" : "secondary"}>{v.status}</Badge>
-              {v.featured && <Badge variant="outline">★</Badge>}
+              {v.featured && <Badge variant="gold"><Star aria-hidden /> {t.catalog.featured}</Badge>}
               <div className="ml-auto flex gap-2">
                 <form action={setFeatured}>
-                  <input type="hidden" name="id" value={v._id} />
-                  <input type="hidden" name="featured" value={String(!v.featured)} />
-                  <Button size="sm" variant="ghost">{v.featured ? a.removeFeatured : `★ ${a.makeFeatured}`}</Button>
+                  <Input type="hidden" name="id" value={v._id} />
+                  <Input type="hidden" name="featured" value={String(!v.featured)} />
+                  <Button size="sm" variant="ghost"><Star aria-hidden /> {v.featured ? a.removeFeatured : a.makeFeatured}</Button>
                 </form>
                 <form action={v.status === "approved" ? rejectVendor : approveVendor}>
-                  <input type="hidden" name="id" value={v._id} />
+                  <Input type="hidden" name="id" value={v._id} />
                   <Button size="sm" variant="outline">{v.status === "approved" ? a.reject : a.approve}</Button>
                 </form>
               </div>
             </li>
           ))}
-        </ul>
+        </ul></Card>
       </Section>
 
       <Section title={a.categories} count={categories.length}>
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
-            <Badge key={c.slug} variant="secondary">{c.icon} {pick(c.name, locale)} <span className="opacity-50">/{c.slug}</span></Badge>
+            <Badge key={c.slug} variant="secondary" className="shrink whitespace-normal">{c.icon} {pick(c.name, locale)} <span className="opacity-50">/{c.slug}</span></Badge>
           ))}
         </div>
-        <form action={addCategory} className="grid gap-2 rounded-2xl border bg-card p-4 sm:grid-cols-6">
+        <Card><CardContent><form action={addCategory} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Input name="slug" required placeholder="slug" pattern="[a-z0-9-]{2,40}" />
           <Input name="icon" placeholder="🎉" />
           <Input name="ka" required placeholder="ქართ." />
           <Input name="en" placeholder="EN" />
           <Button>{a.addCategory}</Button>
-        </form>
+        </form></CardContent></Card>
       </Section>
     </div>
   );

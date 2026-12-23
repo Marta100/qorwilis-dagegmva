@@ -1,3 +1,5 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Bell } from "lucide-react";
 import { planFeatures, TEST_UNLOCK_ALL_FEATURES } from "@/lib/config";
 import { loadHostEvent } from "@/lib/host";
@@ -11,11 +13,11 @@ export default async function RemindersPage({ params }: PageProps<"/dashboard/[e
   const { t } = await getI18n();
   const r = t.reminders;
   const list = (
-    <ul className="mt-5 space-y-2">
+    <ul className="mt-7 space-y-4">
       {[r.r1, r.r2, r.r3, r.r4].map((x) => (
-        <li key={x} className="flex items-center justify-between gap-3 rounded-xl border bg-card/80 px-4 py-3 text-sm">
-          <span className="flex items-center gap-2"><Bell aria-hidden className="size-4 shrink-0 text-primary" /> {x}</span>
-          <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">{r.soon}</span>
+        <li key={x} className="flex items-center justify-between gap-3 rounded-xl border bg-background p-5">
+          <span className="flex items-center gap-3"><Bell aria-hidden className="size-6 shrink-0 text-primary" /> {x}</span>
+          <Badge variant="secondary">{r.soon}</Badge>
         </li>
       ))}
     </ul>
@@ -27,13 +29,13 @@ export default async function RemindersPage({ params }: PageProps<"/dashboard/[e
       </ProLock>
     );
   return (
-    <section className="rounded-2xl border bg-card p-6 shadow-sm">
+    <Card><CardContent>
       <div className="flex items-center gap-2">
-        <h2 className="text-xl font-semibold">{r.title}</h2>
-        {!TEST_UNLOCK_ALL_FEATURES && <span className="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold text-gold-foreground">{t.common.pro}</span>}
+        <h2 className="text-2xl font-semibold">{r.title}</h2>
+        {!TEST_UNLOCK_ALL_FEATURES && <Badge variant="gold">{t.common.pro}</Badge>}
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">{r.subtitle}</p>
+      <p className="mt-1 text-muted-foreground">{r.subtitle}</p>
       {list}
-    </section>
+    </CardContent></Card>
   );
 }

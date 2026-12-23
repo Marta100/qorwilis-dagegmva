@@ -1,3 +1,4 @@
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { planFeatures } from "@/lib/config";
@@ -17,11 +18,11 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
   const inviteUrl = `${origin}/invite/${e._id}`;
   const qr = await QRCode.toDataURL(inviteUrl, { width: 480, margin: 1, color: { dark: "#3b2f22", light: "#ffffff" } });
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       {isNew === "1" && (
-        <section className="rounded-2xl border border-sage/50 bg-sage-soft p-5 text-sm">
-          <p className="font-heading text-lg font-semibold">{t.event.createdBanner}</p>
-          <ol className="mt-2 list-decimal space-y-1 pl-5">
+        <Alert variant="success" role="status">
+          <AlertTitle className="font-heading text-2xl font-semibold">{t.event.createdBanner}</AlertTitle>
+          <ol className="mt-2 list-decimal space-y-2 pl-6">
             <li>{t.event.next1}</li>
             <li>
               {t.event.next2}{" "}
@@ -29,9 +30,9 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
             </li>
             <li>{t.event.next3}</li>
           </ol>
-        </section>
+        </Alert>
       )}
-      <h2 className="text-xl font-semibold">{t.event.detailsTitle}</h2>
+      <h2 className="text-2xl font-semibold">{t.event.detailsTitle}</h2>
       <EventDetailsForm
         key={e._id}
         eventId={e._id}

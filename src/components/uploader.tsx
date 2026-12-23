@@ -1,4 +1,7 @@
 "use client";
+import { Upload } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { FieldError } from "@/components/ui/field";
 import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
@@ -92,7 +95,7 @@ export function ImageUploader({
 
   return (
     <div className={className}>
-      <input
+      <Input
         ref={input}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/gif"
@@ -105,9 +108,9 @@ export function ImageUploader({
         }}
       />
       <Button type="button" variant="outline" disabled={progress !== null} onClick={() => input.current?.click()}>
-        {progress ? fmt(t.upload.uploading, { done: progress.done, total: progress.total }) : `⬆ ${label ?? t.upload.upload}`}
+        {progress ? fmt(t.upload.uploading, { done: progress.done, total: progress.total }) : <><Upload aria-hidden /> {label ?? t.upload.upload}</>}
       </Button>
-      {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
+      {error && <FieldError className="mt-2">{error}</FieldError>}
     </div>
   );
 }

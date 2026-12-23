@@ -1,7 +1,6 @@
 "use client";
 import { useToast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 /** Copies text to the clipboard and shows a toast. */
 export function CopyButton({
@@ -24,7 +23,7 @@ export function CopyButton({
     <Button
       type="button"
       variant={variant}
-      className={cn("rounded-full", className)}
+      className={className}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);

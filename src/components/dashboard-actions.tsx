@@ -1,4 +1,8 @@
 "use client";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { Check, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { deleteBudgetItem, deleteTask, requestPlanAction, toggleEventVendor, toggleTask, updateBudgetItem } from "@/app/actions/events";
@@ -26,17 +30,19 @@ export function ServiceItem({ eventId, vendorId, name, children }: { eventId: st
   const [gone, remove] = useRemovable(fmt(t.common.removedName, { name }), () => toggleEventVendor(eventId, vendorId));
   if (gone) return null;
   return (
-    <li className="flex gap-3 rounded-xl border p-3">
+    <li><Card size="sm" className="h-full flex-row flex-wrap gap-4 px-5 shadow-none">
       {children}
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         aria-label={`${t.services.remove}: ${name}`}
         onClick={remove}
-        className="h-11 self-start rounded-lg px-3 text-sm text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta"
+        className="ml-auto self-start px-4 max-sm:w-full max-sm:bg-muted text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta"
       >
         {t.services.remove}
-      </button>
-    </li>
+      </Button>
+    </Card></li>
   );
 }
 
@@ -68,7 +74,7 @@ export function BudgetCell({ eventId, itemId, field, value, title }: { eventId: 
             }
           });
         }}
-        className="h-11 w-full text-right tabular-nums sm:w-28"
+        className="w-full text-right tabular-nums sm:w-36"
       />
     </div>
   );
@@ -79,14 +85,14 @@ export function BudgetRow({ eventId, item, children }: { eventId: string; item: 
   const [gone, remove] = useRemovable(fmt(t.common.removedName, { name: item.title }), () => deleteBudgetItem(eventId, item._id));
   if (gone) return null;
   return (
-    <tr className="max-sm:grid max-sm:grid-cols-[1fr_1fr_auto] max-sm:items-end max-sm:gap-x-2">
+    <TableRow className="max-sm:grid max-sm:grid-cols-[1fr_1fr_auto] max-sm:items-end max-sm:gap-x-3 max-sm:py-3">
       {children}
-      <td className="py-2 text-right">
-        <button type="button" aria-label={`${t.common.delete}: ${item.title}`} onClick={remove} className="size-11 rounded-lg text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta">
-          <X aria-hidden className="size-4" />
-        </button>
-      </td>
-    </tr>
+      <TableCell className="text-right max-sm:px-0 max-sm:py-1">
+        <Button type="button" variant="ghost" size="icon" aria-label={`${t.common.delete}: ${item.title}`} onClick={remove} className="text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta">
+          <X aria-hidden className="size-5" />
+        </Button>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -97,23 +103,21 @@ export function TaskRow({ eventId, task }: { eventId: string; task: { _id: strin
   const [gone, remove] = useRemovable(fmt(t.common.removedName, { name: task.title }), () => deleteTask(eventId, task._id));
   if (gone) return null;
   return (
-    <li className={cn("flex items-center gap-3 py-1", pending && "opacity-60")}>
-      <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3">
-        <input
-          type="checkbox"
+    <li className={cn("flex items-center gap-3 py-1.5", pending && "opacity-60")}>
+      <Label className="min-h-13 flex-1 cursor-pointer gap-4 font-normal">
+        <Checkbox
           checked={task.done}
-          onChange={() =>
+          onCheckedChange={() =>
             start(async () => {
               if (!(await succeeded(toggleTask(eventId, task._id)))) toast(t.common.error, "error");
             })
           }
-          className="size-5 shrink-0 cursor-pointer accent-[var(--sage)]"
         />
-        <span className={cn("text-sm", task.done && "text-muted-foreground line-through")}>{task.title}</span>
-      </label>
-      <button type="button" aria-label={`${t.common.delete}: ${task.title}`} onClick={remove} className="size-11 shrink-0 rounded-lg text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta">
-        <X aria-hidden className="size-4" />
-      </button>
+        <span className={cn(task.done && "text-muted-foreground line-through")}>{task.title}</span>
+      </Label>
+      <Button type="button" variant="ghost" size="icon" aria-label={`${t.common.delete}: ${task.title}`} onClick={remove} className="text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta">
+        <X aria-hidden className="size-5" />
+      </Button>
     </li>
   );
 }
@@ -121,7 +125,7 @@ export function TaskRow({ eventId, task }: { eventId: string; task: { _id: strin
 export function PlanRequestButton({ eventId, plan, label, variant = "default" }: { eventId: string; plan: PlanId | null; label: string; variant?: "default" | "outline" | "ghost" }) {
   const [pending, start] = useTransition();
   return (
-    <Button type="button" variant={variant} disabled={pending} className="h-11 w-full rounded-full" onClick={() => start(() => requestPlanAction(eventId, plan))}>
+    <Button type="button" variant={variant} disabled={pending} className="w-full" onClick={() => start(() => requestPlanAction(eventId, plan))}>
       {label}
     </Button>
   );

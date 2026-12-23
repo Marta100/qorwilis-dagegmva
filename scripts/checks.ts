@@ -5,6 +5,7 @@ import { validateFullName, validateMemberName } from "../src/lib/validation";
 import { calcPackage, dropAnswered, flattenGuests, guestStats, overLimit } from "../src/lib/stats";
 import { ageGroupsFor, pkgUnder6, planFeatures, PLANS, TEST_UNLOCK_ALL_FEATURES } from "../src/lib/config";
 import { safeNext } from "../src/lib/jwt";
+import { hitLimit } from "../src/lib/rate-limit";
 import { normFacebook, normInstagram, normWebsite } from "../src/lib/vendor-links";
 
 assert.deepStrictEqual(formatEventDate("2027-06-12T11:00:00.000Z", "ka"), { date: "შაბათი, 12 ივნისი, 2027", time: "15:00" });
@@ -116,5 +117,16 @@ assert.equal(PLANS.free.pro, false);
 // After sign-in: only paths on this site, never another host.
 assert.equal(safeNext("/vendor-panel?featured=1", "/x"), "/vendor-panel?featured=1");
 for (const bad of ["//evil.com", "/\\evil.com", "/\t/evil.com", "https://evil.com", "", null]) assert.equal(safeNext(bad, "/x"), "/x", String(bad));
+
+// Rate limit: 5 requests a minute pass, the 6th starts a 15-minute block that retries don't extend.
+{
+  const min = 60_000;
+  for (let i = 0; i < 5; i++) assert.equal(hitLimit("a", i), false);
+  assert.equal(hitLimit("a", 5), true);
+  assert.equal(hitLimit("b", 5), false); // other visitors are unaffected
+  assert.equal(hitLimit("a", 14 * min), true);
+  assert.equal(hitLimit("a", 15 * min + 5), false);
+  for (let i = 0; i < 20; i++) assert.equal(hitLimit("slow", i * 15_000), false); // 4 a minute never blocks
+}
 
 console.log("checks ok");

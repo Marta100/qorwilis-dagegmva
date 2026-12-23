@@ -276,6 +276,7 @@ const en: Dict = {
     invalidEmail: "Enter a valid email.",
     passwordMin: "Password must be at least 8 characters.",
     nameRequired: "Enter your name.",
+    tooMany: "Too many attempts. Please try again in 15 minutes.",
     google: "Continue with Google",
     or: "or",
     googleFailed: "Google sign-in didn't work. Please try again.",

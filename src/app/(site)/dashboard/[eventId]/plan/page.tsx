@@ -1,4 +1,7 @@
-import { Check, Copy } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Check, Copy, Hourglass } from "lucide-react";
 import { PLANS, PLATFORM_BANK, planFeatures } from "@/lib/config";
 import { loadGuests, loadHostEvent } from "@/lib/host";
 import { fmt } from "@/lib/i18n";
@@ -16,34 +19,32 @@ export default async function PlanPage({ params }: PageProps<"/dashboard/[eventI
   const req = event.planRequest;
 
   return (
-    <div className="space-y-5">
-      <section className="rounded-2xl border bg-card p-5 shadow-sm">
-        <h2 className="text-xl font-semibold">{fmt(t.plan.current, { plan: planLabel(t, event.plan) })}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+    <div className="space-y-10">
+      <Card><CardContent>
+        <h2 className="text-2xl font-semibold">{fmt(t.plan.current, { plan: planLabel(t, event.plan) })}</h2>
+        <p className="mt-1 text-muted-foreground">
           {Number.isFinite(limit) ? fmt(t.plan.usage, { used: countedAll, limit }) : fmt(t.plan.usageUnlimited, { used: countedAll })}
         </p>
         {Number.isFinite(limit) && (
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted">
-            <div className={`h-full rounded-full ${countedAll > limit ? "bg-terracotta" : "bg-sage"}`} style={{ width: `${Math.min(100, (countedAll / limit) * 100)}%` }} />
-          </div>
+          <Progress value={Math.min(100, (countedAll / limit) * 100)} aria-label={t.dash.tabs.plan} className={`mt-5 ${countedAll > limit ? "[&_[data-slot=progress-indicator]]:bg-terracotta" : "[&_[data-slot=progress-indicator]]:bg-sage"}`} />
         )}
-      </section>
+      </CardContent></Card>
 
       {req && (
-        <section className="space-y-3 rounded-2xl border-2 border-gold bg-amber-soft p-5">
-          <p className="font-medium">⏳ {fmt(t.plan.requested, { plan: planLabel(t, req.plan) })}</p>
-          <div className="rounded-xl bg-card p-4 text-sm">
+        <Card className="border-2 border-gold bg-amber-soft"><CardContent className="space-y-5">
+          <p className="flex items-start gap-2.5 text-xl font-medium"><Hourglass aria-hidden className="mt-1 size-5 shrink-0" /> {fmt(t.plan.requested, { plan: planLabel(t, req.plan) })}</p>
+          <div className="rounded-xl bg-card p-6">
             <p className="font-semibold">{t.plan.payTo}</p>
             <p className="mt-1">{PLATFORM_BANK.bank} · {PLATFORM_BANK.holder}</p>
-            <p className="font-mono text-base">{PLATFORM_BANK.iban}</p>
+            <p className="break-all font-mono text-lg">{PLATFORM_BANK.iban}</p>
             <p>{fmt(t.plan.amount, { n: PLANS[req.plan].price })}</p>
             <p>{fmt(t.plan.reference, { ref })}</p>
-            <CopyButton text={PLATFORM_BANK.iban} label={t.common.copy} icon={<Copy aria-hidden className="size-4" />} toastText={t.common.copied} variant="outline" className="mt-2 h-9" />
+            <CopyButton text={PLATFORM_BANK.iban} label={t.common.copy} icon={<Copy aria-hidden className="size-5" />} toastText={t.common.copied} variant="outline" className="mt-4" />
           </div>
-          <div className="max-w-56">
+          <div className="max-w-72">
             <PlanRequestButton eventId={eventId} plan={null} label={t.plan.cancelRequest} variant="ghost" />
           </div>
-        </section>
+        </CardContent></Card>
       )}
 
       <PricingCards
@@ -51,13 +52,13 @@ export default async function PlanPage({ params }: PageProps<"/dashboard/[eventI
         current={event.plan}
         renderAction={(id) =>
           id === event.plan ? (
-            <p className="rounded-full bg-sage-soft py-2 text-center text-sm font-medium text-sage-ink"><Check aria-hidden className="mr-1 inline size-4 align-[-3px]" />{planLabel(t, id)}</p>
+            <Badge variant="success" className="min-h-12 w-full text-base"><Check aria-hidden className="size-5" />{planLabel(t, id)}</Badge>
           ) : id !== "free" && PLANS[id].price > PLANS[event.plan].price && req?.plan !== id ? (
             <PlanRequestButton eventId={eventId} plan={id} label={t.plan.request} variant={id === "p100" ? "default" : "outline"} />
           ) : null
         }
       />
-      <p className="text-center text-xs text-muted-foreground">{t.pricing.payNote}</p>
+      <p className="text-center text-sm text-muted-foreground">{t.pricing.payNote}</p>
     </div>
   );
 }

@@ -1,4 +1,6 @@
-import { Star } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Alert } from "@/components/ui/alert";
+import { ExternalLink, Star } from "lucide-react";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { LISTING } from "@/lib/config";
@@ -21,23 +23,23 @@ export default async function VendorPanelPage() {
   }[status];
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
+    <div className="mx-auto max-w-4xl space-y-7 px-4 py-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold">{p.title}</h1>
-        {v && <Link href={`/vendors/${v._id}`} className={buttonVariants({ variant: "outline", className: "rounded-full" })}>{p.view} ↗</Link>}
+        <h1 className="text-4xl font-semibold">{p.title}</h1>
+        {v && <Link href={`/vendors/${v._id}`} className={buttonVariants({ variant: "outline" })}>{p.view} <ExternalLink aria-hidden /></Link>}
       </div>
-      <p className={`rounded-2xl border p-4 text-sm ${banner[0]}`}>{banner[1]}</p>
+      <Alert role="status" className={banner[0]}>{banner[1]}</Alert>
 
       {v && (
-        <section className="flex flex-col gap-3 rounded-2xl border-2 border-gold/60 bg-gradient-to-r from-champagne to-card p-5 sm:flex-row sm:items-center">
+        <Card className="gap-5 border-2 border-gold/60 bg-gradient-to-r from-champagne to-card px-(--card-spacing) sm:flex-row sm:items-center">
           <div className="flex-1">
-            <p className="flex items-center gap-1.5 font-semibold"><Star aria-hidden className="size-4 fill-gold text-gold" /> {p.featuredTitle}</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="flex items-center gap-2 text-xl font-semibold"><Star aria-hidden className="size-5 fill-gold text-gold" /> {p.featuredTitle}</p>
+            <p className="mt-1 text-muted-foreground">
               {v.featured ? p.featuredActive : v.featuredRequested ? p.featuredRequested : fmt(p.featuredText, { n: LISTING.featured.pricePerMonth })}
             </p>
           </div>
           {!v.featured && <FeaturedRequest requested={!!v.featuredRequested} />}
-        </section>
+        </Card>
       )}
 
       <VendorForm

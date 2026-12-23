@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useI18n } from "@/lib/i18n/client";
-import { cn } from "@/lib/utils";
 
-/** Accessible modal built on the native <dialog> element (focus trap and Esc come for free). */
+/** The house dialog: shadcn Dialog with a title and a translated close button. */
 export function Modal({
   open,
   onClose,
@@ -18,31 +19,17 @@ export function Modal({
   className?: string;
 }) {
   const { t } = useI18n();
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
-  }, [open]);
   return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      onClick={(e) => e.target === ref.current && onClose()}
-      aria-label={title}
-      className={cn(
-        "m-auto w-[min(100%-2rem,40rem)] rounded-2xl border bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm",
-        className,
-      )}
-    >
-      <div className="flex items-center justify-between border-b px-5 py-4">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <button type="button" onClick={onClose} aria-label={t.common.close} className="size-10 rounded-full text-xl text-muted-foreground hover:bg-muted">
-          ×
-        </button>
-      </div>
-      <div className="max-h-[75vh] overflow-y-auto p-5">{children}</div>
-    </dialog>
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent showCloseButton={false} className={className}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <div className="min-w-0">{children}</div>
+        <DialogClose render={<Button type="button" variant="ghost" size="icon-sm" className="absolute right-3 top-3 sm:right-6 sm:top-6" aria-label={t.common.close} />}>
+          <XIcon aria-hidden />
+        </DialogClose>
+      </DialogContent>
+    </Dialog>
   );
 }

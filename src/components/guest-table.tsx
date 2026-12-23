@@ -11,14 +11,24 @@ import { succeeded, useToast, useUndoable } from "@/components/toast";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormField } from "@/components/form-field";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
+import { FieldError } from "@/components/ui/field";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
-import { ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
+import { Plus, Search, Trash2, Users, X } from "lucide-react";
 
 export const STATUS_STYLE: Record<GuestStatus, string> = {
-  yes: "bg-sage-soft text-sage-ink border-sage/40",
-  no: "bg-terracotta-soft text-terracotta border-terracotta/40",
-  pending: "bg-amber-soft text-foreground border-gold/50",
+  yes: "[&_select]:border-sage/40 [&_select]:bg-sage-soft [&_select]:text-sage-ink",
+  no: "[&_select]:border-terracotta/40 [&_select]:bg-terracotta-soft [&_select]:text-terracotta",
+  pending: "[&_select]:border-gold/50 [&_select]:bg-amber-soft",
 };
 
 export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[] }) {
@@ -89,41 +99,39 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
 
   const statusControl = (r: GuestRow) =>
     r.isPrimary ? (
-      <span className="relative inline-flex">
-      <select
+      <NativeSelect
+        size="sm"
         value={r.status}
         onChange={(e) => changeStatus(r, e.target.value)}
         aria-label={`${t.guests.colStatus}: ${r.name}`}
-        className={cn("cursor-pointer appearance-none rounded-full border py-1 pl-2.5 pr-7 text-xs font-medium max-md:h-11 max-md:text-sm", STATUS_STYLE[r.status])}
+        className={cn("w-44 [&_select]:rounded-full [&_select]:font-medium", STATUS_STYLE[r.status])}
       >
-        {GUEST_STATUSES.map((s) => <option key={s} value={s}>{t.statuses[s]}</option>)}
-      </select>
-      <ChevronDown aria-hidden className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2" />
-      </span>
+        {GUEST_STATUSES.map((s) => <NativeSelectOption key={s} value={s}>{t.statuses[s]}</NativeSelectOption>)}
+      </NativeSelect>
     ) : (
       // Members follow the head's answer: plain text, so it doesn't look like a control.
-      <span className="text-xs text-muted-foreground">{t.statuses[r.status]}</span>
+      <span className="text-sm text-muted-foreground">{t.statuses[r.status]}</span>
     );
 
   const pickBox = (r: GuestRow) => (
-    <input
-      type="checkbox"
+    <Checkbox
       checked={picked.has(r.rsvpId)}
-      onChange={() => togglePick(r.rsvpId)}
+      onCheckedChange={() => togglePick(r.rsvpId)}
       aria-label={fmt(t.guests.selectRow, { name: r.name })}
-      className="size-5 accent-[var(--primary)]"
     />
   );
 
   const deleteButton = (r: GuestRow) => (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-sm"
       onClick={() => remove(r)}
       aria-label={`${t.common.delete}: ${r.name}`}
-      className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta max-md:size-11"
+      className="text-muted-foreground hover:bg-terracotta-soft hover:text-terracotta"
     >
-      <Trash2 aria-hidden className="size-4" />
-    </button>
+      <Trash2 aria-hidden />
+    </Button>
   );
 
   // Phones get one card per answer (the guest and their family) instead of the wide table.
@@ -133,37 +141,36 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
     return [...map.values()];
   }, [filtered]);
 
-  if (rows.length === 0) return <p className="py-10 text-center text-muted-foreground">{t.guests.empty}</p>;
+  if (rows.length === 0) return <Empty><EmptyHeader><EmptyMedia variant="icon"><Users aria-hidden /></EmptyMedia><EmptyDescription>{t.guests.empty}</EmptyDescription></EmptyHeader></Empty>;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-5">
       {duplicates.map((g) => (
-        <div key={g[0].rsvpId} role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-gold/60 bg-amber-soft p-3 text-sm">
-          <div className="min-w-0 flex-1">
-            <p className="font-medium">{fmt(t.guests.dupTitle, { name: g[0].name })}</p>
-            <p className="text-muted-foreground">{fmt(t.guests.dupText, { n: g.length })}</p>
+        <Alert key={g[0].rsvpId} role="status" variant="warning" className="flex flex-wrap items-center gap-4">
+          <div className="min-w-0 flex-1 basis-60">
+            <AlertTitle>{fmt(t.guests.dupTitle, { name: g[0].name })}</AlertTitle>
+            <AlertDescription>{fmt(t.guests.dupText, { n: g.length })}</AlertDescription>
           </div>
-          <Button type="button" variant="outline" className="h-11 rounded-full" onClick={() => removeMany(g.slice(1))}>{t.guests.dupKeep}</Button>
-        </div>
+          <Button type="button" variant="outline" onClick={() => removeMany(g.slice(1))}>{t.guests.dupKeep}</Button>
+        </Alert>
       ))}
       {/* Status pills with counts: who hasn't answered is one tap away. */}
-      <div role="group" aria-label={t.guests.filterStatus} className="flex flex-wrap gap-2">
+      <ToggleGroup variant="outline" value={[status || "all"]} onValueChange={([v]) => v && setStatus(v === "all" ? "" : (v as GuestStatus))} aria-label={t.guests.filterStatus} className="w-full flex-wrap">
         {(["", ...GUEST_STATUSES] as const).map((st) => (
-          <button key={st || "all"} type="button" aria-pressed={status === st} onClick={() => setStatus(st)}
-            className={cn("h-10 rounded-full border px-4 text-sm font-medium transition", status === st ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
+          <ToggleGroupItem key={st || "all"} value={st || "all"}>
             {st ? t.statuses[st] : t.guests.filterAll}
-            <span className="ml-1.5 tabular-nums opacity-70">{rows.filter((r) => !hidden.has(r.rsvpId) && (!st || r.status === st)).length}</span>
-          </button>
+            <span className="tabular-nums opacity-75">{rows.filter((r) => !hidden.has(r.rsvpId) && (!st || r.status === st)).length}</span>
+          </ToggleGroupItem>
         ))}
-      </div>
-      <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-        <span className="relative">
-          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.guests.searchPlaceholder} className="h-11 pl-9" aria-label={t.common.search} />
-        </span>
-        <NativeSelect value={age} onChange={(e) => setAge(e.target.value as AgeGroup | "")} aria-label={t.guests.filterAge} className="h-11 sm:w-44">
-          <option value="">{t.guests.filterAge}: {t.common.all}</option>
-          {AGE_GROUPS.filter((a) => rows.some((r) => r.ageGroup === a)).map((a) => <option key={a} value={a}>{t.ageGroups[a]}</option>)}
+      </ToggleGroup>
+      <div className="grid gap-3 sm:grid-cols-[1fr_16rem]">
+        <InputGroup>
+          <InputGroupAddon><Search aria-hidden /></InputGroupAddon>
+          <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.guests.searchPlaceholder} aria-label={t.common.search} />
+        </InputGroup>
+        <NativeSelect value={age} onChange={(e) => setAge(e.target.value as AgeGroup | "")} aria-label={t.guests.filterAge}>
+          <NativeSelectOption value="">{t.guests.filterAge}: {t.common.all}</NativeSelectOption>
+          {AGE_GROUPS.filter((a) => rows.some((r) => r.ageGroup === a)).map((a) => <NativeSelectOption key={a} value={a}>{t.ageGroups[a]}</NativeSelectOption>)}
         </NativeSelect>
       </div>
 
@@ -171,16 +178,16 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
         <p className="py-8 text-center text-muted-foreground">{t.guests.noMatch}</p>
       ) : (
         <>
-        <ul className={cn("space-y-2 md:hidden", pending && "opacity-60")}>
+        <ul className={cn("space-y-4 lg:hidden", pending && "opacity-60")}>
           {families.map((fam) => {
             const head = fam.find((r) => r.isPrimary) ?? fam[0];
             const rest = fam.filter((r) => r !== head);
             return (
-              <li key={head.rsvpId} className="rounded-xl border bg-card p-3">
-                <div className="flex items-start gap-2">
-                  {head.isPrimary && <label className="-m-2 flex size-11 shrink-0 items-center justify-center">{pickBox(head)}</label>}
+              <li key={head.rsvpId}><Card size="sm" className="shadow-none"><CardContent>
+                <div className="flex items-start gap-3">
+                  {head.isPrimary && pickBox(head)}
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">{head.name}</p>
+                    <p className="text-lg font-medium leading-snug">{head.name}</p>
                     <p className="mt-0.5 text-sm text-muted-foreground">
                       {t.ageGroups[head.ageGroup]}
                       {head.group && head.group !== head.name && <> · {head.group}</>}
@@ -189,9 +196,9 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
                   </div>
                   {head.isPrimary && deleteButton(head)}
                 </div>
-                <div className="mt-2">{statusControl(head)}</div>
+                <div className="mt-4">{statusControl(head)}</div>
                 {rest.length > 0 && (
-                  <ul className="mt-3 space-y-1 border-t pt-2 text-sm">
+                  <ul className="mt-4 space-y-2 border-t pt-4 text-sm">
                     {rest.map((m, i) => (
                       <li key={`${m.name}-${i}`} className="flex justify-between gap-3">
                         <span>{m.name}</span>
@@ -200,80 +207,78 @@ export function GuestTable({ eventId, rows }: { eventId: string; rows: GuestRow[
                     ))}
                   </ul>
                 )}
-                {head.note && <p className="mt-2 rounded-lg bg-muted/50 p-2 text-sm text-muted-foreground">{head.note}</p>}
-                <p className="mt-2 text-xs text-muted-foreground">{stamp(head.at)}</p>
-              </li>
+                {head.note && <p className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground">{head.note}</p>}
+                <p className="mt-3 text-xs text-muted-foreground">{stamp(head.at)}</p>
+              </CardContent></Card></li>
             );
           })}
         </ul>
-        <div className={cn("hidden overflow-x-auto rounded-xl border md:block", pending && "opacity-60")}>
-          <table className="w-full min-w-[52rem] text-sm">
-            <thead className="bg-muted/60 text-left text-sm text-muted-foreground">
-              <tr>
-                <th className="w-10 px-3 py-2.5">
-                  <input
-                    type="checkbox"
+        <div className={cn("hidden overflow-hidden rounded-2xl border lg:block", pending && "opacity-60")}>
+          <Table className="min-w-[60rem]">
+            <TableHeader className="bg-muted/60">
+              <TableRow>
+                <TableHead className="w-12">
+                  <Checkbox
                     checked={heads.length > 0 && pickedHeads.length === heads.length}
-                    onChange={(e) => setPicked(e.target.checked ? new Set(heads.map((r) => r.rsvpId)) : new Set())}
+                    onCheckedChange={(on) => setPicked(on ? new Set(heads.map((r) => r.rsvpId)) : new Set())}
                     aria-label={t.guests.selectAll}
-                    className="size-5 accent-[var(--primary)]"
                   />
-                </th>
-                <th className="px-3 py-2.5 font-medium">{t.guests.colName}</th>
-                <th className="px-3 py-2.5 font-medium">{t.guests.colGroup}</th>
-                <th className="px-3 py-2.5 font-medium">{t.guests.colStatus}</th>
-                <th className="px-3 py-2.5 font-medium">{t.guests.colAge}</th>
-                <th className="px-3 py-2.5 font-medium">{t.guests.colNote}</th>
-                <th className="px-3 py-2.5 font-medium">{t.guests.colTime}</th>
-                <th className="px-3 py-2.5" />
-              </tr>
-            </thead>
-            <tbody className="divide-y">
+                </TableHead>
+                <TableHead>{t.guests.colName}</TableHead>
+                <TableHead>{t.guests.colGroup}</TableHead>
+                <TableHead>{t.guests.colStatus}</TableHead>
+                <TableHead>{t.guests.colAge}</TableHead>
+                <TableHead>{t.guests.colNote}</TableHead>
+                <TableHead>{t.guests.colTime}</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filtered.map((r, i) => (
-                <tr key={`${r.rsvpId}-${i}-${r.name}`} className="align-top hover:bg-muted/30">
-                  <td className="px-3 py-2.5">{r.isPrimary && pickBox(r)}</td>
-                  <td className="px-3 py-2.5">
+                <TableRow key={`${r.rsvpId}-${i}-${r.name}`} data-state={picked.has(r.rsvpId) ? "selected" : undefined}>
+                  <TableCell>{r.isPrimary && pickBox(r)}</TableCell>
+                  <TableCell>
                     <span className={cn("font-medium", !r.isPrimary && "pl-3 font-normal")}>
                       {!r.isPrimary && <span className="mr-1 text-muted-foreground">↳</span>}
                       {r.name}
                     </span>
-                    {r.source === "host" && r.isPrimary && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{t.guests.byHost}</span>}
-                  </td>
-                  <td className="px-3 py-2.5 text-muted-foreground">
-                    {r.isPrimary && r.group !== r.name && <span className="rounded-full bg-champagne/70 px-2 py-0.5 text-xs text-foreground">{r.group}</span>}
-                  </td>
-                  <td className="px-3 py-2.5">{statusControl(r)}</td>
-                  <td className="whitespace-nowrap px-3 py-2.5">{t.ageGroups[r.ageGroup]}</td>
-                  <td className="max-w-56 px-3 py-2.5 text-muted-foreground">{r.note}</td>
-                  <td className="whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground">
+                    {r.source === "host" && r.isPrimary && <Badge variant="secondary" className="ml-2">{t.guests.byHost}</Badge>}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {r.isPrimary && r.group !== r.name && <Badge className="bg-champagne/70 text-foreground">{r.group}</Badge>}
+                  </TableCell>
+                  <TableCell>{statusControl(r)}</TableCell>
+                  <TableCell className="whitespace-nowrap">{t.ageGroups[r.ageGroup]}</TableCell>
+                  <TableCell className="max-w-64 text-sm text-muted-foreground">{r.note}</TableCell>
+                  <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                     {stamp(r.at)}
-                  </td>
-                  <td className="px-3 py-2.5 text-right">
+                  </TableCell>
+                  <TableCell className="text-right">
                     {r.isPrimary && deleteButton(r)}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         {/* After the lists, so sticky keeps it at the bottom of the screen while scrolling the guests. */}
         {pickedHeads.length > 0 && (
-          <div className="sticky bottom-4 z-30 flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-2 pl-4 text-sm shadow-lg">
+          <Card className="sticky bottom-4 z-30 flex-row flex-wrap items-center gap-3 p-3 pl-6 shadow-lg">
             <span className="font-medium">{fmt(t.guests.selected, { n: pickedHeads.length })}</span>
-            <Button type="button" variant="ghost" aria-label={t.guests.clearSelection} title={t.guests.clearSelection} className="ml-auto size-11 rounded-full p-0" onClick={() => setPicked(new Set())}>
-              <X aria-hidden className="size-4" />
+            <Button type="button" variant="ghost" aria-label={t.guests.clearSelection} title={t.guests.clearSelection} size="icon" className="ml-auto" onClick={() => setPicked(new Set())}>
+              <X aria-hidden />
             </Button>
-            <span className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto">
+            <span className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
               {GUEST_STATUSES.map((s) => (
-                <Button key={s} type="button" variant="outline" disabled={pending} aria-label={fmt(t.guests.markAs, { status: t.statuses[s] })} className="h-11 rounded-full px-3" onClick={() => bulkStatus(s)}>
+                <Button key={s} type="button" variant="outline" disabled={pending} aria-label={fmt(t.guests.markAs, { status: t.statuses[s] })} onClick={() => bulkStatus(s)}>
                   {t.statuses[s]}
                 </Button>
               ))}
-              <Button type="button" variant="outline" aria-label={t.guests.deleteSelected} className="h-11 rounded-full px-3 text-terracotta" onClick={() => removeMany(pickedHeads)}>
-                <Trash2 aria-hidden className="size-4" /> {t.common.delete}
+              <Button type="button" variant="outline" aria-label={t.guests.deleteSelected} className="text-terracotta" onClick={() => removeMany(pickedHeads)}>
+                <Trash2 aria-hidden /> {t.common.delete}
               </Button>
             </span>
-          </div>
+          </Card>
         )}
         </>
       )}
@@ -297,39 +302,34 @@ export function AddGuestForm({ eventId, ageGroups }: { eventId: string; ageGroup
 
   return (
     <>
-      <Button type="button" className="h-11 rounded-full px-4" onClick={() => setOpen(true)}><Plus aria-hidden className="size-4" /> {t.guests.addTitle}</Button>
+      <Button type="button" onClick={() => setOpen(true)}><Plus aria-hidden /> {t.guests.addTitle}</Button>
       <Modal open={open} onClose={() => setOpen(false)} title={t.guests.addTitle}>
-        <form key={formKey} action={action} className="space-y-3">
-          <label className="block space-y-1.5">
-            <span className="text-sm font-medium">{t.guests.name}</span>
-            <Input name="name" required maxLength={80} autoFocus className="h-10" />
-          </label>
-          <label className="block space-y-1.5">
-            <span className="text-sm font-medium">{t.guests.group}</span>
-            <Input name="group" maxLength={80} placeholder={t.guests.groupPlaceholder} className="h-10" />
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block space-y-1.5">
-              <span className="text-sm font-medium">{t.guests.colStatus}</span>
-              <NativeSelect name="status" defaultValue="yes" className="h-10">
-                {GUEST_STATUSES.map((s) => <option key={s} value={s}>{t.statuses[s]}</option>)}
+        <form key={formKey} action={action} className="space-y-6">
+          <FormField label={t.guests.name}>
+            <Input name="name" required maxLength={80} autoFocus />
+          </FormField>
+          <FormField label={t.guests.group}>
+            <Input name="group" maxLength={80} placeholder={t.guests.groupPlaceholder} />
+          </FormField>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <FormField label={t.guests.colStatus}>
+              <NativeSelect name="status" defaultValue="yes">
+                {GUEST_STATUSES.map((s) => <NativeSelectOption key={s} value={s}>{t.statuses[s]}</NativeSelectOption>)}
               </NativeSelect>
-            </label>
-            <label className="block space-y-1.5">
-              <span className="text-sm font-medium">{t.guests.colAge}</span>
-              <NativeSelect name="ageGroup" defaultValue="adult" className="h-10">
-                {ageGroups.map((a) => <option key={a} value={a}>{t.ageGroups[a]}</option>)}
+            </FormField>
+            <FormField label={t.guests.colAge}>
+              <NativeSelect name="ageGroup" defaultValue="adult">
+                {ageGroups.map((a) => <NativeSelectOption key={a} value={a}>{t.ageGroups[a]}</NativeSelectOption>)}
               </NativeSelect>
-            </label>
+            </FormField>
           </div>
-          <label className="block space-y-1.5">
-            <span className="text-sm font-medium">{t.guests.note}</span>
-            <Input name="note" maxLength={500} className="h-10" />
-          </label>
-          {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
-          <div className="flex justify-end gap-2 pt-2">
+          <FormField label={t.guests.note}>
+            <Input name="note" maxLength={500} />
+          </FormField>
+          <FieldError>{state?.error}</FieldError>
+          <div className="flex flex-wrap justify-end gap-3">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>{t.common.close}</Button>
-            <Button type="submit" disabled={pending} className="rounded-full px-6">{pending ? t.common.saving : t.guests.addButton}</Button>
+            <Button type="submit" disabled={pending}>{pending ? t.common.saving : t.guests.addButton}</Button>
           </div>
         </form>
       </Modal>

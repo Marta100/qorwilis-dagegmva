@@ -1,3 +1,4 @@
+import { Card, CardContent } from "@/components/ui/card";
 import { Baby, Check, Hourglass, User, X } from "lucide-react";
 import { fmt, type Dict } from "@/lib/i18n";
 import type { GuestStats } from "@/lib/stats";
@@ -23,17 +24,17 @@ export function KpiCards({ stats, t, wedding, eventId, expected, corporate }: { 
     { label: t.kpi.kids, value: stats.kidsYes, sub: under6Ages ? fmt(t.kpi.kidsBreakdownWedding, { a: y.under6 + y.child0_3, b: y.child6_10 + y.child4_10 }) : fmt(t.kpi.kidsBreakdown, { a: y.child0_3, b: y.child4_10 }), tone: "bg-sage-soft text-sage-ink", icon: Baby },
   ];
   return (
-    <div className={wedding && eventId ? "grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5" : corporate ? "grid grid-cols-2 gap-3" : "grid grid-cols-2 gap-3 md:grid-cols-4"}>
+    <div className={wedding && eventId ? "grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 xl:grid-cols-5" : corporate ? "grid grid-cols-2 gap-4 sm:gap-5" : "grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4"}>
       {cards.map((c) => (
-        <div key={c.label} className="rounded-2xl border bg-card p-4 shadow-sm">
+        <Card key={c.label} className="[--card-spacing:--spacing(4)] sm:[--card-spacing:--spacing(6)] max-md:[&:last-child:nth-child(odd)]:col-span-2"><CardContent>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-medium text-muted-foreground">{c.label}</p>
-            <span className={`flex size-7 items-center justify-center rounded-full ${c.tone}`}><c.icon aria-hidden className="size-4" /></span>
+            <p className="text-4xl font-semibold tabular-nums">{c.value}</p>
+            <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${c.tone}`}><c.icon aria-hidden className="size-5" /></span>
           </div>
-          <p className="mt-2 text-3xl font-semibold">{c.value}</p>
+          <p className="mt-3 break-words text-sm font-medium sm:text-base">{c.label}</p>
           <p className="text-sm text-muted-foreground">{c.sub}</p>
           {c.extra}
-        </div>
+        </CardContent></Card>
       ))}
     </div>
   );

@@ -1,4 +1,7 @@
-import { X } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Search, X } from "lucide-react";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
 import { CITIES, pick } from "@/lib/config";
@@ -7,10 +10,9 @@ import { getI18n } from "@/lib/i18n/server";
 import { listCategories, searchVendors } from "@/lib/dataService";
 import { VendorCard } from "@/components/vendor-card";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FilterPanel } from "@/components/filter-panel";
-import { cn } from "@/lib/utils";
 
 export const metadata = { title: "მომსახურებები" };
 
@@ -48,11 +50,11 @@ export default async function VendorsPage({ searchParams }: PageProps<"/vendors"
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-semibold md:text-4xl">{activeCat ? pick(activeCat.name, locale) : t.catalog.title}</h1>
-      <p className="mt-2 text-muted-foreground">{t.catalog.subtitle}</p>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
+      <h1 className="text-4xl font-semibold">{activeCat ? pick(activeCat.name, locale) : t.catalog.title}</h1>
+      <p className="mt-3 text-lg text-muted-foreground">{t.catalog.subtitle}</p>
 
-      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2">
+      <div className="-mx-4 mt-8 flex gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         {chipSlugs.map((slug) => {
           const c = slug ? catBySlug.get(slug) : undefined;
           const active = filters.category === slug;
@@ -61,52 +63,49 @@ export default async function VendorsPage({ searchParams }: PageProps<"/vendors"
               key={slug ?? "all"}
               href={chipHref(slug)}
               aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-sm transition",
-                active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-gold",
-              )}
+              className={buttonVariants({ variant: active ? "default" : "outline", className: "px-5" })}
             >
-              <CategoryIcon slug={slug} className="size-4" />
+              <CategoryIcon slug={slug} />
               {c ? pick(c.name, locale) : t.catalog.allCategories}
             </Link>
           );
         })}
       </div>
 
-      <form className="my-6 grid gap-3 rounded-2xl border bg-card p-4 shadow-sm md:grid-cols-[2fr_4fr]" method="get">
-        {filters.category && <input type="hidden" name="category" value={filters.category} />}
-        <Input name="q" type="search" defaultValue={filters.q} placeholder={t.catalog.searchPlaceholder} aria-label={t.catalog.searchLabel} className="h-11" />
-        <FilterPanel label={t.catalog.filters} count={extraFilters} className="grid gap-3 sm:grid-cols-2 md:grid-cols-[1fr_1.4fr_1fr_auto]">
-          <NativeSelect name="city" defaultValue={filters.city ?? ""} aria-label={t.catalog.city} className="h-11">
-            <option value="">{t.catalog.anyCity}</option>
+      <Card className="my-8"><CardContent><form className="grid gap-4" method="get">
+        {filters.category && <Input type="hidden" name="category" value={filters.category} />}
+        <InputGroup><InputGroupAddon><Search aria-hidden /></InputGroupAddon><InputGroupInput name="q" type="search" defaultValue={filters.q} placeholder={t.catalog.searchPlaceholder} aria-label={t.catalog.searchLabel} /></InputGroup>
+        <FilterPanel label={t.catalog.filters} count={extraFilters} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.1fr_1.1fr_1fr_auto]">
+          <NativeSelect name="city" defaultValue={filters.city ?? ""} aria-label={t.catalog.city}>
+            <NativeSelectOption value="">{t.catalog.anyCity}</NativeSelectOption>
             {CITIES.map((c) => (
-              <option key={c.id} value={c.id}>{pick(c.name, locale)}</option>
+              <NativeSelectOption key={c.id} value={c.id}>{pick(c.name, locale)}</NativeSelectOption>
             ))}
           </NativeSelect>
           <div className="flex gap-2">
-            <Input name="minPrice" type="number" inputMode="numeric" min={0} defaultValue={filters.minPrice} placeholder={t.catalog.priceMin} className="h-11" aria-label={t.catalog.priceMin} />
-            <Input name="maxPrice" type="number" inputMode="numeric" min={0} defaultValue={filters.maxPrice} placeholder={t.catalog.priceMax} className="h-11" aria-label={t.catalog.priceMax} />
+            <Input name="minPrice" type="number" inputMode="numeric" min={0} defaultValue={filters.minPrice} placeholder={t.catalog.priceMin} aria-label={t.catalog.priceMin} />
+            <Input name="maxPrice" type="number" inputMode="numeric" min={0} defaultValue={filters.maxPrice} placeholder={t.catalog.priceMax} aria-label={t.catalog.priceMax} />
           </div>
-          <Input name="guests" type="number" inputMode="numeric" min={0} defaultValue={filters.guests} placeholder={t.catalog.guests} className="h-11" aria-label={t.catalog.guests} />
+          <Input name="guests" type="number" inputMode="numeric" min={0} defaultValue={filters.guests} placeholder={t.catalog.guests} aria-label={t.catalog.guests} />
           <div className="flex gap-2">
-            <Button type="submit" className="h-11 flex-1 rounded-full px-5">{t.catalog.apply}</Button>
-            <Link href="/vendors" className={buttonVariants({ variant: "ghost", className: "h-11" })}>{t.common.reset}</Link>
+            <Button type="submit" className="flex-1">{t.catalog.apply}</Button>
+            <Link href="/vendors" className={buttonVariants({ variant: "ghost" })}>{t.common.reset}</Link>
           </div>
         </FilterPanel>
-      </form>
+      </form></CardContent></Card>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <h2 className="text-base font-medium text-muted-foreground">{fmt(t.catalog.results, { n: vendors.length })}</h2>
+        <h2 className="text-lg font-medium text-muted-foreground">{fmt(t.catalog.results, { n: vendors.length })}</h2>
         {activeCat && (
-          <Link href={chipHref()} aria-label={`${t.catalog.clearFilter}: ${pick(activeCat.name, locale)}`} className="flex h-11 items-center gap-1.5 rounded-full border bg-card px-4 text-sm hover:border-gold">
-            {pick(activeCat.name, locale)} <X aria-hidden className="size-4" />
+          <Link href={chipHref()} aria-label={`${t.catalog.clearFilter}: ${pick(activeCat.name, locale)}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            {pick(activeCat.name, locale)} <X aria-hidden className="size-5" />
           </Link>
         )}
       </div>
       {vendors.length === 0 ? (
-        <p className="py-16 text-center text-muted-foreground">{t.catalog.empty}</p>
+        <Empty><EmptyHeader><EmptyMedia variant="icon"><Search aria-hidden /></EmptyMedia><EmptyDescription>{t.catalog.empty}</EmptyDescription></EmptyHeader></Empty>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {vendors.map((v) => (
             <VendorCard key={v._id} v={v} category={catBySlug.get(v.category)} locale={locale} t={t} />
           ))}
