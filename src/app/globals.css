@@ -166,6 +166,43 @@
   p, li { text-wrap: pretty; }
 }
 
+/* Landing page motion. CSS only, so content appears without JS; with reduced motion none of it applies. */
+@keyframes rise {
+  from { opacity: 0; translate: 0 16px; }
+}
+@keyframes glint {
+  from { transform: translateX(0); }
+  to { transform: translateX(84px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* --i sets the order. The last item (6) ends at 1.02s. */
+  .motion-rise {
+    animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 70ms) backwards;
+  }
+  .collage-card {
+    transition: rotate 0.35s ease, scale 0.35s ease;
+  }
+  /* The light band on the wax seal: once after the entrance, then on hover. */
+  .seal-glint {
+    animation: glint 1.2s ease-in-out 1s 1;
+    transition: transform 0.9s ease-in-out;
+  }
+  @media (hover: hover) {
+    /* Scale outgrows the tilt, so the card never slips from under the pointer. */
+    .collage-card:hover { rotate: -1.5deg; scale: 1.04; }
+    .collage-card:nth-child(even):hover { rotate: 1.5deg; }
+    .collage-card:hover .seal-glint { transform: translateX(84px); }
+  }
+  /* Browsers without scroll timelines show the cards in place. */
+  @supports (animation-timeline: view()) {
+    .scroll-rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
 /* Invitation templates */
 /*
  * Invitation templates. --tpl-accent is text-safe (labels, times); --tpl-line draws frames and ornaments.

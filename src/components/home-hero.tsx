@@ -50,7 +50,7 @@ function Branch({ className }: { className?: string }) {
 
 /** A loose invitation card in the hero collage. Position and size come from `className`. */
 function Paper({ className, children }: { className: string; children: React.ReactNode }) {
-  return <div className={cn("absolute aspect-[130/187] w-[20%] rounded-[5px] p-[1.1cqi] shadow-[0_10px_20px_rgb(70_50_30/0.14)]", className)}>{children}</div>;
+  return <div className={cn("motion-rise collage-card absolute aspect-[130/187] w-[20%] rounded-[5px] p-[1.1cqi] shadow-[0_10px_20px_rgb(70_50_30/0.14)]", className)}>{children}</div>;
 }
 
 /** Inner hairline frame of a collage card. */
@@ -130,10 +130,10 @@ export function HomeHero({ t, href }: { t: Dict; href: string }) {
       <Branch className="-left-3 top-4 hidden h-[88%] w-24 md:block" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-10 pt-14 md:pl-24 lg:h-[34rem] lg:grid-cols-2 lg:gap-10 lg:py-0 xl:h-[38rem] xl:pl-16">
         <div className="relative z-10">
-          <h1 className="text-wrap text-[clamp(2.125rem,1.6rem+1.6vw,2.875rem)] font-medium leading-[1.18] text-[#4a1521]">{h.heroTitle}</h1>
-          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed sm:text-xl sm:leading-relaxed text-[#3a3935]">{h.heroText}</p>
-          <Link href={href} className={buttonVariants({ size: "lg", className: "mt-10 shadow-[0_8px_18px_rgb(74_21_33/0.25)]" })}>
-            {h.ctaInvite} <ArrowRight aria-hidden />
+          <h1 className="motion-rise text-wrap text-[clamp(2.125rem,1.6rem+1.6vw,2.875rem)] font-medium leading-[1.18] text-[#4a1521]">{h.heroTitle}</h1>
+          <p className="motion-rise [--i:1] mt-6 max-w-[34rem] text-lg leading-relaxed sm:text-xl sm:leading-relaxed text-[#3a3935]">{h.heroText}</p>
+          <Link href={href} className={buttonVariants({ size: "lg", className: "motion-rise [--i:2] mt-10 shadow-[0_8px_18px_rgb(74_21_33/0.25)]" })}>
+            {h.ctaInvite} <ArrowRight aria-hidden className="transition-transform motion-safe:group-hover/button:translate-x-1" />
           </Link>
           <div aria-hidden className="mt-10 hidden items-center gap-2 sm:flex">
             <span className="h-px w-56 bg-gradient-to-r from-transparent to-[#c8a86c]/70" />
@@ -146,7 +146,7 @@ export function HomeHero({ t, href }: { t: Dict; href: string }) {
             <BlankEnvelope className="left-[43%] top-[-8%] w-[23%]" />
             <BlankEnvelope className="left-[11.5%] top-[77.5%] w-[20%]" />
 
-            <div className="absolute left-0 top-[11.5%] w-[31.2%]">
+            <div className="motion-rise collage-card [--i:1] absolute left-0 top-[11.5%] w-[31.2%]">
               <Envelope>
                 <div className="relative flex h-full flex-col items-center pt-[11%] text-center text-[#3b3530]">
                   <Floral className="absolute left-[3%] top-[3%] w-[30%] -scale-x-100" />
@@ -173,12 +173,12 @@ export function HomeHero({ t, href }: { t: Dict; href: string }) {
                 </div>
               </Envelope>
             </div>
-            <div className="absolute right-[67%] top-[16.3%] z-10 whitespace-nowrap flex items-center gap-[0.9cqi] rounded-md border border-[#e6dccb] bg-[#fdfbf7] px-[1.3cqi] py-[0.8cqi] shadow-[0_6px_14px_rgb(70_50_30/0.12)]">
+            <div className="motion-rise [--i:6] absolute right-[67%] top-[16.3%] z-10 whitespace-nowrap flex items-center gap-[0.9cqi] rounded-md border border-[#e6dccb] bg-[#fdfbf7] px-[1.3cqi] py-[0.8cqi] shadow-[0_6px_14px_rgb(70_50_30/0.12)]">
               <span className="font-heading text-[2.6cqi] font-semibold leading-none">27</span>
               <span className="text-[1.25cqi] leading-tight text-[#4a433c]">{w1}{rest.length > 0 && <><br />{rest.join(" ")}</>}</span>
             </div>
 
-            <Paper className="left-[34.4%] top-[12%] bg-[#fbf8f2]">
+            <Paper className="[--i:2] left-[34.4%] top-[12%] bg-[#fbf8f2]">
               <Frame className="rounded-t-[999px] rounded-b-[2px] border-[#cfb684]">
                 <Floral className="absolute -left-[6%] top-[4%] w-[52%] -scale-x-100" />
                 <Floral className="absolute -right-[6%] bottom-[2%] w-[48%] rotate-180" />
@@ -187,7 +187,7 @@ export function HomeHero({ t, href }: { t: Dict; href: string }) {
               </Frame>
             </Paper>
 
-            <Paper className="left-[57.1%] top-[17.5%] bg-[#fbf8f2]">
+            <Paper className="[--i:3] left-[57.1%] top-[17.5%] bg-[#fbf8f2]">
               <Frame className="justify-start rounded-t-[999px] rounded-b-[2px] border-[#cfb684] pt-[24%]">
                 <Olive className="absolute -right-[4%] top-[6%] w-[34%]" />
                 <Olive className="absolute -left-[4%] bottom-[2%] w-[36%] rotate-180" />
@@ -197,7 +197,7 @@ export function HomeHero({ t, href }: { t: Dict; href: string }) {
               </Frame>
             </Paper>
 
-            <Paper className="left-[79.5%] top-[25.1%] overflow-hidden bg-[#5b1a2b] p-0">
+            <Paper className="[--i:4] left-[79.5%] top-[25.1%] overflow-hidden bg-[#5b1a2b] p-0">
               <svg viewBox="0 0 70 100" className="absolute inset-0 size-full" fill="#d6b678">
                 {[[8, 10], [60, 14], [20, 30], [52, 40], [10, 66], [62, 72], [30, 90], [44, 8], [6, 46], [64, 92], [36, 22], [58, 58]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="0.8" />)}
                 {[[14, 20], [56, 52], [22, 80], [66, 30]].map(([x, y]) => <path key={x} d={`M${x} ${y - 2}l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6Z`} />)}
@@ -209,7 +209,7 @@ export function HomeHero({ t, href }: { t: Dict; href: string }) {
               </div>
             </Paper>
 
-            <Paper className="left-[34.4%] top-[61%] bg-[#2c2a28]">
+            <Paper className="[--i:4] left-[34.4%] top-[61%] bg-[#2c2a28]">
               <svg viewBox="0 0 120 176" preserveAspectRatio="none" className="absolute inset-[1.1cqi] size-[calc(100%-2.2cqi)]" fill="none" stroke="#c4a468" strokeWidth="0.7">
                 <rect x="0.5" y="0.5" width="119" height="175" />
                 <path d="M10 6H110L114 10V166L110 170H10L6 166V10Z" opacity="0.7" />
@@ -222,14 +222,14 @@ export function HomeHero({ t, href }: { t: Dict; href: string }) {
               </div>
             </Paper>
 
-            <Paper className="left-[57.1%] top-[67%] bg-[#faf6ef]">
+            <Paper className="[--i:5] left-[57.1%] top-[67%] bg-[#faf6ef]">
               <Frame className="border-[#cfb684] outline outline-1 -outline-offset-[0.7cqi] outline-[#e2d2b0]">
                 <span className="text-[2.2cqi] font-light leading-tight text-[#2a2622]">{c.engagement}</span>
                 <Flutes className="mt-[1.2cqi] w-[34%]" />
               </Frame>
             </Paper>
 
-            <Paper className="left-[79.5%] top-[73.7%] bg-[#f2e4dd]">
+            <Paper className="[--i:6] left-[79.5%] top-[73.7%] bg-[#f2e4dd]">
               <Frame className="border-[#dcc2b6] text-[#6b5550]">
                 <span className="text-[1.95cqi] font-light leading-tight">{c.grandpa}</span>
                 <span className="text-[1.35cqi] text-[#8a6d63]">{c.grandpaSub}</span>
@@ -285,10 +285,10 @@ export function EventCards({ t, href }: { t: Dict; href: string }) {
       <SectionTitle id="events-title" title={h.eventsTitle} text={h.eventsText} />
       <ul className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
         {TYPES.map(([type, Icon], i) => (
-          <li key={type}>
+          <li key={type} className="scroll-rise">
             <Link
               href={href}
-              className="group relative flex h-full flex-col items-center overflow-hidden rounded-2xl border border-[#e3d4b6] bg-[#faf8f4] px-1.5 pb-7 pt-10 text-center shadow-[0_8px_22px_rgb(74_21_33/0.06)] transition duration-300 hover:-translate-y-1 sm:px-6 sm:pb-9 sm:pt-12 hover:border-[#c8a86c] hover:shadow-[0_14px_28px_rgb(74_21_33/0.11)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group relative flex h-full flex-col items-center overflow-hidden rounded-2xl border border-[#e3d4b6] bg-[#faf8f4] px-1.5 pb-7 pt-10 text-center shadow-[0_8px_22px_rgb(74_21_33/0.06)] transition duration-300 ease-out motion-safe:hover:-translate-y-1.5 sm:px-6 sm:pb-9 sm:pt-12 hover:border-[#c8a86c] hover:shadow-[0_18px_34px_rgb(74_21_33/0.13)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <CornerSprig className="left-2 top-2 size-14 sm:size-20 opacity-80" />
               {i % 2 === 1 && <CornerSprig className="bottom-2 right-2 size-14 sm:size-20 rotate-180 opacity-80" />}
@@ -298,7 +298,7 @@ export function EventCards({ t, href }: { t: Dict; href: string }) {
                 {type === "corporate" && <span className="font-sans text-sm font-normal text-[#5a5752] sm:mt-1 sm:text-base">{h.corporateSub}</span>}
               </span>
               <span aria-hidden className="mt-5 flex size-12 items-center justify-center rounded-full border border-[#d9c7a3] text-[#4a1521] transition group-hover:border-[#5d1a29] group-hover:bg-[#5d1a29] group-hover:text-[#faf8f4]">
-                <ArrowRight className="size-5" />
+                <ArrowRight className="size-5 transition-transform duration-300 motion-safe:group-hover:translate-x-0.5" />
               </span>
             </Link>
           </li>

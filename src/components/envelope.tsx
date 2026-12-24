@@ -12,6 +12,8 @@ function Sprig({ mirror }: { mirror?: boolean }) {
   );
 }
 
+const SEAL = "M100 158c6 0 9 3 13 5 5 2 7 7 7 12 2 5 0 10-4 13-1 6-7 9-12 9-4 3-10 2-13-1-6-1-9-5-10-10-4-4-4-10 0-14 1-6 5-9 10-10 3-3 6-4 9-4Z";
+
 /**
  * An open burgundy greeting envelope: back flap up, card peeking out, gold sprigs and a wax seal on the front.
  * `children` is the card's content. Pure markup: no images, no client JS.
@@ -31,6 +33,12 @@ export function Envelope({ children, className }: { children: React.ReactNode; c
             <stop offset="0.6" stopColor="#6e1f30" />
             <stop offset="1" stopColor="#4a111e" />
           </radialGradient>
+          <linearGradient id="env-glint">
+            <stop offset="0" stopColor="#f3d9a4" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#f3d9a4" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#f3d9a4" stopOpacity="0" />
+          </linearGradient>
+          <clipPath id="env-seal-clip"><path d={SEAL} /></clipPath>
         </defs>
         <polygon points="0,122 100,180 0,258" fill="#5e1a2a" />
         <polygon points="200,122 100,180 200,258" fill="#5e1a2a" />
@@ -39,12 +47,14 @@ export function Envelope({ children, className }: { children: React.ReactNode; c
         <Sprig />
         <Sprig mirror />
         {/* Wax seal with a pressed sprig. */}
-        <path d="M100 158c6 0 9 3 13 5 5 2 7 7 7 12 2 5 0 10-4 13-1 6-7 9-12 9-4 3-10 2-13-1-6-1-9-5-10-10-4-4-4-10 0-14 1-6 5-9 10-10 3-3 6-4 9-4Z" fill="url(#env-seal)" />
+        <path d={SEAL} fill="url(#env-seal)" />
         <circle cx="100" cy="178" r="12.5" fill="none" stroke="#c99a74" strokeOpacity="0.55" strokeWidth="0.8" />
         <g fill="none" stroke="#d9a98a" strokeOpacity="0.8" strokeWidth="0.9" strokeLinecap="round">
           <path d="M100 188v-19" />
           <path d="M100 173c-3-2-5-1-6 1 2 1 4 1 6-1ZM100 178c3-2 5-1 6 1-2 1-4 1-6-1ZM100 183c-3-2-5-1-6 1 2 1 4 1 6-1Z" />
         </g>
+        {/* Rests just left of the seal, outside the clip, so it is invisible until it moves. */}
+        <g clipPath="url(#env-seal-clip)"><rect className="seal-glint" x="58" y="154" width="22" height="48" fill="url(#env-glint)" /></g>
       </svg>
     </div>
   );
