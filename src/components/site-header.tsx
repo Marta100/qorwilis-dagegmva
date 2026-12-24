@@ -51,7 +51,7 @@ export async function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#e6dac4] bg-[#f8f5ef]/95 backdrop-blur print:hidden">
-      <div className="mx-auto flex h-20 max-w-[88rem] items-center gap-2 px-4 sm:px-6 md:gap-3">
+      <div className="mx-auto flex h-20 max-w-[1408px] items-center gap-2 px-4 sm:px-6 md:gap-3">
         <Logo />
         <HeaderNav createHref={createHref} />
         <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
