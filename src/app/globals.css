@@ -56,9 +56,9 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  /* Type runs one step larger than Tailwind's default: Georgian letters read small at 12–14px. */
   /* In px so pages keep their width when the root size shrinks on computers. */
   --container-7xl: 1280px;
+  /* Type runs one step larger than Tailwind's default: Georgian letters read small at 12–14px. */
   --text-xs: 0.875rem;
   --text-sm: 1rem;
   --text-sm--line-height: 1.5;
