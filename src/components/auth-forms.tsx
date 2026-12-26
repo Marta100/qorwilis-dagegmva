@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { login, register } from "@/app/actions/auth";
@@ -10,7 +10,7 @@ import { Field, FieldError, FieldLabel, FieldLegend, FieldSeparator, FieldSet } 
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
-import { keepValues } from "@/components/event-forms";
+import { keepValues, useFormAction } from "@/components/form-action";
 
 /** Password field with a show/hide eye button; type="button" so it never submits the form. */
 function PasswordInput(props: React.ComponentProps<"input">) {
@@ -64,7 +64,7 @@ type GoogleProps = { enabled: boolean; error?: string };
 
 export function LoginForm({ next, google }: { next?: string; google: GoogleProps }) {
   const { t } = useI18n();
-  const [state, action, pending] = useActionState(login, undefined);
+  const [state, action, pending] = useFormAction(login);
   return (
     <form onSubmit={keepValues(action)} className="space-y-6">
       <Input type="hidden" name="next" value={next ?? ""} />
@@ -91,7 +91,7 @@ export function LoginForm({ next, google }: { next?: string; google: GoogleProps
 
 export function RegisterForm({ defaultRole, next, google }: { defaultRole: "host" | "vendor"; next?: string; google: GoogleProps }) {
   const { t } = useI18n();
-  const [state, action, pending] = useActionState(register, undefined);
+  const [state, action, pending] = useFormAction(register);
   const [role, setRole] = useState(defaultRole);
   const emailError = state?.field === "email";
   return (

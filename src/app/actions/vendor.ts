@@ -1,9 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { assertRole } from "@/lib/auth";
 import { CITIES } from "@/lib/config";
-import { listCategories, requestFeatured, saveVendorProfile as save } from "@/lib/dataService";
+import { getVendorByOwner, listCategories, requestFeatured, saveVendorProfile as save, unusedImages } from "@/lib/dataService";
+import { deleteImages } from "@/lib/upload";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { normFacebook, normInstagram, normWebsite } from "@/lib/vendor-links";
@@ -52,6 +54,7 @@ export async function saveVendorProfile(input: VendorInput): Promise<FormState> 
   const bad = website === null ? t.vendorPanel.website : facebook === null ? t.vendorPanel.facebook : instagram === null ? t.vendorPanel.instagram : "";
   if (bad) return { error: fmt(t.vendorPanel.linkInvalid, { field: bad }) };
 
+  const before = await getVendorByOwner(s.userId);
   await save(s.userId, {
     name: d.name,
     category: d.category,
@@ -73,6 +76,8 @@ export async function saveVendorProfile(input: VendorInput): Promise<FormState> 
     photos: d.photos,
     services: d.services,
   });
+  // Photos taken off the profile; the ones still on it count as used.
+  if (before) after(async () => deleteImages(await unusedImages([before.coverUrl, ...before.photos])));
   revalidatePath("/vendor-panel");
   revalidatePath("/vendors");
   return { ok: true };

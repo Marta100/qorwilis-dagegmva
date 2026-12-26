@@ -28,6 +28,7 @@ Every page and action goes through [src/lib/dataService.ts](src/lib/dataService.
 On first connect MongoDB gets a unique index on `users.email` and the 7 service categories from `data/data.json`.
 
 Photos: Cloudinary when its keys are set, otherwise `data/uploads/` (served at `/files/…`).
+Deleted album photos, replaced covers and removed vendor photos are deleted from storage too; on Cloudinary this needs all three keys.
 
 ## Deploy to Vercel
 1. Import the GitHub repo in Vercel.
@@ -46,5 +47,9 @@ Photos: Cloudinary when its keys are set, otherwise `data/uploads/` (served at `
 
 ## Checks
 ```bash
-npm run typecheck && npm run lint && npm run build
+npm run typecheck && npm run lint && npm run check
+npm run test:e2e   # builds, then runs the browser tests in installed Chrome with throwaway data (never the real database)
 ```
+Set `E2E_MONGODB_URI` to a test cluster to run the browser tests on MongoDB, in the database `gvewvie_e2e`.
+`npx tsx scripts/seed-test-user.ts` puts one marked test user there; `--remove` takes it out.
+Upgrading the MongoDB driver: [docs/mongodb-7-upgrade.md](docs/mongodb-7-upgrade.md).

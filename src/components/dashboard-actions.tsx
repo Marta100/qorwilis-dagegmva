@@ -123,9 +123,15 @@ export function TaskRow({ eventId, task }: { eventId: string; task: { _id: strin
 }
 
 export function PlanRequestButton({ eventId, plan, label, variant = "default" }: { eventId: string; plan: PlanId | null; label: string; variant?: "default" | "outline" | "ghost" }) {
+  const { t } = useI18n();
+  const toast = useToast();
   const [pending, start] = useTransition();
+  const request = () =>
+    start(async () => {
+      if (!(await succeeded(requestPlanAction(eventId, plan)))) toast(t.common.error, "error");
+    });
   return (
-    <Button type="button" variant={variant} disabled={pending} className="w-full" onClick={() => start(() => requestPlanAction(eventId, plan))}>
+    <Button type="button" variant={variant} disabled={pending} className="w-full" onClick={request}>
       {label}
     </Button>
   );

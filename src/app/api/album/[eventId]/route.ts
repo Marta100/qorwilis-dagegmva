@@ -2,12 +2,15 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { addPhoto, countPhotos, getEvent, isId } from "@/lib/dataService";
 import { planFeatures } from "@/lib/config";
+import { ALBUM_LIMIT, rateLimited } from "@/lib/rate-limit";
 import { saveImage, UploadError } from "@/lib/upload";
 
 const MAX_PHOTOS_PER_EVENT = 1000;
 
 // Public: guests add photos to the shared album of a PRO event (link from the QR code).
 export async function POST(request: Request, ctx: RouteContext<"/api/album/[eventId]">) {
+  if (await rateLimited("album"))
+    return NextResponse.json({ error: "tooMany" }, { status: 429, headers: { "retry-after": String(ALBUM_LIMIT.blockMs / 1000) } });
   const { eventId } = await ctx.params;
   if (!isId(eventId)) return NextResponse.json({ error: "notFound" }, { status: 404 });
   const event = await getEvent(eventId);

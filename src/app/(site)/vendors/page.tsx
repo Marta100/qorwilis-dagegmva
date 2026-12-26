@@ -15,7 +15,9 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FilterPanel } from "@/components/filter-panel";
 
-export const metadata = { title: "მომსახურებები" };
+export async function generateMetadata() {
+  return { title: (await getI18n()).t.nav.vendors };
+}
 
 function num(v: unknown) {
   const n = typeof v === "string" && v !== "" ? Number(v) : NaN;
@@ -63,7 +65,7 @@ export default async function VendorsPage({ searchParams }: PageProps<"/vendors"
               key={slug ?? "all"}
               href={chipHref(slug)}
               aria-current={active ? "page" : undefined}
-              className={buttonVariants({ variant: active ? "default" : "outline", className: "px-5" })}
+              className={buttonVariants({ variant: active ? "default" : "outline", className: "max-w-none px-5 whitespace-nowrap" })}
             >
               <CategoryIcon slug={slug} />
               {c ? pick(c.name, locale) : t.catalog.allCategories}

@@ -17,6 +17,7 @@ import type {
 } from "./data/types";
 import type { AgeGroup, EventType, GuestStatus, Locale, PlanId } from "./config";
 import { defaultBudget, defaultChecklist } from "./defaults";
+import { imageId } from "./upload";
 
 /*
  * The only module the app uses to read and write data.
@@ -238,10 +239,34 @@ export async function updateEvent(id: string, set: Partial<EventDoc>) {
   await db().events.update({ _id: id }, set);
 }
 
+/**
+ * Keeps only the photos nothing on the site shows any more. A host may type any photo address as a cover,
+ * so replacing one must not delete a photo that belongs to someone else. Compares stored names, not whole addresses.
+ */
+export async function unusedImages(urls: (string | undefined)[]) {
+  const free: string[] = [];
+  for (const url of new Set(urls)) {
+    const id = url && imageId(url);
+    if (!id) continue;
+    const has = { $regex: escapeRegex(id) };
+    const uses = await Promise.all([
+      db().events.count({ coverUrl: has }),
+      db().vendors.count({ coverUrl: has }),
+      db().vendors.count({ photos: has }),
+      db().photos.count({ url: has }),
+    ]);
+    if (uses.every((n) => n === 0)) free.push(url);
+  }
+  return free;
+}
+
+/** Returns the album photos it removed, so the caller can delete their files too. */
 export async function deleteEvent(id: string) {
+  const photos = await db().photos.find({ event: id });
   await db().rsvps.remove({ event: id });
   await db().photos.remove({ event: id });
   await db().events.remove({ _id: id });
+  return photos;
 }
 
 export async function toggleSelectedVendor(eventId: string, vendorId: string) {

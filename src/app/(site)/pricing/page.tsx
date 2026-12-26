@@ -4,7 +4,9 @@ import { PageBand } from "@/components/page-band";
 import { PlanBasics, PricingCards } from "@/components/pricing-cards";
 import { buttonVariants } from "@/components/ui/button";
 
-export const metadata = { title: "ფასები" };
+export async function generateMetadata() {
+  return { title: (await getI18n()).t.nav.pricing };
+}
 
 export default async function PricingPage() {
   const { t } = await getI18n();

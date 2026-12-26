@@ -15,7 +15,9 @@ import { flattenGuests } from "@/lib/stats";
 import { CreateEventForm } from "@/components/event-forms";
 import { planLabel } from "@/components/pricing-cards";
 
-export const metadata = { title: "ჩემი ღონისძიებები" };
+export async function generateMetadata() {
+  return { title: (await getI18n()).t.nav.dashboard };
+}
 
 export default async function DashboardPage() {
   const s = await requireRole("host");

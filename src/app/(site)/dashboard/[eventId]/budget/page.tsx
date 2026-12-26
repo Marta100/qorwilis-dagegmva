@@ -39,7 +39,7 @@ export default async function BudgetPage({ params }: PageProps<"/dashboard/[even
               <TableHead>{t.budget.item}</TableHead>
               <TableHead className="text-right">{t.budget.planned}</TableHead>
               <TableHead className="text-right">{t.budget.spent}</TableHead>
-              <TableHead />
+              <TableHead><span className="sr-only">{t.common.delete}</span></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody className="max-sm:block">

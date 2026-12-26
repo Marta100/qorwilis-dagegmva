@@ -13,7 +13,7 @@ import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import type { PackageSettings } from "@/lib/data/types";
 import { calcPackage, packageMode, type GuestStats } from "@/lib/stats";
-import { useToast } from "@/components/toast";
+import { succeeded, useToast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -95,8 +95,8 @@ export function PackageCalculator({ eventId, stats, initial, birthday = false, c
           className="w-full rounded-full"
           onClick={() =>
             start(async () => {
-              const res = await savePackage(eventId, s);
-              toast(res.ok ? p.saved : t.common.error, res.ok ? "ok" : "error");
+              const ok = await succeeded(savePackage(eventId, s));
+              toast(ok ? p.saved : t.common.error, ok ? "ok" : "error");
             })
           }
         >

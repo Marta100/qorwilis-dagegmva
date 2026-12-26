@@ -1,12 +1,13 @@
 "use client";
 import { Banknote, ChevronDown, ImagePlus, PiggyBank, Plus, X } from "lucide-react";
-import { startTransition, useActionState, useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { createEventAction, deleteEventAction, saveEventDetails } from "@/app/actions/events";
 import { BANKS, EVENT_ICONS, EVENT_TYPES, TEMPLATES, type BankId, type EventType, type TemplateId } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
 import { DEFAULT_COVER_CROP, formatEventDate, isVideoFile, normTime, videoSrc } from "@/lib/event-utils";
 import type { CoverCrop, TimelineItem } from "@/lib/data/types";
 import { useToast } from "@/components/toast";
+import { keepValues, useFormAction } from "@/components/form-action";
 import { Ornament } from "@/components/ornament";
 import { GuestPreview } from "@/components/guest-preview";
 import { WeddingNames } from "@/components/wedding-names";
@@ -29,10 +30,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-/**
- * Submits through the action without React's automatic form reset,
- * so what the user typed stays in the fields after saving or after an error.
- */
 /** Native date inputs follow the browser's locale (06/12 can read as 6 December), so echo the date in words. */
 function DateInput({ defaultValue = "", className, name = "date", required = true, label }: { defaultValue?: string; className?: string; name?: string; required?: boolean; label?: string }) {
   const { t, locale } = useI18n();
@@ -91,17 +88,9 @@ function TimeInput({ name = "time", value, defaultValue = "", onChange, classNam
   );
 }
 
-export function keepValues(action: (fd: FormData) => void) {
-  return (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    startTransition(() => action(fd));
-  };
-}
-
 export function CreateEventForm() {
   const { t } = useI18n();
-  const [state, action, pending] = useActionState(createEventAction, undefined);
+  const [state, action, pending] = useFormAction(createEventAction);
   const [type, setType] = useState<EventType>("wedding");
   return (
     <form onSubmit={keepValues(action)} className="space-y-5">
@@ -153,7 +142,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
   const { t } = useI18n();
   const toast = useToast();
   const e = t.event;
-  const [state, action, pending] = useActionState(saveEventDetails.bind(null, eventId), undefined);
+  const [state, action, pending] = useFormAction(saveEventDetails.bind(null, eventId));
   // The type is chosen once, at creation: switching it later would silently change age groups, rules and templates.
   const type = initial.type;
   const [template, setTemplate] = useState(initial.template);

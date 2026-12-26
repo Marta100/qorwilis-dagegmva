@@ -44,7 +44,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
 
   return (
     <div className={cn("min-h-screen px-3 py-6 sm:py-10", `tpl-${e.template}`)}>
-      <div className="mx-auto max-w-2xl space-y-6">
+      <main className="mx-auto max-w-2xl space-y-6">
         {!preview && <div className="flex items-center justify-end gap-1">
         <form action={setLanguage} className="flex gap-1 text-sm">
           {LOCALES.map((l) => (
@@ -217,7 +217,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
         <p className="pb-4 text-center text-sm opacity-80">
           <Link href="/" className="hover:underline">{fmt(t.invite.poweredBy, { brand: BRAND.name })}</Link>
         </p>
-      </div>
+      </main>
     </div>
   );
 }

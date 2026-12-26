@@ -4,23 +4,10 @@ import { FieldError } from "@/components/ui/field";
 import { Progress } from "@/components/ui/progress";
 import { useRef, useState } from "react";
 import { Film } from "lucide-react";
-import { MAX_VIDEO_MB, MAX_VIDEO_SECONDS, VIDEO_TYPES } from "@/lib/config";
+import { MAX_VIDEO_MB, VIDEO_TYPES } from "@/lib/config";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import { Button } from "@/components/ui/button";
-
-/** Seconds of a local video file, or null when the browser can't read it (some .mov codecs): then the size limit alone applies. */
-function duration(file: File) {
-  return new Promise<number | null>((resolve) => {
-    const v = document.createElement("video");
-    const url = URL.createObjectURL(file);
-    const done = (d: number | null) => { URL.revokeObjectURL(url); resolve(d); };
-    v.preload = "metadata";
-    v.onloadedmetadata = () => done(Number.isFinite(v.duration) ? v.duration : null);
-    v.onerror = () => done(null);
-    v.src = url;
-  });
-}
 
 /** POST with upload progress (fetch has none). */
 function send(url: string, body: FormData, onProgress: (p: number) => void) {
@@ -47,8 +34,6 @@ export function VideoUploader({ onUploaded, label, disabled }: { onUploaded: (ur
     setError("");
     if (!(VIDEO_TYPES as readonly string[]).includes(file.type)) return setError(e.videoType);
     if (file.size > MAX_VIDEO_MB * 1024 * 1024) return setError(e.videoTooBig);
-    const secs = await duration(file);
-    if (secs !== null && secs > MAX_VIDEO_SECONDS + 1) return setError(e.videoTooLong);
     setProgress(0);
     const ticket = (await fetch("/api/upload/video").then((r) => (r.ok ? r.json() : null)).catch(() => null)) as
       | { direct: { url: string; fields: Record<string, string> } | null }

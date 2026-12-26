@@ -45,6 +45,7 @@ export type Tab = { href: string; label: string; icon: keyof typeof TAB_ICONS; p
 
 /** Every tab is top-level: one swipeable row on phones (no popover to clip), wrapped rows from md up. */
 export function TabNav({ tabs }: { tabs: Tab[] }) {
+  const { t } = useI18n();
   const path = usePathname();
   const isActive = (tab: Tab, i: number) => (i === 0 ? path === tab.href : path.startsWith(tab.href));
   const activeRef = useRef<HTMLAnchorElement>(null);
@@ -54,7 +55,7 @@ export function TabNav({ tabs }: { tabs: Tab[] }) {
   }, [path]);
 
   return (
-    <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 print:hidden">
+    <nav aria-label={t.nav.dashboard} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 print:hidden">
       {tabs.map((tab, i) => {
         const active = isActive(tab, i);
         const Icon = TAB_ICONS[tab.icon];

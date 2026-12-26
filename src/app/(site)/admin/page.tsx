@@ -145,7 +145,7 @@ export default async function AdminPage() {
                   <TableCell>
                     <form action={setEventPlan} className="flex gap-2">
                       <Input type="hidden" name="id" value={e._id} />
-                      <NativeSelect name="plan" defaultValue={e.plan} className="w-36">
+                      <NativeSelect name="plan" defaultValue={e.plan} aria-label={`${t.dash.tabs.plan}: ${e.title}`} className="w-36">
                         {PLAN_IDS.map((p) => <NativeSelectOption key={p} value={p}>{planLabel(t, p)}</NativeSelectOption>)}
                       </NativeSelect>
                       <Button size="sm" variant="outline">{a.activate}</Button>
@@ -204,7 +204,7 @@ export default async function AdminPage() {
       <Section title={a.categories} count={categories.length}>
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
-            <Badge key={c.slug} variant="secondary" className="shrink whitespace-normal">{c.icon} {pick(c.name, locale)} <span className="opacity-50">/{c.slug}</span></Badge>
+            <Badge key={c.slug} variant="secondary" className="shrink whitespace-normal">{c.icon} {pick(c.name, locale)} <span className="font-mono">/{c.slug}</span></Badge>
           ))}
         </div>
         <Card><CardContent><form action={addCategory} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

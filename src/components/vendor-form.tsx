@@ -8,7 +8,8 @@ import { useState, useTransition } from "react";
 import { requestFeaturedAction, saveVendorProfile, type VendorInput } from "@/app/actions/vendor";
 import { CITIES, pick, type L10n } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
-import { useToast } from "@/components/toast";
+import { orElse } from "@/components/form-action";
+import { succeeded, useToast } from "@/components/toast";
 import { ImageUploader } from "@/components/uploader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,7 +42,7 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
         e.preventDefault();
         setError("");
         start(async () => {
-          const res = await saveVendorProfile({ ...d, services: d.services.filter((s) => s.name.trim()) });
+          const res = await orElse(saveVendorProfile({ ...d, services: d.services.filter((s) => s.name.trim()) }), { ok: false, error: t.upload.network });
           if (res?.ok) toast(t.common.saved);
           else setError(res?.error ?? t.common.error);
         });
@@ -134,9 +135,15 @@ export function VendorForm({ initial, categories }: { initial: VendorInput; cate
 
 export function FeaturedRequest({ requested }: { requested: boolean }) {
   const { t } = useI18n();
+  const toast = useToast();
   const [pending, start] = useTransition();
+  // A failure must not reach the error screen: it would wipe the unsaved profile on the same page.
+  const toggle = () =>
+    start(async () => {
+      if (!(await succeeded(requestFeaturedAction(!requested)))) toast(t.common.error, "error");
+    });
   return (
-    <Button type="button" variant={requested ? "ghost" : "default"} disabled={pending} onClick={() => start(() => requestFeaturedAction(!requested))}>
+    <Button type="button" variant={requested ? "ghost" : "default"} disabled={pending} onClick={toggle}>
       {requested ? t.vendorPanel.cancelFeatured : t.vendorPanel.requestFeatured}
     </Button>
   );

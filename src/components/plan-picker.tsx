@@ -7,7 +7,7 @@ import { setExpectedGuests } from "@/app/actions/events";
 import { PLANS, PLAN_IDS, type PlanId } from "@/lib/config";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
-import { useToast } from "@/components/toast";
+import { succeeded, useToast } from "@/components/toast";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -30,8 +30,8 @@ export function PlanPicker({ eventId, value, plan, limit }: { eventId: string; v
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const res = await setExpectedGuests(eventId, Math.max(0, Math.round(guests || 0)));
-          toast(res.ok ? t.common.saved : t.common.error, res.ok ? "ok" : "error");
+          const ok = await succeeded(setExpectedGuests(eventId, Math.max(0, Math.round(guests || 0))));
+          toast(ok ? t.common.saved : t.common.error, ok ? "ok" : "error");
         });
       }}
       className="grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-10"

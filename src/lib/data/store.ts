@@ -98,7 +98,7 @@ function matchValue(v: unknown, cond: unknown): boolean {
       if (op === "$ne" && matchValue(v, arg)) return false;
       if (op === "$gte" && !(typeof v === "number" && v >= (arg as number))) return false;
       if (op === "$lte" && !(typeof v === "number" && v <= (arg as number))) return false;
-      if (op === "$regex" && !(typeof v === "string" && new RegExp(arg as string, "i").test(v))) return false;
+      if (op === "$regex" && !(Array.isArray(v) ? v : [v]).some((x) => typeof x === "string" && new RegExp(arg as string, "i").test(x))) return false;
     }
     return true;
   }

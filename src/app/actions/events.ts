@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { isOwnVideoUrl } from "@/lib/upload";
 import { normTime, youtubeId } from "@/lib/event-utils";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { assertRole } from "@/lib/auth";
 import {
@@ -18,9 +19,10 @@ import {
   requestPlan,
   toggleSelectedVendor,
   updateEvent,
+  unusedImages,
   updateRsvp,
 } from "@/lib/dataService";
-import { deleteLocalImage } from "@/lib/upload";
+import { deleteImages } from "@/lib/upload";
 import { AGE_GROUPS, BANKS, ageGroupsFor, EVENT_TYPES, GUEST_STATUSES, PLAN_IDS, TEMPLATES, type PlanId, planFeatures } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 import { IBAN_RE, isHardNameError, normalizeIban, normalizeName, validateMemberName } from "@/lib/validation";
@@ -61,7 +63,7 @@ export async function createEventAction(_: FormState, formData: FormData): Promi
       title: z.string().trim().min(2, t.event.titleRequired).max(120),
       hosts: z.string().trim().max(120),
       date: z.iso.date(t.event.dateRequired),
-      time: z.string().regex(/^\d{2}:\d{2}$/).or(z.literal("")),
+      time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).or(z.literal("")),
       locationName: z.string().trim().max(160),
     })
     .safeParse({ ...Object.fromEntries(formData), time: timeField(formData) });
@@ -86,7 +88,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
       title: z.string().trim().min(2, t.event.titleRequired).max(120),
       hosts: z.string().trim().max(120),
       date: z.iso.date(t.event.dateRequired),
-      time: z.string().regex(/^\d{2}:\d{2}$/).or(z.literal("")),
+      time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).or(z.literal("")),
       locationName: z.string().trim().max(160),
       address: z.string().trim().max(200),
       mapUrl: optUrl,
@@ -168,14 +170,17 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
       ? { enabled: !!d.giftEnabled, bank: d.giftBank, iban, holder: d.giftHolder, fee: d.giftEnabled ? fee : undefined }
       : { enabled: !!d.giftEnabled, title: d.giftTitle || undefined, bank: d.giftBank, iban, holder: d.giftHolder },
   });
+  // The replaced cover has no other way to be removed.
+  if (event.coverUrl && event.coverUrl !== d.coverUrl) after(async () => deleteImages(await unusedImages([event.coverUrl])));
   refresh(eventId);
   revalidatePath(`/invite/${eventId}`);
   return { ok: true };
 }
 
 export async function deleteEventAction(eventId: string) {
-  await own(eventId);
-  await deleteEvent(eventId);
+  const { event } = await own(eventId);
+  const photos = await deleteEvent(eventId);
+  after(async () => deleteImages([...photos.map((p) => p.url), ...(await unusedImages([event.coverUrl]))]));
   revalidatePath("/dashboard");
   redirect("/dashboard");
 }
@@ -263,8 +268,10 @@ export async function deleteGuest(eventId: string, rsvpId: string) {
 // ---------- Services, plan ----------
 
 export async function toggleEventVendor(eventId: string, vendorId: string) {
-  await own(eventId);
-  if (!isId(vendorId) || !(await getVendor(vendorId))) return { ok: false };
+  const { event } = await own(eventId);
+  const vendor = isId(vendorId) ? await getVendor(vendorId) : null;
+  // A vendor that lost approval can still be taken off the list, but not added.
+  if (!vendor || (vendor.status !== "approved" && !event.selectedVendors.includes(vendorId))) return { ok: false };
   await toggleSelectedVendor(eventId, vendorId);
   refresh(eventId);
   revalidatePath(`/vendors/${vendorId}`);
@@ -285,14 +292,17 @@ export async function addBudgetItem(eventId: string, formData: FormData) {
   const title = String(formData.get("title") ?? "").trim().slice(0, 100);
   if (!title) return;
   await updateEvent(eventId, {
-    budget: [...event.budget, { _id: newId(), title, planned: Math.max(0, Number(formData.get("planned")) || 0), spent: 0 }],
+    budget: [...event.budget, { _id: newId(), title, planned: budgetAmount(formData.get("planned")), spent: 0 }],
   });
   refresh(eventId);
 }
 
+/** Amounts stay between 0 and 10,000,000 ₾. */
+const budgetAmount = (v: unknown) => Math.max(0, Math.min(10_000_000, Number(v) || 0));
+
 export async function updateBudgetItem(eventId: string, itemId: string, field: "planned" | "spent", value: number) {
   const { event } = await own(eventId);
-  const v = Math.max(0, Math.min(10_000_000, Number(value) || 0));
+  const v = budgetAmount(value);
   await updateEvent(eventId, { budget: event.budget.map((b) => (b._id === itemId ? { ...b, [field]: v } : b)) });
   refresh(eventId);
   return { ok: true };
@@ -334,7 +344,7 @@ export async function deletePhotoAction(eventId: string, photoId: string) {
   await own(eventId);
   if (!isId(photoId)) return { ok: false };
   const p = await deletePhoto(eventId, photoId);
-  if (p) await deleteLocalImage(p.url);
+  if (p) after(() => deleteImages([p.url]));
   refresh(eventId);
   return { ok: true };
 }

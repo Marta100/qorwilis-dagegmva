@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { addGuestAction, deleteGuest, setGuestStatus } from "@/app/actions/events";
 import type { FormState } from "@/app/actions/auth";
 import { AGE_GROUPS, GUEST_STATUSES, type AgeGroup, type GuestStatus } from "@/lib/config";
@@ -10,6 +10,7 @@ import { stamp } from "@/lib/event-utils";
 import { succeeded, useToast, useUndoable } from "@/components/toast";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { keepValues, useFormAction } from "@/components/form-action";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { FormField } from "@/components/form-field";
@@ -291,20 +292,20 @@ export function AddGuestForm({ eventId, ageGroups }: { eventId: string; ageGroup
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
-  const [state, action, pending] = useActionState(async (prev: FormState, formData: FormData) => {
+  const [state, action, pending] = useFormAction(async (prev: FormState, formData: FormData) => {
     const res = await addGuestAction(eventId, prev, formData);
     if (res?.ok) {
       toast(t.guests.added);
       setFormKey((k) => k + 1); // clear the form for the next guest
     }
     return res;
-  }, undefined);
+  });
 
   return (
     <>
       <Button type="button" onClick={() => setOpen(true)}><Plus aria-hidden /> {t.guests.addTitle}</Button>
       <Modal open={open} onClose={() => setOpen(false)} title={t.guests.addTitle}>
-        <form key={formKey} action={action} className="space-y-6">
+        <form key={formKey} onSubmit={keepValues(action)} className="space-y-6">
           <FormField label={t.guests.name}>
             <Input name="name" required maxLength={80} autoFocus />
           </FormField>

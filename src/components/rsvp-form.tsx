@@ -6,6 +6,7 @@ import { MAX_EXTRA_GUESTS, type AgeGroup, type RsvpStatus } from "@/lib/config";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import { isHardNameError, validateFullName, validateMemberName, type NameError } from "@/lib/validation";
+import { orElse } from "@/components/form-action";
 import { useToast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,15 +19,22 @@ import { cn } from "@/lib/utils";
 
 const DEVICE_KEY = "gvewvie-device-id";
 
+let memoryId: string | null = null;
+
 /** A random id per browser, kept in localStorage: the same device always updates its own answer. */
 function deviceId() {
-  let id = localStorage.getItem(DEVICE_KEY);
+  let id = memoryId;
+  try {
+    id ??= localStorage.getItem(DEVICE_KEY);
+  } catch {} // storage blocked by the browser: the id lasts until the page closes
   if (!id || !/^[a-f0-9]{32}$/.test(id)) {
     const bytes = crypto.getRandomValues(new Uint8Array(16));
     id = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-    localStorage.setItem(DEVICE_KEY, id);
+    try {
+      localStorage.setItem(DEVICE_KEY, id);
+    } catch {}
   }
-  return id;
+  return (memoryId = id);
 }
 
 type Member = { key: number; name: string; ageGroup: AgeGroup };
@@ -69,7 +77,7 @@ export function RsvpForm({ eventId, closed, ageGroups, under6Note, solo }: { eve
       setNote(prev.note);
       setHasEarlier(true);
       setDone(answered);
-    });
+    }).catch(() => {}); // offline: the guest gets the empty form
     return () => {
       alive = false;
     };
@@ -111,8 +119,10 @@ export function RsvpForm({ eventId, closed, ageGroups, under6Note, solo }: { eve
       note,
     };
     start(async () => {
-      const res = await submitRsvp(eventId, payload);
-      if (res.ok) {
+      const res = await orElse(submitRsvp(eventId, payload), null);
+      if (!res) {
+        setServerError(t.upload.network);
+      } else if (res.ok) {
         setDone(status);
         setHasEarlier(true);
         if (res.updated) toast(r.updated);

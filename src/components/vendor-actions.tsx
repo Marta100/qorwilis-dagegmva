@@ -5,13 +5,14 @@ import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Check, Heart, Plus, Star } from "lucide-react";
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { submitReview, toggleFavorite } from "@/app/actions/catalog";
 import { toggleEventVendor } from "@/app/actions/events";
 import { fmt } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import { succeeded, useToast, useUndoable } from "@/components/toast";
+import { keepValues, useFormAction } from "@/components/form-action";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -44,8 +45,7 @@ export function AddToEvent({ vendorId, events }: { vendorId: string; events: { i
       });
     }
     start(async () => {
-      const res = await toggleEventVendor(id, vendorId);
-      if (!res.ok) return toast(t.common.error, "error");
+      if (!(await succeeded(toggleEventVendor(id, vendorId)))) return toast(t.common.error, "error");
       setSelected(id, true);
       toast(fmt(t.vendor.added, { event: e.title }));
     });
@@ -121,11 +121,11 @@ export function FavoriteButton({ vendorId, initial }: { vendorId: string; initia
 
 export function ReviewForm({ vendorId }: { vendorId: string }) {
   const { t } = useI18n();
-  const [state, action, pending] = useActionState(submitReview.bind(null, vendorId), undefined);
+  const [state, action, pending] = useFormAction(submitReview.bind(null, vendorId));
   const [rating, setRating] = useState(0);
   if (state?.ok) return <Alert variant="success" role="status"><Check aria-hidden className="size-5" /> {t.common.saved}</Alert>;
   return (
-    <Card><CardContent><form action={action} className="space-y-5">
+    <Card><CardContent><form onSubmit={keepValues(action)} className="space-y-5">
       <p className="text-xl font-semibold">{t.vendor.writeReview}</p>
       <Input type="hidden" name="rating" value={rating} />
       <ToggleGroup value={rating ? [String(rating)] : []} onValueChange={([v]) => v && setRating(Number(v))} aria-label={t.vendor.rating} spacing={1}>

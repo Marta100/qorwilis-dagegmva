@@ -47,7 +47,10 @@ export async function saveImage(file: File, folder: string): Promise<string> {
     form.append("timestamp", String(timestamp));
     form.append("folder", fullFolder);
     form.append("signature", signature);
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${c.cloud}/image/upload`, { method: "POST", body: form });
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${c.cloud}/image/upload`, { method: "POST", body: form }).catch((e: Error) => {
+      console.error("[upload] Cloudinary:", e.message);
+      throw new UploadError("unavailable");
+    });
     const data = (await res.json().catch(() => ({}))) as { secure_url?: string; error?: { message?: string } };
     if (!res.ok || !data.secure_url) {
       console.error(`[upload] Cloudinary ${res.status}: ${data.error?.message ?? "no secure_url"}`);
@@ -115,8 +118,42 @@ export async function saveLocalVideo(file: File): Promise<string> {
   return `/files/${name}`;
 }
 
-/** Removes a locally stored file; Cloudinary files are left alone. */
-export async function deleteLocalImage(url: string) {
-  const m = /^\/files\/([a-z0-9-]+\.(?:jpg|png|webp|gif))$/i.exec(url);
-  if (m) await fs.rm(path.join(uploadDir(), m[1]), { force: true });
+/**
+ * The stored name of a photo this site uploaded (a file name, or a Cloudinary public id in our own folder), else null.
+ * Strict on purpose: these names get deleted, so an unusual address is left alone.
+ */
+export function imageId(url: string) {
+  const local = /^\/files\/([a-z0-9-]+\.(?:jpg|png|webp|gif))$/i.exec(url);
+  if (local) return local[1];
+  const remote = /^https:\/\/res\.cloudinary\.com\/([\w-]+)\/image\/upload\/(?:v\d+\/)?(gvewvie\/[\w/-]+)\.\w+$/.exec(url);
+  return remote && remote[1] === process.env.CLOUDINARY_CLOUD_NAME ? remote[2] : null;
+}
+
+/** Deletes uploaded photos wherever they are stored. Never throws: a failure is logged and the file stays. */
+export async function deleteImages(urls: string[]) {
+  const ids = urls.map(imageId).filter((id) => id !== null);
+  const remote = ids.filter((id) => id.startsWith("gvewvie/"));
+  const local = ids.filter((id) => !id.startsWith("gvewvie/"));
+  if (urls.some((u) => u.startsWith("https://res.cloudinary.com/")) && !cloudinary())
+    console.error("[upload] Cloudinary photos were not deleted: the CLOUDINARY_* keys are missing");
+  const jobs: Promise<unknown>[] = local.map((name) => fs.rm(path.join(uploadDir(), name), { force: true }));
+  if (local.length && process.env.MONGODB_URI)
+    jobs.push(import("./data/mongo").then(async ({ mongoFiles }) => (await mongoFiles()).deleteMany({ _id: { $in: local } })));
+  // The Admin API takes 100 names per call.
+  for (let i = 0; i < remote.length; i += 100) jobs.push(deleteFromCloudinary(remote.slice(i, i + 100)));
+  for (const r of await Promise.allSettled(jobs)) if (r.status === "rejected") console.error("[upload] delete:", (r.reason as Error).message);
+}
+
+async function deleteFromCloudinary(ids: string[]) {
+  const c = cloudinary();
+  if (!c) return;
+  const body = new URLSearchParams(ids.map((id) => ["public_ids[]", id]));
+  body.set("invalidate", "true"); // also clear the copies on Cloudinary's CDN
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${c.cloud}/resources/image/upload`, {
+    method: "DELETE",
+    headers: { authorization: `Basic ${Buffer.from(`${c.key}:${c.secret}`).toString("base64")}` },
+    body,
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`Cloudinary ${res.status} for ${ids.length} photo(s), first: ${ids[0]}`);
 }

@@ -1,0 +1,236 @@
+import { expect, hostWithEvent, png, t, test, visitor, watch } from "./helpers";
+
+test("invitation: edit, guest replies, host sees and exports the answer", async ({ browser }) => {
+  const { page, eventId } = await hostWithEvent(browser);
+  const problems = watch(page);
+  const iban = page.locator("[name=giftIban]");
+  await page.locator("[name=address]").fill("Test street 1");
+  await iban.fill("not an iban");
+  const save = page.getByRole("button", { name: t.common.save, exact: true });
+  await save.click();
+  await expect(page.getByText(t.event.ibanInvalid)).toBeVisible();
+  await expect(page.locator("[name=address]")).toHaveValue("Test street 1");
+  await iban.fill("GE29 TB00 0000 0000 0000 01");
+  await save.click();
+  await expect(page.getByText(t.common.saved, { exact: true })).toBeVisible();
+
+  const guest = await visitor(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const guestProblems = watch(guest);
+  await guest.goto(`/invite/${eventId}`);
+  await expect(guest.getByText("Test street 1")).toBeVisible();
+  const send = guest.getByRole("button", { name: t.rsvp.submit });
+  await send.click();
+  await expect(guest.getByText(t.rsvp.errors.required).first()).toBeVisible();
+  await guest.locator("#rsvp-name").fill("Mariam Kapanadze");
+  await guest.getByRole("radio", { name: t.rsvp.yes }).click();
+  await guest.getByRole("button", { name: t.rsvp.addMember }).click();
+  await guest.getByLabel("Guest 1", { exact: true }).fill("Luka");
+  await send.click();
+  await expect(guest.getByText(t.rsvp.thanksYes)).toBeVisible();
+  // The same device changes its answer instead of adding a second one.
+  await guest.reload();
+  await guest.getByRole("button", { name: t.rsvp.change }).click();
+  await guest.locator("#rsvp-note").fill("See you");
+  await guest.getByRole("button", { name: t.rsvp.update }).click();
+  await expect(guest.getByText(t.rsvp.thanksYes)).toBeVisible();
+
+  await page.goto(`/dashboard/${eventId}`);
+  await expect(page.getByRole("row", { name: /Mariam Kapanadze/ })).toHaveCount(1);
+  await expect(page.getByRole("row", { name: /Luka/ })).toHaveCount(1);
+  const xlsx = await page.request.get(`/api/export/guests?event=${eventId}`);
+  expect(xlsx.status()).toBe(200);
+  expect((await xlsx.body()).subarray(0, 2).toString()).toBe("PK");
+  expect([...problems, ...guestProblems]).toEqual([]);
+});
+
+test("a lost connection never loses the guest's answer", async ({ browser }) => {
+  const { eventId } = await hostWithEvent(browser);
+  const guest = await visitor(browser);
+  await guest.goto(`/invite/${eventId}`);
+  await guest.locator("#rsvp-name").fill("Mariam Kapanadze");
+  await guest.getByRole("radio", { name: t.rsvp.yes }).click();
+  await guest.context().setOffline(true);
+  await guest.getByRole("button", { name: t.rsvp.submit }).click();
+  await expect(guest.getByText(t.upload.network)).toBeVisible();
+  await expect(guest.locator("#rsvp-name")).toHaveValue("Mariam Kapanadze");
+  await guest.context().setOffline(false);
+  await guest.getByRole("button", { name: t.rsvp.submit }).click();
+  await expect(guest.getByText(t.rsvp.thanksYes)).toBeVisible();
+});
+
+test("adding a guest: a rejected name keeps the other fields", async ({ browser }) => {
+  const { page, eventId } = await hostWithEvent(browser);
+  await page.goto(`/dashboard/${eventId}`);
+  await page.getByRole("button", { name: t.guests.addTitle }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator("[name=name]").fill("Nino 123");
+  await dialog.locator("[name=note]").fill("Vegetarian");
+  await dialog.getByRole("button", { name: t.guests.addButton }).click();
+  await expect(dialog.getByText(t.rsvp.errors.letters)).toBeVisible();
+  await expect(dialog.locator("[name=note]")).toHaveValue("Vegetarian");
+  await dialog.locator("[name=name]").fill("Nino Beridze");
+  await dialog.getByRole("button", { name: t.guests.addButton }).click();
+  await expect(page.getByText(t.guests.added)).toBeVisible();
+  await expect(dialog.locator("[name=name]")).toHaveValue("");
+  await page.keyboard.press("Escape");
+  const row = page.getByRole("row", { name: /Nino Beridze/ });
+  await row.getByRole("combobox").selectOption("no");
+  await expect(page.getByText(t.guests.statusChanged)).toBeVisible();
+  await page.reload();
+  await expect(row.getByRole("combobox")).toHaveValue("no");
+});
+
+test("package, budget, checklist, plan request and summary", async ({ browser }) => {
+  const { page, eventId } = await hostWithEvent(browser);
+  const problems = watch(page);
+  await page.goto(`/dashboard/${eventId}/package`);
+  await page.getByLabel(t.pkg.perGuestPrice).fill("50");
+  await page.getByRole("button", { name: t.common.save, exact: true }).click();
+  await expect(page.getByText(t.pkg.saved)).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel(t.pkg.perGuestPrice)).toHaveValue("50");
+
+  await page.goto(`/dashboard/${eventId}/budget`);
+  await page.getByLabel(t.budget.item).fill("Fireworks");
+  await page.getByRole("spinbutton", { name: t.budget.planned, exact: true }).fill("300");
+  await page.getByRole("button", { name: t.common.add }).click();
+  await expect(page.getByLabel(`${t.budget.planned}: Fireworks`)).toHaveValue("300");
+  await page.getByLabel(`${t.budget.spent}: Fireworks`).fill("120");
+  await page.getByLabel(`${t.budget.spent}: Fireworks`).blur();
+  await expect(page.getByText("120 ₾")).toBeVisible();
+
+  await page.goto(`/dashboard/${eventId}/checklist`);
+  await page.getByLabel(t.checklist.addPlaceholder).fill("Buy candles");
+  await page.getByRole("button", { name: t.common.add }).click();
+  const task = page.getByRole("checkbox", { name: "Buy candles" });
+  await task.click();
+  await expect(task).toBeChecked();
+
+  await page.goto(`/dashboard/${eventId}/plan`);
+  await page.getByRole("button", { name: t.plan.request }).first().click();
+  await expect(page.getByText(t.plan.payTo)).toBeVisible();
+
+  await page.goto(`/dashboard/${eventId}/summary`);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: t.summary.shareLink }).click();
+  await expect(page.getByText(t.common.copied)).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  const manager = await visitor(browser);
+  await manager.goto(new URL(link).pathname);
+  await expect(manager.getByText("Telavi").first()).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("album photos: upload, delete one, and none survive the event", async ({ browser }) => {
+  const { page, eventId } = await hostWithEvent(browser);
+  const guest = await visitor(browser);
+  const post = (file: typeof png) => guest.request.post(`/api/album/${eventId}`, { multipart: { file } });
+  expect((await post({ ...png, name: "x.svg", mimeType: "image/svg+xml" })).status()).toBe(400);
+  const [first, second] = [((await (await post(png)).json()) as { url: string }).url, ((await (await post(png)).json()) as { url: string }).url];
+  expect((await guest.request.get(first)).status()).toBe(200);
+
+  await page.goto(`/dashboard/${eventId}/album`);
+  await expect(page.locator("figure")).toHaveCount(2);
+  await page.locator("figure", { has: page.locator(`img[src="${first}"]`) }).getByRole("button").click();
+  await expect(page.locator("figure")).toHaveCount(1);
+  await expect.poll(async () => (await guest.request.get(first)).status(), { timeout: 12_000 }).toBe(404);
+
+  await page.goto(`/dashboard/${eventId}/details`);
+  await page.getByRole("button", { name: t.event.deleteEvent }).click();
+  await page.getByRole("dialog").getByRole("button", { name: t.event.deleteEvent }).click();
+  await page.waitForURL("**/dashboard");
+  await guest.goto(`/invite/${eventId}`);
+  await expect(guest.getByText(t.invite.notFound)).toBeVisible();
+  await expect.poll(async () => (await guest.request.get(second)).status(), { message: "photo file of a deleted event" }).toBe(404);
+});
+
+for (const [width, height] of [[1440, 900], [1280, 800], [390, 844], [360, 740]]) {
+  test(`every event tab fits at ${width}px`, async ({ browser }) => {
+    const { page, eventId } = await hostWithEvent(browser);
+    const problems = watch(page);
+    await page.setViewportSize({ width, height });
+    for (const path of ["/dashboard", "/dashboard/favorites", ...["", "/details", "/package", "/summary", "/services", "/budget", "/checklist", "/album", "/reminders", "/plan"].map((x) => `/dashboard/${eventId}${x}`), `/invite/${eventId}`, `/invite/${eventId}/album`]) {
+      await page.goto(path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBe(0);
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+test("an impossible time is rejected instead of crashing", async ({ browser }) => {
+  const { page } = await hostWithEvent(browser);
+  // The page only offers real hours, so post a bad one the way an altered page would.
+  await page.locator("select[aria-label$=Hour]").first().evaluate((el: HTMLSelectElement) => {
+    const hidden = el.closest("form")!.querySelector<HTMLInputElement>("input[name=time]")!;
+    hidden.value = "99:99";
+  });
+  await page.getByRole("button", { name: t.common.save, exact: true }).click();
+  await expect(page.getByText(`${t.event.invalidField} time`)).toBeVisible();
+});
+
+test("the invitation opens when the browser blocks storage", async ({ browser }) => {
+  const { eventId } = await hostWithEvent(browser);
+  const guest = await visitor(browser);
+  await guest.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }));
+  await guest.goto(`/invite/${eventId}`);
+  await guest.locator("#rsvp-name").fill("Mariam Kapanadze");
+  await guest.getByRole("radio", { name: t.rsvp.no }).click();
+  await guest.getByRole("button", { name: t.rsvp.submit }).click();
+  await expect(guest.getByText(t.rsvp.thanksNo)).toBeVisible();
+});
+
+test("a video longer than 3 minutes is accepted", async ({ browser }) => {
+  const { page } = await hostWithEvent(browser);
+  // Answer the upload here, so no file reaches the disk.
+  await page.route("**/api/upload/video", (r) => r.fulfill({ json: r.request().method() === "GET" ? { direct: null } : { url: "/files/video-e2e.mp4" } }));
+  // 200 silent seconds of sound: enough for the browser to read a duration.
+  const rate = 3000, size = rate * 200, wav = Buffer.alloc(44 + size, 128);
+  wav.write("RIFF", 0); wav.writeUInt32LE(36 + size, 4); wav.write("WAVEfmt ", 8); wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(rate, 24); wav.writeUInt32LE(rate, 28);
+  wav.writeUInt16LE(1, 32); wav.writeUInt16LE(8, 34); wav.write("data", 36); wav.writeUInt32LE(size, 40);
+  const picker = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: t.event.videoUpload }).click();
+  await (await picker).setFiles({ name: "clip.mp4", mimeType: "video/mp4", buffer: wav });
+  await expect(page.locator("[name=videoUrl]")).toHaveValue("/files/video-e2e.mp4");
+});
+
+test("a replaced cover is deleted, unless another event still shows it", async ({ browser }) => {
+  const [a, b] = await Promise.all([hostWithEvent(browser), hostWithEvent(browser)]);
+  const upload = async () => ((await (await a.page.request.post("/api/upload", { multipart: { file: png } })).json()) as { url: string }).url;
+  const setCover = async (page: typeof a.page, url: string) => {
+    await page.locator("input[name=coverUrl]").evaluate((el: HTMLInputElement, v) => void (el.value = v), url);
+    const done = page.waitForResponse((r) => r.request().method() === "POST");
+    await page.getByRole("button", { name: t.common.save, exact: true }).click();
+    await done;
+    await expect(page.getByText(t.common.saved, { exact: true }).first()).toBeVisible();
+    await page.reload();
+    await expect(page.locator("input[name=coverUrl]")).toHaveValue(url);
+  };
+  const status = async (url: string) => (await a.page.request.get(url)).status();
+  const [first, second] = [await upload(), await upload()];
+  await setCover(a.page, first);
+  await setCover(b.page, first);
+  await setCover(b.page, ""); // someone else's cover: must survive
+  await a.page.waitForTimeout(500);
+  expect(await status(first)).toBe(200);
+  await setCover(a.page, second);
+  await expect.poll(() => status(first)).toBe(404);
+  expect(await status(second)).toBe(200);
+  await setCover(a.page, "");
+  await expect.poll(() => status(second)).toBe(404);
+});
+
+test("album uploads are limited per visitor", async ({ browser }) => {
+  const { eventId } = await hostWithEvent(browser);
+  const guest = await visitor(browser);
+  const send = () => guest.request.post(`/api/album/${eventId}`, { multipart: { name: "no file" } }); // counted, stores nothing
+  const first = await Promise.all(Array.from({ length: 100 }, send));
+  expect(first.every((r) => r.status() === 400)).toBe(true);
+  const blocked = await send();
+  expect(blocked.status()).toBe(429);
+  expect(blocked.headers()["retry-after"]).toBe("60");
+  await guest.goto(`/invite/${eventId}/album`);
+  await guest.locator("input[type=file]").setInputFiles(png);
+  await expect(guest.getByText(t.upload.errors.tooMany)).toBeVisible();
+  expect((await (await visitor(browser)).request.post(`/api/album/${eventId}`, { multipart: { name: "no file" } })).status()).toBe(400);
+});

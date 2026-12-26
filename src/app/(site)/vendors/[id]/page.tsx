@@ -168,7 +168,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
             )}
             {isHost && <FavoriteButton vendorId={id} initial={!!me?.favorites.includes(id)} />}
 
-            <div className="space-y-3 border-t pt-6">
+            {(v.phone || v.whatsapp || v.viber || v.website || v.facebook || v.instagram) && <div className="space-y-3 border-t pt-6">
               <p className="font-medium">{t.vendor.contact}</p>
               {v.phone && (
                 <a href={`tel:${v.phone.replace(/\s/g, "")}`} className={buttonVariants({ variant: "outline", className: "w-full justify-start" })}>
@@ -203,7 +203,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
                   </a>
                 )}
               </div>
-            </div>
+            </div>}
 
             {(v.address || v.mapUrl) && (
               <div className="space-y-2 border-t pt-6">
