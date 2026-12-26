@@ -48,7 +48,7 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
         <p className="text-muted-foreground">
           {EVENT_ICONS[event.type]} {t.eventTypes[event.type]} · <span className="capitalize">{date}</span> · {time}
         </p>
-        <h1 className="mt-2 text-4xl font-semibold">{event.title}</h1>
+        <h1 className="mt-2 text-4xl font-normal">{event.title}</h1>
         {TEST_UNLOCK_ALL_FEATURES && <p className="mt-2 text-sm text-muted-foreground">{t.dash.testingMode}</p>}
       </header>
       <TabNav tabs={tabs} />

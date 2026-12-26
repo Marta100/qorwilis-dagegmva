@@ -9,19 +9,22 @@ export async function SiteFooter() {
   const { t } = await getI18n();
   const link = buttonVariants({ variant: "ghost", className: "px-4" });
   return (
-    <footer id="contact" className="mt-20 scroll-mt-24 border-t border-[#e6dac4] bg-[#efece4]/70 print:hidden">
-      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-12 text-sm text-muted-foreground sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-        <div className="space-y-1.5">
-          <p className="font-display text-[2rem] leading-none text-[#80642f]">{BRAND.name}</p>
-          <p className="text-base">{t.footer.tagline}</p>
-          <p>© {new Date().getFullYear()} {t.footer.rights}</p>
+    <footer id="contact" className="on-dark mt-24 scroll-mt-24 bg-background text-foreground print:hidden">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1.4fr]">
+        <div className="space-y-3">
+          <p className="font-display text-[2.25rem] leading-none">{BRAND.name}</p>
+          <p className="text-muted-foreground">{t.footer.tagline}</p>
         </div>
-        <div className="-mx-4 flex flex-col items-start sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="-mx-4 flex flex-col items-start">
           <Link href="/vendors" className={link}>{t.nav.vendors}</Link>
           <Link href="/pricing" className={link}>{t.nav.pricing}</Link>
           <BusinessButton variant="ghost" className="px-4">{t.nav.business}</BusinessButton>
-          <a href="mailto:gogidzenatia5@gmail.com" className={cn(link, "break-all text-left")}>{t.nav.contact}: gogidzenatia5@gmail.com</a>
         </div>
+        <div>
+          <p className="font-heading text-xl">{t.nav.contact}</p>
+          <a href="mailto:gogidzenatia5@gmail.com" className={cn(link, "-mx-4 mt-1 break-all text-left")}>gogidzenatia5@gmail.com</a>
+        </div>
+        <p className="border-t pt-6 text-sm text-muted-foreground md:col-span-3">© {new Date().getFullYear()} {t.footer.rights}</p>
       </div>
     </footer>
   );

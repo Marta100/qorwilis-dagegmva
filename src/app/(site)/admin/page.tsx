@@ -26,7 +26,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
     <section className="space-y-5">
-      <h2 className="text-3xl font-semibold">
+      <h2 className="text-3xl font-normal">
         {title} {count != null && <span className="text-base text-muted-foreground">({count})</span>}
       </h2>
       {children}
@@ -60,7 +60,7 @@ export default async function AdminPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6 py-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-4xl font-semibold">{a.title}</h1>
+        <h1 className="text-4xl font-normal">{a.title}</h1>
         <Badge variant="secondary">
           {fmt(a.storage, { mode: { file: a.storageFile, memory: a.storageMemory, mongo: a.storageMongo }[storageMode()] })}
         </Badge>

@@ -15,9 +15,9 @@ import { cn } from "@/lib/utils";
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn("flex h-12 shrink-0 items-center gap-2 font-display text-[1.75rem] sm:text-[2.125rem] leading-none text-[#9b7d45]", className)}>
+    <Link href="/" className={cn("flex h-12 shrink-0 items-center gap-2 font-display text-[1.75rem] sm:text-[2.125rem] leading-none text-foreground", className)}>
       {/* Gold leaf accent before the wordmark. */}
-      <svg aria-hidden viewBox="0 0 40 32" className="h-8 w-10 shrink-0 max-sm:hidden" fill="none" stroke="#c8a86c" strokeWidth="1.1" strokeLinecap="round">
+      <svg aria-hidden viewBox="0 0 40 32" className="h-8 w-10 shrink-0 max-sm:hidden" fill="none" stroke="#d9b873" strokeWidth="1.1" strokeLinecap="round">
         <path d="M4 28C14 22 24 14 36 4" />
         {[[10, 24, -40], [17, 19, 30], [23, 14, -45], [29, 9, 25]].map(([x, y, r]) => (
           <path key={x} d="M0 0c3-6 9-8 13-7-3 6-8 8-13 7Z" transform={`translate(${x} ${y}) rotate(${r})`} />
@@ -50,7 +50,7 @@ export async function SiteHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#e6dac4] bg-[#f8f5ef]/95 backdrop-blur print:hidden">
+    <header className="on-dark sticky top-0 z-40 bg-background text-foreground print:hidden">
       <div className="mx-auto flex h-20 max-w-[1408px] items-center gap-2 px-4 sm:px-6 md:gap-3">
         <Logo />
         <HeaderNav createHref={createHref} />

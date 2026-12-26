@@ -25,7 +25,7 @@ export default async function VendorPanelPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-7 px-4 py-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl font-semibold">{p.title}</h1>
+        <h1 className="text-4xl font-normal">{p.title}</h1>
         {v && <Link href={`/vendors/${v._id}`} className={buttonVariants({ variant: "outline" })}>{p.view} <ExternalLink aria-hidden /></Link>}
       </div>
       <Alert role="status" className={banner[0]}>{banner[1]}</Alert>

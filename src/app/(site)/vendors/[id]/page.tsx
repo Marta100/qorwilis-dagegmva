@@ -78,7 +78,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
             <p className="text-sm text-muted-foreground">
               {category ? pick(category.name, locale) : v.category} · {city ? pick(city.name, locale) : v.city}
             </p>
-            <h1 className="mt-1 text-4xl font-semibold">
+            <h1 className="mt-1 text-4xl font-normal">
               {v.name}
               {v.featured && <Badge variant="gold" className="ml-4 align-middle font-sans">{t.catalog.featured}</Badge>}
             </h1>
@@ -96,7 +96,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
 
           {v.services.length > 0 && (
             <section>
-              <h2 className="mb-5 text-3xl font-semibold">{t.vendor.services}</h2>
+              <h2 className="mb-5 text-3xl font-normal">{t.vendor.services}</h2>
               <Card className="gap-0 py-0"><ul className="divide-y">
                 {v.services.map((s) => (
                   <li key={s.name} className="flex items-center justify-between gap-4 px-7 py-5 text-lg">
@@ -109,13 +109,13 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
           )}
 
           <section>
-            <h2 className="mb-5 text-3xl font-semibold">{t.vendor.about}</h2>
+            <h2 className="mb-5 text-3xl font-normal">{t.vendor.about}</h2>
             <p className="max-w-[70ch] whitespace-pre-line text-lg leading-relaxed">{pick(v.description, locale)}</p>
           </section>
 
           {gallery.length > 1 && (
             <section>
-              <h2 className="mb-5 text-3xl font-semibold">{t.vendor.gallery}</h2>
+              <h2 className="mb-5 text-3xl font-normal">{t.vendor.gallery}</h2>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {gallery.map((src, i) => (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -126,7 +126,7 @@ export default async function VendorPage({ params }: PageProps<"/vendors/[id]">)
           )}
 
           <section className="space-y-6">
-            <h2 className="text-3xl font-semibold">{t.vendor.reviews}</h2>
+            <h2 className="text-3xl font-normal">{t.vendor.reviews}</h2>
             {reviews.length === 0 && <p className="text-muted-foreground">{t.vendor.noReviews}</p>}
             <ul className="space-y-5">
               {reviews.map((r) => (

@@ -14,7 +14,7 @@ export default async function FavoritesPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
       <Link href="/dashboard" className={buttonVariants({ variant: "ghost", className: "-ml-4 px-4 text-muted-foreground" })}><ArrowLeft aria-hidden /> {t.dash.title}</Link>
-      <h1 className="mb-8 mt-2 text-4xl font-semibold">{t.favorites.title}</h1>
+      <h1 className="mb-8 mt-2 text-4xl font-normal">{t.favorites.title}</h1>
       {vendors.length === 0 ? (
         <Empty><EmptyHeader><EmptyMedia variant="icon"><Heart aria-hidden /></EmptyMedia><EmptyDescription>{t.favorites.empty}</EmptyDescription></EmptyHeader></Empty>
       ) : (

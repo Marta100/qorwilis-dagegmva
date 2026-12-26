@@ -38,7 +38,7 @@ export default async function DashboardPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-4xl font-semibold">{t.dash.title}</h1>
+        <h1 className="text-4xl font-normal">{t.dash.title}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/dashboard/favorites" className={buttonVariants({ variant: "outline" })}><Heart aria-hidden className="size-5" /> {t.dash.favorites}</Link>
           {events.length > 0 && (
