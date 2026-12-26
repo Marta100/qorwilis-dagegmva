@@ -8,6 +8,7 @@ import { getEvent, isId, listPhotos } from "@/lib/dataService";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { GuestAlbumUpload } from "@/components/album";
+import { themeStyle } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 export const metadata = { robots: { index: false } };
@@ -21,7 +22,7 @@ export default async function GuestAlbumPage({ params }: PageProps<"/invite/[eve
   const photos = pro ? await listPhotos(eventId) : [];
 
   return (
-    <div className={cn("min-h-screen px-3 py-8", `tpl-${e.template}`)}>
+    <div className={cn("min-h-screen px-3 py-8", `tpl-${e.template}`)} style={themeStyle(e.template, e.colors)}>
       <div className="mx-auto max-w-3xl space-y-6">
         <Link href={`/invite/${e._id}`} className={buttonVariants({ variant: "ghost" })}><ArrowLeft aria-hidden /> {e.title}</Link>
         <Card className="block border-0 rounded-[2rem] bg-card/90 p-6 sm:p-9 text-center shadow-lg">

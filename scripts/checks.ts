@@ -3,7 +3,8 @@ import assert from "node:assert";
 import { formatEventDate, normTime } from "../src/lib/event-utils";
 import { validateFullName, validateMemberName } from "../src/lib/validation";
 import { calcPackage, dropAnswered, flattenGuests, guestStats, overLimit } from "../src/lib/stats";
-import { ageGroupsFor, pkgUnder6, planFeatures, PLANS, TEST_UNLOCK_ALL_FEATURES } from "../src/lib/config";
+import { ageGroupsFor, EVENT_TYPES, pkgUnder6, planFeatures, PLANS, TEMPLATES, TEMPLATES_BY_TYPE, TEST_UNLOCK_ALL_FEATURES } from "../src/lib/config";
+import { contrast, envelopeStyle, mix, TEMPLATE_COLORS, themeStyle } from "../src/lib/theme";
 import { safeNext } from "../src/lib/jwt";
 import { ALBUM_LIMIT, hitLimit } from "../src/lib/rate-limit";
 import { normFacebook, normInstagram, normWebsite } from "../src/lib/vendor-links";
@@ -131,6 +132,50 @@ for (const bad of ["//evil.com", "/\\evil.com", "/\t/evil.com", "https://evil.co
   for (let i = 0; i < 100; i++) assert.equal(hitLimit("album", i, ALBUM_LIMIT), false);
   assert.equal(hitLimit("album", 100, ALBUM_LIMIT), true);
   assert.equal(hitLimit("album", 100 + min, ALBUM_LIMIT), false);
+}
+
+// Invitation designs: 6-8 per event type, each used somewhere, "classic" (the fallback) everywhere, none for children at a wedding.
+for (const type of EVENT_TYPES) {
+  const list = TEMPLATES_BY_TYPE[type];
+  assert.ok(new Set(list).size === list.length && list.length >= 6 && list.length <= 8 && list.includes("classic"), type);
+}
+assert.ok(!TEMPLATES_BY_TYPE.wedding.includes("kids"));
+assert.ok(TEMPLATES.every((x) => EVENT_TYPES.some((type) => TEMPLATES_BY_TYPE[type].includes(x))));
+// Text stays readable (WCAG AA, 4.5:1) in every design, whatever colours the host picks.
+{
+  const levels = ["00", "55", "80", "aa", "ff"];
+  const picks = levels.flatMap((r) => levels.flatMap((g) => levels.map((b) => `#${r}${g}${b}`)));
+  const check = (style: object, what: string) => {
+    const v = style as Record<string, string>;
+    const surface = v["--card"] ?? "#faf5ec", ink = v.color;
+    const card = mix(surface, v["--tpl-page"], 0.15);
+    const pairs: [string, string][] = [
+      [v["--tpl-accent"], card], [v["--primary"], card], [v["--primary-foreground"], v["--primary"]],
+      [mix(card, ink, 0.7), card], // the faintest text: 70% opacity
+      [mix(v["--tpl-page"], ink, 0.8), v["--tpl-page"]],
+      ...(v["--card"] ? [[v["--muted-foreground"], v["--muted"]], [v["--destructive"], card], [v["--sage-ink"], v["--sage-soft"]], [v["--terracotta"], v["--terracotta-soft"]]] as [string, string][] : []),
+    ];
+    for (const [i, [a, b]] of pairs.entries()) assert.ok(contrast(a, b) >= 4.5, `${what} pair ${i}: ${a} on ${b} is ${contrast(a, b).toFixed(2)}`);
+  };
+  // Envelope: apart from the page, text on it readable.
+  for (const type of EVENT_TYPES) for (const x of TEMPLATES) for (const c of [undefined, ...picks]) for (const colors of [{ primary: c }, { primary: c, accent: c, surface: c }]) {
+    const v = envelopeStyle(type, x, colors), page = (themeStyle(x, colors) as Record<string, string>)["--tpl-page"];
+    const what = `${type} ${x} ${JSON.stringify(colors)}`;
+    assert.ok(contrast(v["--env-paper"], page) >= 1.1, `${what} paper`);
+    assert.ok(contrast(v["--env-ink"], v["--env-paper"]) >= 4.5, `${what} text`);
+  }
+  for (const x of TEMPLATES) {
+    const own = themeStyle(x) as Record<string, string>;
+    check(own, x);
+    // A design's own colours are already readable, so they are used exactly as written.
+    assert.equal(own["--primary"], TEMPLATE_COLORS[x].primary, x);
+    assert.equal(own["--tpl-accent"], TEMPLATE_COLORS[x].accent, x);
+    for (const c of picks) {
+      check(themeStyle(x, { surface: c }), `${x} surface ${c}`);
+      check(themeStyle(x, { primary: c, accent: c }), `${x} primary ${c}`);
+      check(themeStyle(x, { primary: c, accent: c, surface: c }), `${x} all ${c}`);
+    }
+  }
 }
 
 console.log("checks ok");

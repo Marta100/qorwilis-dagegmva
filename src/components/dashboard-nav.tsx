@@ -13,6 +13,9 @@ import { useI18n } from "@/lib/i18n/client";
 import { CopyButton } from "@/components/copy-button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Modal } from "@/components/ui/modal";
+import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/form-field";
+import { validateMemberName } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 
 export function EventSwitcher({ current, events }: { current: string; events: { id: string; title: string }[] }) {
@@ -82,8 +85,13 @@ export function TabNav({ tabs }: { tabs: Tab[] }) {
 
 const canShare = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-export function ShareBox({ url, title, qr }: { url: string; title: string; qr: string }) {
+export function ShareBox({ url: base, title, qr }: { url: string; title: string; qr: string }) {
   const { t } = useI18n();
+  const [guest, setGuest] = useState("");
+  const name = guest.trim();
+  const badName = !!name && !!validateMemberName(name);
+  // The QR code stays general: it is printed for everyone.
+  const url = name && !badName ? `${base}?to=${encodeURIComponent(name)}` : base;
   const [qrOpen, setQrOpen] = useState(false);
   // Read on the client only, so server and first client render agree.
   const native = useSyncExternalStore(() => () => {}, canShare, () => false);
@@ -95,6 +103,9 @@ export function ShareBox({ url, title, qr }: { url: string; title: string; qr: s
         <p className="flex items-center gap-2 text-xl font-semibold"><Link2 aria-hidden className="size-5" /> {t.dash.shareTitle}</p>
         <p className="truncate font-mono text-sm text-muted-foreground">{url}</p>
       </div>
+      <FormField label={t.dash.shareGuest} hint={badName ? t.rsvp.errors.letters : t.dash.shareGuestHint}>
+        <Input value={guest} onChange={(ev) => setGuest(ev.target.value)} aria-invalid={badName} maxLength={80} />
+      </FormField>
       <div className="flex flex-wrap gap-2">
         {native && (
           <Button type="button" onClick={() => navigator.share({ title, text: fmt(t.dash.shareMessage, { title }), url }).catch(() => {})}>

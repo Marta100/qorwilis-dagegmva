@@ -50,6 +50,8 @@ export default async function DetailsPage({ params, searchParams }: PageProps<"/
           mapUrl: e.mapUrl ?? "",
           message: e.message ?? "",
           template: e.template,
+          colors: e.colors ?? {},
+          envelope: e.envelope !== false,
           coverUrl: realCover(e.coverUrl) ?? "",
           coverCrop: e.coverCrop ?? DEFAULT_COVER_CROP,
           videoUrl: e.videoUrl ?? "",

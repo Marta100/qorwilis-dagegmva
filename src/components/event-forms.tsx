@@ -2,15 +2,15 @@
 import { Banknote, ChevronDown, ImagePlus, PiggyBank, Plus, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { createEventAction, deleteEventAction, saveEventDetails } from "@/app/actions/events";
-import { BANKS, EVENT_ICONS, EVENT_TYPES, TEMPLATES, type BankId, type EventType, type TemplateId } from "@/lib/config";
+import { BANKS, EVENT_ICONS, EVENT_TYPES, type BankId, type EventType, type TemplateId } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
 import { DEFAULT_COVER_CROP, formatEventDate, isVideoFile, normTime, videoSrc } from "@/lib/event-utils";
+import { COLOR_KEYS, type InviteColors } from "@/lib/theme";
 import type { CoverCrop, TimelineItem } from "@/lib/data/types";
 import { useToast } from "@/components/toast";
 import { keepValues, useFormAction } from "@/components/form-action";
-import { Ornament } from "@/components/ornament";
+import { LivePreview, TemplatePicker } from "@/components/template-picker";
 import { GuestPreview } from "@/components/guest-preview";
-import { WeddingNames } from "@/components/wedding-names";
 import { ImageUploader } from "@/components/uploader";
 import { CoverFramer } from "@/components/cover-image";
 import { VideoUploader } from "@/components/video-uploader";
@@ -124,6 +124,8 @@ export type EventFormValues = {
   mapUrl: string;
   message: string;
   template: TemplateId;
+  colors: InviteColors;
+  envelope: boolean;
   coverUrl: string;
   coverCrop: CoverCrop;
   videoUrl: string;
@@ -138,6 +140,15 @@ export type EventFormValues = {
   giftFee: string;
 };
 
+/** What the live preview shows of the form's text fields. An unfinished date is "". */
+function liveValues(get: (k: "title" | "hosts" | "date" | "time" | "locationName" | "address" | "mapUrl" | "message") => string) {
+  const at = new Date(`${get("date")}T${normTime(get("time")) || "12:00"}:00+04:00`);
+  return {
+    title: get("title"), hosts: get("hosts"), locationName: get("locationName"), address: get("address"), mapUrl: get("mapUrl"), message: get("message"),
+    date: Number.isNaN(at.getTime()) ? "" : at.toISOString(),
+  };
+}
+
 export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { eventId: string; initial: EventFormValues; pro: boolean; inviteUrl: string; share?: React.ReactNode }) {
   const { t } = useI18n();
   const toast = useToast();
@@ -146,10 +157,9 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
   // The type is chosen once, at creation: switching it later would silently change age groups, rules and templates.
   const type = initial.type;
   const [template, setTemplate] = useState(initial.template);
-  const [hosts, setHosts] = useState(initial.hosts);
-  const [title, setTitle] = useState(initial.title);
-  // The playful kids template is for birthdays and other parties, never weddings.
-  const templates = TEMPLATES.filter((x) => x !== "kids" || type !== "wedding");
+  const [colors, setColors] = useState(initial.colors);
+  const [envelope, setEnvelope] = useState(initial.envelope);
+  const [live, setLive] = useState(() => liveValues((k) => initial[k]));
   const [cover, setCover] = useState(initial.coverUrl);
   const [crop, setCrop] = useState(initial.coverCrop);
   const [video, setVideo] = useState(initial.videoUrl);
@@ -163,6 +173,8 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
     edited ||
     type !== initial.type ||
     template !== initial.template ||
+    COLOR_KEYS.some((k) => colors[k] !== initial.colors[k]) ||
+    envelope !== initial.envelope ||
     cover !== initial.coverUrl ||
     (["x", "y", "scale", "rotate"] as const).some((k) => crop[k] !== initial.coverCrop[k]) ||
     JSON.stringify(timeline.map(({ time, title, place }) => [time, title, place || ""])) !== JSON.stringify(initial.timeline.map(({ time, title, place }) => [normTime(time) || time, title, place || ""]));
@@ -195,8 +207,18 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
 
   return (
     <>
-    <form onSubmit={keepValues(action)} onChange={() => setEditedAfter(state)} className="space-y-7">
+    <form onSubmit={keepValues(action)} className="space-y-7"
+      onChange={(ev) => {
+        setEditedAfter(state);
+        const form = ev.currentTarget;
+        // After React has updated the hidden time field.
+        setTimeout(() => {
+          const fd = new FormData(form);
+          setLive(liveValues((k) => String(fd.get(k) ?? "")));
+        });
+      }}>
       <Input type="hidden" name="template" value={template} />
+      <Input type="hidden" name="colors" value={JSON.stringify(colors)} />
       <Input type="hidden" name="coverUrl" value={cover} />
       <Input type="hidden" name="coverCrop" value={JSON.stringify(crop)} />
       <Input type="hidden" name="videoUrl" value={video} />
@@ -211,8 +233,8 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
           </Badge>
         </Field>
         <div className="grid gap-6 sm:grid-cols-2">
-          <FormField label={e.title}><Input name="title" defaultValue={initial.title} onChange={(ev) => setTitle(ev.target.value)} required maxLength={120} /></FormField>
-          <FormField label={e.hosts}><Input name="hosts" defaultValue={initial.hosts} onChange={(ev) => setHosts(ev.target.value)} placeholder={e.hostsPlaceholder[type]} maxLength={120} /></FormField>
+          <FormField label={e.title}><Input name="title" defaultValue={initial.title} required maxLength={120} /></FormField>
+          <FormField label={e.hosts}><Input name="hosts" defaultValue={initial.hosts} placeholder={e.hostsPlaceholder[type]} maxLength={120} /></FormField>
           <FormField label={e.date}><DateInput defaultValue={initial.date} /></FormField>
           <FormField label={e.time}><TimeInput defaultValue={initial.time} /></FormField>
           <FormField label={e.locationName}><Input name="locationName" defaultValue={initial.locationName} placeholder={e.locationPlaceholder[type]} maxLength={160} /></FormField>
@@ -250,37 +272,15 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
       </CardContent></Card>
 
       <Card><CardContent className="space-y-6">
-        <Field>
-          <FieldTitle>{e.template}</FieldTitle>
-          <div className={cn("grid grid-cols-2 gap-4", templates.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
-            {templates.map((x) => (
-              <Button key={x} type="button" variant="ghost" onClick={() => setTemplate(x)} aria-pressed={template === x}
-                className={cn("flex-col items-stretch gap-0 overflow-hidden rounded-2xl border-2 p-0", template === x ? "border-primary" : "border-transparent hover:border-gold")}>
-                <div className={`tpl-${x} p-3`}>
-                  <div className="tpl-frame tpl-mini flex h-36 flex-col items-center justify-center rounded-md bg-card/70">
-                    <span className={cn("tpl-heading text-3xl leading-none", type === "wedding" && "wedding-names text-4xl")}>Aa</span>
-                    <Ornament template={x} className="mt-2" />
-                  </div>
-                </div>
-                <p className={cn("px-2 py-3", template === x && "font-semibold text-primary")}>{e.templates[x]}</p>
-              </Button>
-            ))}
-          </div>
-        </Field>
-        {/* Live preview of the invitation header with the chosen template. */}
-        <div>
-          <p className="mb-2.5 font-medium">{e.livePreview}</p>
-          <div className={cn(`tpl-${template}`, "rounded-2xl p-4 sm:p-6")} aria-live="polite">
-            <div className="tpl-frame @container rounded-xl bg-card/85 px-6 py-12 text-center">
-              <p className={cn("text-sm tpl-accent", type === "wedding" && "wedding-greeting text-base")}>{t.eventTypes[type]} · {t.invite.invited}</p>
-              <p className={cn("tpl-heading mt-2 text-balance leading-tight", type === "wedding" ? "wedding-names text-5xl" : "text-[clamp(1.375rem,9cqi,2.75rem)] break-normal hyphens-none")}>
-                {type === "wedding" && hosts ? <WeddingNames text={hosts} /> : title || e.title}
-              </p>
-              <Ornament template={template} className="my-4" />
-              <p className="text-sm font-medium tpl-accent">{t.invite.when}</p>
-            </div>
-          </div>
-        </div>
+        <TemplatePicker type={type} saved={initial.template} template={template} colors={colors} onChange={(x, c) => { setTemplate(x); setColors(c); }} />
+        <Label className="cursor-pointer items-start gap-4">
+          <Switch name="envelope" checked={envelope} onCheckedChange={setEnvelope} />
+          <span className="space-y-1">
+            <span className="block">{e.envelope}</span>
+            <span className="block text-sm font-normal text-muted-foreground">{e.envelopeHint}</span>
+          </span>
+        </Label>
+        <LivePreview envelope={envelope} event={{ ...live, title: live.title || e.title, type, template, coverUrl: cover, coverCrop: crop }} colors={colors} />
         <Field>
           <FieldTitle>{e.cover}</FieldTitle>
           {cover ? (

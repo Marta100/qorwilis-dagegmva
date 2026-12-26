@@ -1,7 +1,8 @@
 import { Card } from "@/components/ui/card";
-import { Banknote, CalendarPlus, Copy, Images, PiggyBank } from "lucide-react";
+import { Banknote, Copy, Images, PiggyBank } from "lucide-react";
 import type { Metadata } from "next";
-import { Ornament } from "@/components/ornament";
+import { InviteCard } from "@/components/invite-card";
+import { InviteEnvelope, ReplayEnvelope } from "@/components/invite-envelope";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BRAND, LOCALES, ageGroupsFor, planFeatures } from "@/lib/config";
@@ -9,13 +10,13 @@ import { getEvent, isId } from "@/lib/dataService";
 import { fmt, formatDate } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { setLanguage } from "@/app/actions/auth";
-import { formatEventDate, fundTitle, googleCalendarUrl, mapLink, realCover, videoSrc, youtubeId } from "@/lib/event-utils";
+import { fundTitle, videoSrc, youtubeId } from "@/lib/event-utils";
 import { isOwnVideoUrl } from "@/lib/upload";
 import { RsvpForm } from "@/components/rsvp-form";
-import { WeddingNames } from "@/components/wedding-names";
-import { CoverImage } from "@/components/cover-image";
 import { CopyButton } from "@/components/copy-button";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { themeStyle } from "@/lib/theme";
+import { validateMemberName } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/invite/[eventId]">): Promise<Metadata> {
@@ -27,26 +28,31 @@ export async function generateMetadata({ params }: PageProps<"/invite/[eventId]"
 export default async function InvitePage({ params, searchParams }: PageProps<"/invite/[eventId]">) {
   const { eventId } = await params;
   // ?preview=1: shown inside the host's editor; the guest-side language and theme switches would change the editor too.
-  const preview = (await searchParams).preview === "1";
+  const query = await searchParams;
+  const preview = query.preview === "1";
+  // ?to=Name greets one guest. Anyone can edit the link, so only a real-looking name is shown.
+  const to = typeof query.to === "string" ? query.to.trim() : "";
+  const guest = validateMemberName(to) ? undefined : to;
   if (!isId(eventId)) notFound();
   const [{ t, locale }, e] = await Promise.all([getI18n(), getEvent(eventId)]);
   if (!e) notFound();
 
-  const { date, time } = formatEventDate(e.date, locale);
-  const map = mapLink(e);
   const pro = planFeatures(e.plan).pro;
   const video = pro ? youtubeId(e.videoUrl) : null;
   const clip = pro && !video && e.videoUrl && isOwnVideoUrl(e.videoUrl) ? videoSrc(e.videoUrl) : null;
   // eslint-disable-next-line react-hooks/purity -- server component, rendered per request
   const closed = !!e.rsvpDeadline && new Date(e.rsvpDeadline).getTime() < Date.now();
+  const sealed = !preview && e.envelope !== false;
   const wedding = e.type === "wedding";
   const adultsOnly = wedding && !!e.adultsOnly;
 
-  return (
-    <div className={cn("min-h-screen px-3 py-6 sm:py-10", `tpl-${e.template}`)}>
+  const page = (
+    // The size container must not wrap the envelope: older browsers pin fixed elements to it instead of the screen.
+    <div className="@container/invite px-3 py-6 sm:py-10">
       <main className="mx-auto max-w-2xl space-y-6">
-        {!preview && <div className="flex items-center justify-end gap-1">
-        <form action={setLanguage} className="flex gap-1 text-sm">
+        {!preview && <div className="flex flex-wrap items-center justify-between gap-1">
+        {sealed && <ReplayEnvelope />}
+        <form action={setLanguage} className="ml-auto flex gap-1 text-sm">
           {LOCALES.map((l) => (
             <Button key={l} name="lang" value={l} variant="ghost" size="icon" aria-pressed={l === locale} className={cn("uppercase", l === locale ? "bg-foreground/80 text-background hover:bg-foreground hover:text-background" : "opacity-80 hover:opacity-100")}>
               {l}
@@ -55,56 +61,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
         </form>
         </div>}
 
-        {/* Header card */}
-        <Card className="block border-0 overflow-hidden rounded-[2rem] bg-card/85 shadow-xl backdrop-blur py-0">
-          {realCover(e.coverUrl) && (
-            // Framed by the host in the editor (default: upper-third focus keeps faces inside the 16:10 crop).
-            <CoverImage src={realCover(e.coverUrl)!} crop={e.coverCrop} className="aspect-[16/10] w-full" imgClassName="dark:brightness-[.8]" />
-          )}
-          <div className="p-3">
-            <div className="tpl-frame @container rounded-[1.5rem] px-5 py-10 sm:px-10 sm:py-14 text-center">
-              <p className={cn("text-sm tpl-accent", wedding && "wedding-greeting text-base")}>{t.eventTypes[e.type]} · {t.invite.invited}</p>
-              {/* At a wedding the couple's names lead and the title only repeats them; other events lead with the title. */}
-              {/* Non-wedding titles scale with the card width (cqi) so a long word like „საახალწლო" fits whole: wraps only between words. */}
-              <h1 className={cn("tpl-heading mt-4 text-balance leading-tight", wedding ? "wedding-names text-5xl sm:text-6xl" : "text-[clamp(1.375rem,10cqi,3rem)] break-normal hyphens-none")}>{e.type === "wedding" && e.hosts ? <WeddingNames text={e.hosts} /> : e.title}</h1>
-              {e.type !== "wedding" && e.hosts && <p className="mt-2 text-lg opacity-80">{e.hosts}</p>}
-              <Ornament template={e.template} className="my-6" />
-              <div className="grid gap-6 text-lg sm:grid-cols-2">
-                <div>
-                  <p className="text-sm font-medium tpl-accent">{t.invite.when}</p>
-                  <p className="mt-1 font-medium capitalize">{date}</p>
-                  <p className="text-3xl font-semibold tpl-accent">{time}</p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium tpl-accent">{t.invite.where}</p>
-                  <p className="mt-1 font-medium">{e.locationName}</p>
-                  {e.address && <p className="opacity-75">{e.address}</p>}
-                </div>
-              </div>
-              {!closed && (
-                <a href="#rsvp" className={buttonVariants({ size: "lg", className: "mt-8 w-full max-w-sm shadow-md" })}>
-                  {t.invite.rsvpCta}
-                </a>
-              )}
-              <div className="mt-3 flex flex-wrap justify-center gap-2">
-                {map && (
-                  <a href={map} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "bg-card" })}>
-                    {t.invite.openMap}
-                  </a>
-                )}
-                <a href={googleCalendarUrl(e)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "bg-card" })}>
-                  <CalendarPlus aria-hidden className="size-5" /> {t.invite.addToCalendar}
-                </a>
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        {e.message && (
-          <Card className="block border-0 rounded-[2rem] bg-card/85 p-6 sm:p-9 text-center shadow-lg backdrop-blur">
-            <p className={cn("whitespace-pre-line font-heading text-xl leading-relaxed", wedding && "wedding-greeting text-2xl")}>“{e.message}”</p>
-          </Card>
-        )}
+        <InviteCard e={e} t={t} locale={locale} guest={guest} closed={closed} />
 
         {adultsOnly && (
           <Card className="block rounded-[2rem] border border-gold/50 bg-card/85 p-6 sm:p-9 text-center shadow-lg backdrop-blur">
@@ -218,6 +175,11 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
           <Link href="/" className="hover:underline">{fmt(t.invite.poweredBy, { brand: BRAND.name })}</Link>
         </p>
       </main>
+    </div>
+  );
+  return (
+    <div className={cn("min-h-screen", `tpl-${e.template}`)} style={themeStyle(e.template, e.colors)}>
+      {sealed ? <InviteEnvelope type={e.type} template={e.template} colors={e.colors} guest={guest}>{page}</InviteEnvelope> : page}
     </div>
   );
 }

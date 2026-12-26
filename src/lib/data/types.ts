@@ -1,3 +1,4 @@
+import type { InviteColors } from "../theme";
 import type { AgeGroup, BankId, EventType, GuestStatus, L10n, PlanId, TemplateId } from "../config";
 
 // All documents are plain JSON: ids are 24-char hex strings, dates are ISO strings.
@@ -146,6 +147,10 @@ export interface EventDoc {
   message?: string;
   timeline: TimelineItem[];
   template: TemplateId;
+  /** The host's own colours over the design's. Unset = the design as is. */
+  colors?: InviteColors;
+  /** false = guests see the invitation at once. Unset = sealed in an envelope first. */
+  envelope?: false;
   coverUrl?: string;
   /** How the host framed the cover (see CoverImage). Unset = centered, upper-third focus. */
   coverCrop?: CoverCrop;

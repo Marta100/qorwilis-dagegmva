@@ -61,6 +61,9 @@ export async function hostWithEvent(browser: Browser) {
   return { page, email, eventId: await createEvent(page) };
 }
 
+/** Past the sealed envelope, straight to the invitation. */
+export const skipEnvelope = (page: Page) => page.getByRole("button", { name: t.invite.envelopeSkip }).click();
+
 export const png = {
   name: "photo.png",
   mimeType: "image/png",

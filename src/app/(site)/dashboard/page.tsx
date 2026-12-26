@@ -1,3 +1,4 @@
+import { themeStyle } from "@/lib/theme";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
@@ -60,7 +61,7 @@ export default async function DashboardPage() {
               className="group rounded-2xl"
             >
               <Card className="h-full gap-0 overflow-hidden py-0 transition group-hover:-translate-y-0.5 group-hover:shadow-md">
-              <div className={`relative h-52 sm:h-60 tpl-${e.template}`}>
+              <div className={`relative h-52 sm:h-60 tpl-${e.template}`} style={themeStyle(e.template, e.colors)}>
                 {realCover(e.coverUrl) && <CoverImage src={realCover(e.coverUrl)!} crop={e.coverCrop} className="h-full w-full" />}
                 <Badge variant="secondary" className="absolute left-4 top-4 bg-card/95 text-foreground shadow-sm">
                   {EVENT_ICONS[e.type]} {t.eventTypes[e.type]}

@@ -1,4 +1,4 @@
-import { expect, hostWithEvent, png, t, test, visitor, watch } from "./helpers";
+import { expect, hostWithEvent, png, skipEnvelope, t, test, visitor, watch } from "./helpers";
 
 test("invitation: edit, guest replies, host sees and exports the answer", async ({ browser }) => {
   const { page, eventId } = await hostWithEvent(browser);
@@ -17,6 +17,7 @@ test("invitation: edit, guest replies, host sees and exports the answer", async 
   const guest = await visitor(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const guestProblems = watch(guest);
   await guest.goto(`/invite/${eventId}`);
+  await skipEnvelope(guest);
   await expect(guest.getByText("Test street 1")).toBeVisible();
   const send = guest.getByRole("button", { name: t.rsvp.submit });
   await send.click();
@@ -29,6 +30,7 @@ test("invitation: edit, guest replies, host sees and exports the answer", async 
   await expect(guest.getByText(t.rsvp.thanksYes)).toBeVisible();
   // The same device changes its answer instead of adding a second one.
   await guest.reload();
+  await skipEnvelope(guest);
   await guest.getByRole("button", { name: t.rsvp.change }).click();
   await guest.locator("#rsvp-note").fill("See you");
   await guest.getByRole("button", { name: t.rsvp.update }).click();
@@ -47,6 +49,7 @@ test("a lost connection never loses the guest's answer", async ({ browser }) => 
   const { eventId } = await hostWithEvent(browser);
   const guest = await visitor(browser);
   await guest.goto(`/invite/${eventId}`);
+  await skipEnvelope(guest);
   await guest.locator("#rsvp-name").fill("Mariam Kapanadze");
   await guest.getByRole("radio", { name: t.rsvp.yes }).click();
   await guest.context().setOffline(true);
@@ -173,6 +176,7 @@ test("the invitation opens when the browser blocks storage", async ({ browser })
   const guest = await visitor(browser);
   await guest.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }));
   await guest.goto(`/invite/${eventId}`);
+  await skipEnvelope(guest);
   await guest.locator("#rsvp-name").fill("Mariam Kapanadze");
   await guest.getByRole("radio", { name: t.rsvp.no }).click();
   await guest.getByRole("button", { name: t.rsvp.submit }).click();

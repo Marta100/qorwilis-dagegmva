@@ -52,8 +52,18 @@ export const EVENT_ICONS: Record<EventType, string> = {
   other: "🎉",
 };
 
-export const TEMPLATES = ["classic", "georgian", "floral", "kids"] as const;
+/** Invitation designs. A new one needs: colours in theme.ts, a .tpl-* block in globals.css, a motif in ornament.tsx, a name in both languages. */
+export const TEMPLATES = ["classic", "georgian", "floral", "kids", "minimal", "royal", "burgundy", "modern", "pastel", "noir", "sky", "seasonal"] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
+/** The designs offered for each event type, in the order shown. "classic" must be in every list: it is the fallback. */
+export const TEMPLATES_BY_TYPE: Record<EventType, TemplateId[]> = {
+  wedding: ["georgian", "classic", "floral", "minimal", "royal", "burgundy", "modern", "pastel"],
+  christening: ["sky", "pastel", "classic", "georgian", "floral", "minimal", "seasonal", "kids"],
+  birthday: ["kids", "pastel", "modern", "floral", "classic", "noir", "seasonal", "georgian"],
+  engagement: ["floral", "pastel", "burgundy", "classic", "minimal", "royal", "modern", "georgian"],
+  corporate: ["noir", "modern", "minimal", "classic", "burgundy", "royal", "georgian", "seasonal"],
+  other: ["seasonal", "modern", "classic", "minimal", "floral", "georgian", "kids", "noir"],
+};
 
 /** Every age group ever stored. Weddings use their own set (under 6 takes no seat); other events keep the original one. */
 export const AGE_GROUPS = ["adult", "child0_3", "child4_10", "teen11", "under6", "child6_10"] as const;

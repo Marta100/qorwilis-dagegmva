@@ -32,6 +32,37 @@ export function Ornament({ template, className }: { template: TemplateId; classN
         <path d="M14 13.5q1 5 7 9M21 11.5v11M28 13.5q-1 5-7 9" fill="none" stroke="currentColor" strokeWidth="0.8" />
       </g>
     ),
+    // A single thin diamond.
+    minimal: <path d="M21 5l5 7-5 7-5-7Z" fill="none" stroke="currentColor" strokeWidth="1.1" />,
+    // Crown.
+    royal: (
+      <g fill="currentColor">
+        <path d="M11 17 9 7l6.5 4.5L21 4l5.5 7.5L33 7l-2 10Z" />
+        <path d="M11 19h20v1.6H11Z" />
+      </g>
+    ),
+    // Vine leaf.
+    burgundy: <path d="M21 3l3 4.5 5-1-1 4.5 5 2-5 2.5.5 4-5-1L21 22l-2.5-3.5-5 1 .5-4-5-2.5 5-2-1-4.5 5 1Z" fill="currentColor" />,
+    // Three squares.
+    modern: <path d="M9 9.5h5v5H9ZM18 9h6v6h-6ZM28 9.5h5v5h-5Z" fill="currentColor" />,
+    // Ribbon bow.
+    pastel: (
+      <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M21 10C16 3 9 3 9 8.5s7 5.5 12 1.5c5 4 12 4 12-1.5S26 3 21 10Z" />
+        <path d="M21 10c-1 5-4 8-7 10M21 10c1 5 4 8 7 10" />
+      </g>
+    ),
+    // Fan.
+    noir: <path d="M21 20V4M21 20 13.5 6M21 20l7.5-14M21 20 8 11M21 20l13-9M8 20h26" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />,
+    // Dove.
+    sky: <path d="M8 9c4 1 7 2.5 9 5 0-5 3-9 9-11-1 3-1 5 0 7 1-1.5 3-2 5-1.5l3 1.5-3 1c-1 5-5 8-10 8-3 0-5-1-7-2l-4 2 1-4c-1.5-1.5-2.5-3.5-3-6Z" fill="currentColor" />,
+    // Leaf sprig.
+    seasonal: (
+      <g>
+        <path d="M6 18q15 0 30-12" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+        <path d="M13 17q-2-6 3-9 3 5-3 9ZM22 14q-2-6 3-9 3 5-3 9ZM17 17q5 5 9 1-4-4-9-1ZM26 12q5 4 8 0-4-3-8 0Z" fill="currentColor" />
+      </g>
+    ),
   }[template];
   return (
     <div aria-hidden className={`flex items-center justify-center gap-3 tpl-line ${className ?? ""}`}>

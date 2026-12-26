@@ -23,7 +23,7 @@ import {
   updateRsvp,
 } from "@/lib/dataService";
 import { deleteImages } from "@/lib/upload";
-import { AGE_GROUPS, BANKS, ageGroupsFor, EVENT_TYPES, GUEST_STATUSES, PLAN_IDS, TEMPLATES, type PlanId, planFeatures } from "@/lib/config";
+import { AGE_GROUPS, BANKS, ageGroupsFor, EVENT_TYPES, GUEST_STATUSES, PLAN_IDS, TEMPLATES, TEMPLATES_BY_TYPE, type PlanId, planFeatures } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 import { IBAN_RE, isHardNameError, normalizeIban, normalizeName, validateMemberName } from "@/lib/validation";
 import type { EventDoc, PackageSettings } from "@/lib/data/types";
@@ -78,7 +78,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
   const { t } = await getI18n();
   // Disabled or unchecked inputs are not sent by the browser: start from empty values.
   const raw = {
-    address: "", mapUrl: "", message: "", coverUrl: "", coverCrop: "", videoUrl: "", rsvpDeadline: "", timeline: "[]",
+    address: "", mapUrl: "", message: "", colors: "{}", coverUrl: "", coverCrop: "", videoUrl: "", rsvpDeadline: "", timeline: "[]",
     giftTitle: "", giftIban: "", giftHolder: "", giftFee: "", hosts: "", locationName: "",
     ...Object.fromEntries(formData),
     time: timeField(formData),
@@ -94,6 +94,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
       mapUrl: optUrl,
       message: z.string().trim().max(1500),
       template: z.enum(TEMPLATES),
+      colors: z.string().max(200),
       coverUrl: optLocalOrUrl,
       coverCrop: z.string().max(200),
       videoUrl: z.string().max(500),
@@ -101,6 +102,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
       timeline: z.string().max(10_000),
       giftEnabled: z.enum(["on"]).optional(),
       adultsOnly: z.enum(["on"]).optional(),
+      envelope: z.enum(["on"]).optional(),
       giftTitle: z.string().trim().max(80),
       giftBank: z.enum(BANKS),
       giftIban: z.string().max(40),
@@ -137,6 +139,15 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
     return { error: t.event.invalidField + " coverCrop" };
   }
 
+  let colors: EventDoc["colors"];
+  try {
+    const hex = z.string().regex(/^#[0-9a-f]{6}$/i).optional();
+    const picked = z.object({ primary: hex, accent: hex, surface: hex }).parse(JSON.parse(d.colors));
+    colors = Object.keys(picked).length ? picked : undefined;
+  } catch {
+    return { error: t.event.invalidField + " colors" };
+  }
+
   // Video: our own upload or a YouTube link, nothing else.
   if (d.videoUrl && !youtubeId(d.videoUrl) && !isOwnVideoUrl(d.videoUrl)) return { error: t.event.videoInvalid };
 
@@ -157,8 +168,10 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
     address: d.address || undefined,
     mapUrl: d.mapUrl || undefined,
     message: d.message || undefined,
-    // Kids template is not offered for weddings.
-    template: wedding && d.template === "kids" ? "classic" : d.template,
+    // Only designs offered for this type, or the one the event already has.
+    template: d.template === event.template || TEMPLATES_BY_TYPE[event.type].includes(d.template) ? d.template : "classic",
+    colors,
+    envelope: d.envelope ? undefined : false,
     coverUrl: d.coverUrl || undefined,
     coverCrop,
     // Video is a paid-plan feature.

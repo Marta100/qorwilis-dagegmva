@@ -212,31 +212,21 @@
 
 /* Invitation templates */
 /*
- * Invitation templates. --tpl-accent is text-safe (labels, times); --tpl-line draws frames and ornaments.
+ * Invitation templates: the artwork, frame and type of the sheet. Around the sheet the page is plain. Their colours are set on the element by themeStyle() in
+ * src/lib/theme.ts. --tpl-accent is text-safe (labels, times); --tpl-line draws frames and ornaments.
  * classic  = ivory and brushed gold, double rule
  * georgian = burgundy and gold, carved rosette lattice, stitched frame
  * floral   = blush and emerald botanical washes, hairline emerald frame
  * kids     = playful balloons; offered for non-wedding events only
+ * minimal  = two hairlines, light type; royal = sapphire and gold double frame; burgundy = wine band
+ * modern   = solid colour bar, sans; pastel = blush arch; noir = near-black with gold corner brackets
+ * sky      = soft clouds, round frame; seasonal = leaf-strewn paper
  */
-.tpl-classic {
-  background: linear-gradient(180deg, #fbf8f1, #efe4cf);
-  --tpl-accent: #7a5b2b;
-  --tpl-line: #c5a46d;
-  --tpl-text: #1b2a26;
-  /* Each template brings its own button colour, so the invitation keeps its mood inside the Sand & Stone site. */
-  --primary: #6b4f24;
-  --primary-foreground: #fbf8f1;
+:is(.tpl-classic, .tpl-georgian, .tpl-floral, .tpl-kids, .tpl-minimal, .tpl-royal, .tpl-burgundy, .tpl-modern, .tpl-pastel, .tpl-noir, .tpl-sky, .tpl-seasonal) {
+  background: var(--tpl-page);
 }
 .tpl-georgian {
-  background-color: #f4eee2;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%23123C35' fill-opacity='.1'%3E%3Cpath d='M28 17l3.2 11-3.2 11-3.2-11zM17 28l11-3.2 11 3.2-11 3.2z'/%3E%3Ccircle cx='28' cy='28' r='2.2'/%3E%3Cpath d='M0 4l4-4 4 4-4 4zM48 4l4-4 4 4-4 4zM0 52l4-4 4 4-4 4zM48 52l4-4 4 4-4 4z'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 56px 56px;
-  --tpl-accent: #123c35;
-  --tpl-line: #c5a46d;
-  --tpl-text: #1b2a26;
-  --tpl-band: #123c35;
-  --primary: #123c35;
-  --primary-foreground: #faf7f2;
+  --tpl-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%23123C35' fill-opacity='.05'%3E%3Cpath d='M28 17l3.2 11-3.2 11-3.2-11zM17 28l11-3.2 11 3.2-11 3.2z'/%3E%3Ccircle cx='28' cy='28' r='2.2'/%3E%3Cpath d='M0 4l4-4 4 4-4 4zM48 4l4-4 4 4-4 4zM0 52l4-4 4 4-4 4zM48 52l4-4 4 4-4 4z'/%3E%3C/g%3E%3C/svg%3E");
   --tpl-corners:
     url(/ornaments/georgian-tl.svg) top left / var(--tpl-corner-size) no-repeat,
     url(/ornaments/georgian-tr.svg) top right / var(--tpl-corner-size) no-repeat,
@@ -244,44 +234,42 @@
     url(/ornaments/georgian-bl.svg) bottom left / var(--tpl-corner-size) no-repeat;
 }
 .tpl-floral {
-  background:
+  --tpl-art:
     radial-gradient(ellipse at top left, rgb(216 154 158 / 0.38), transparent 55%),
-    radial-gradient(ellipse at bottom right, rgb(47 107 90 / 0.2), transparent 55%),
-    #fbf6f2;
-  --tpl-accent: #6e2438;
-  --tpl-line: #2f6b5a;
-  --tpl-text: #1b2a26;
-  --primary: #6e2438;
-  --primary-foreground: #fbf6f2;
+    radial-gradient(ellipse at bottom right, rgb(47 107 90 / 0.2), transparent 55%);
   --tpl-corners:
     url(/ornaments/floral-tl.svg) top left / var(--tpl-corner-size) no-repeat,
     url(/ornaments/floral-br.svg) bottom right / var(--tpl-corner-size) no-repeat;
 }
 .tpl-kids {
-  background:
-    radial-gradient(circle at 10% 15%, oklch(0.9 0.08 90 / 0.8) 0 40px, transparent 41px),
-    radial-gradient(circle at 90% 25%, oklch(0.88 0.07 200 / 0.7) 0 30px, transparent 31px),
-    radial-gradient(circle at 80% 90%, oklch(0.9 0.07 20 / 0.7) 0 50px, transparent 51px),
-    oklch(0.985 0.012 90);
-  --tpl-accent: oklch(0.58 0.14 40);
-  --tpl-text: oklch(0.3 0.04 50);
-  --primary: oklch(0.5 0.14 40);
-  --primary-foreground: oklch(0.99 0.01 90);
+  --tpl-art:
+    radial-gradient(circle at 10% 15%, oklch(0.9 0.08 90 / var(--tpl-wash)) 0 40px, transparent 41px),
+    radial-gradient(circle at 90% 25%, oklch(0.88 0.07 200 / var(--tpl-wash)) 0 30px, transparent 31px),
+    radial-gradient(circle at 80% 90%, oklch(0.9 0.07 20 / var(--tpl-wash)) 0 50px, transparent 51px);
 }
 /*
- * Each template has its own frame and heading voice, not only a background:
+ * Each template has its own frame and heading voice, not only artwork:
  * classic = double rule + serif, georgian = embroidered stitch + serif,
  * floral = hairline + airy serif, kids = dashed rounded frame + bold sans.
  */
 .tpl-frame {
   position: relative;
   isolation: isolate;
-  color: var(--tpl-text);
+  color: var(--tpl-text, #1b2a26);
   border: var(--tpl-border, 3px double var(--tpl-line, var(--tpl-accent)));
   outline: var(--tpl-outline, 1px solid color-mix(in oklch, var(--tpl-line, var(--tpl-accent)) 45%, transparent));
   outline-offset: 6px;
 }
-/* Corner artwork sits behind the text, inside the frame. */
+/* The design's artwork fills the sheet, inside the frame; corner artwork lies over it. Both sit behind the text. */
+.tpl-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--tpl-art, none);
+}
 .tpl-frame::before {
   content: "";
   position: absolute;
@@ -317,7 +305,7 @@
 }
 .tpl-georgian {
   /* Emerald band with a gold hairline inside it and gold carved corners. */
-  --tpl-border: 7px solid var(--tpl-band);
+  --tpl-border: 7px solid var(--primary);
   --tpl-outline: 1px solid var(--tpl-line);
   --tpl-corner-size: min(24%, 92px);
   --tpl-corner-inset: 10px;
@@ -333,14 +321,143 @@
 }
 .tpl-floral .tpl-frame:not(.tpl-mini) { padding-top: max(2rem, min(24%, 6.5rem)); padding-bottom: max(2rem, min(24%, 6.5rem)); }
 .tpl-kids {
-  --tpl-border: 3px dashed var(--tpl-accent);
+  --tpl-border: 3px dashed var(--tpl-line);
   --tpl-outline: none;
   --tpl-heading: var(--font-sans);
   --tpl-heading-weight: 800;
   --tpl-heading-stretch: 100%;
 }
+.tpl-minimal {
+  --tpl-border: 0 solid transparent;
+  --tpl-outline: none;
+  --tpl-heading-weight: 400;
+}
+.tpl-minimal .tpl-frame { border-block: 1px solid var(--tpl-line); border-radius: 0; }
+.tpl-royal {
+  --tpl-art: radial-gradient(ellipse at top, color-mix(in oklab, var(--tpl-line) 12%, transparent), transparent 60%);
+  --tpl-border: 2px solid var(--tpl-line);
+  --tpl-outline: 1px solid var(--tpl-line);
+}
+.tpl-royal .tpl-frame { outline-offset: -10px; border-radius: 0.5rem; }
+.tpl-burgundy {
+  --tpl-art: linear-gradient(180deg, color-mix(in oklab, var(--primary) 10%, transparent), transparent 45%);
+  --tpl-border: 10px solid var(--primary);
+  --tpl-outline: 1px solid var(--tpl-line);
+}
+.tpl-burgundy .tpl-frame { outline-offset: -16px; }
+.tpl-modern {
+  --tpl-border: 0 solid transparent;
+  --tpl-outline: none;
+  --tpl-heading: var(--font-sans);
+  --tpl-heading-weight: 700;
+}
+.tpl-modern .tpl-frame { border-top: 14px solid var(--primary); border-radius: 0; }
+/* The script lettering would fight the plain sans design. */
+.tpl-modern .wedding-names { font-family: var(--font-sans); font-weight: 600; font-stretch: 100%; letter-spacing: -0.01em; }
+.tpl-pastel {
+  --tpl-art:
+    radial-gradient(ellipse at top right, color-mix(in oklab, var(--tpl-line) 12%, transparent), transparent 50%);
+  --tpl-border: 1.5px solid var(--tpl-line);
+  --tpl-outline: 1px solid var(--tpl-line);
+}
+/* An arch; the text starts below its curve. */
+.tpl-pastel .tpl-frame { border-radius: 14rem 14rem 1.25rem 1.25rem; outline-offset: -9px; }
+.tpl-pastel .tpl-frame:not(.tpl-mini) { padding-top: 6rem; }
+.tpl-noir {
+  --tpl-art: linear-gradient(180deg, color-mix(in oklab, var(--tpl-line) 10%, transparent), transparent 40%);
+  --tpl-border: 1px solid color-mix(in oklab, var(--tpl-line) 45%, transparent);
+  --tpl-outline: none;
+  --tpl-corner-inset: 10px;
+  /* Two strokes per corner. */
+  --tpl-stroke: linear-gradient(var(--tpl-line), var(--tpl-line));
+  --tpl-corners:
+    var(--tpl-stroke) top left / 44px 2px no-repeat, var(--tpl-stroke) top left / 2px 44px no-repeat,
+    var(--tpl-stroke) top right / 44px 2px no-repeat, var(--tpl-stroke) top right / 2px 44px no-repeat,
+    var(--tpl-stroke) bottom left / 44px 2px no-repeat, var(--tpl-stroke) bottom left / 2px 44px no-repeat,
+    var(--tpl-stroke) bottom right / 44px 2px no-repeat, var(--tpl-stroke) bottom right / 2px 44px no-repeat;
+}
+.tpl-noir .tpl-frame { border-radius: 0; }
+.tpl-sky {
+  --tpl-art:
+    radial-gradient(ellipse 60% 22% at 12% 12%, color-mix(in oklab, var(--card) 60%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 18% at 88% 30%, color-mix(in oklab, var(--card) 50%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 20% at 30% 85%, color-mix(in oklab, var(--card) 50%, transparent), transparent 70%);
+  --tpl-border: 1.5px solid var(--tpl-line);
+  --tpl-outline: none;
+  --tpl-heading-weight: 500;
+}
+.tpl-sky .tpl-frame { border-radius: 2.5rem; }
+.tpl-seasonal {
+  --tpl-art: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%238c6a2f' fill-opacity='.1'%3E%3Cpath d='M12 34q-2-14 10-20 6 13-10 20ZM60 22q10-10 21-4-8 11-21 4ZM52 80q-12-7-9-19 12 5 9 19Z'/%3E%3C/g%3E%3C/svg%3E");
+  --tpl-border: 1px solid var(--tpl-line);
+  --tpl-outline: 3px solid color-mix(in oklab, var(--tpl-line) 35%, transparent);
+}
+.tpl-seasonal .tpl-frame { border-radius: 0.75rem; outline-offset: -9px; }
 .tpl-accent { color: var(--tpl-accent); }
 .tpl-line { color: var(--tpl-line, var(--tpl-accent)); }
+
+/*
+ * Sealed envelope over an invitation (invite-envelope.tsx). Its colours come from envelopeStyle() in src/lib/theme.ts.
+ * Only transform and opacity move. The whole opening lasts 1050ms: OPENING_MS there must match.
+ * Sizes use the stage (cqw/cqh), so it also fits the editor's preview box and phones held sideways.
+ */
+.env-stage { container-type: size; }
+.env-page { position: absolute; inset: 0; background: var(--tpl-page); }
+/* On phones the envelope is the screen; on wider ones it lies in the middle of the page. */
+.env { position: absolute; inset: 0; perspective: 60rem; }
+@container (width >= 40rem) {
+  .env { inset: 0; width: min(66cqh, 32rem); aspect-ratio: 3 / 4; margin: auto; }
+  .env-art { box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.45); }
+}
+/* Four flaps, each hinged on its own side and meeting under the seal. */
+.env-flap { position: absolute; }
+.env-flap[data-side="left"] { inset: 0 auto 0 0; width: 54%; height: 100%; transform-origin: left; }
+.env-flap[data-side="right"] { inset: 0 0 0 auto; width: 54%; height: 100%; transform-origin: right; }
+.env-flap[data-side="bottom"] { inset: auto 0 0; width: 100%; height: 56%; transform-origin: bottom; }
+.env-flap[data-side="top"] { inset: 0 0 auto; width: 100%; height: 54%; transform-origin: top; filter: drop-shadow(0 0.2rem 0.4rem rgb(0 0 0 / 0.28)); }
+/* Paper grain, then the picture of the seal, ribbon and flowers, with the seal in the exact middle. */
+.env-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .3 0 0 0 -.11'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+.env-art > * { position: absolute; background: center / 100% 100% no-repeat; }
+.env-seal { top: 50%; left: 50%; width: max(100%, 42cqh); aspect-ratio: 5 / 12; transform: translate(-50%, -50%); }
+@container (width >= 40rem) { .env-seal { width: 100%; } }
+.env-branch { right: 0; bottom: 0; width: 42%; aspect-ratio: 157 / 168; }
+.env-label { position: absolute; inset: auto 8% max(6%, 1rem); display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+.env-name {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0.25rem 1rem;
+  border-radius: 0.25rem;
+  background: var(--env-paper);
+  color: var(--env-ink);
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-phase="opening"] :is(.env-label, .env-skip) { animation: env-fade 180ms ease-out both; }
+  [data-phase="opening"] .env-art { animation: env-break 220ms ease-in both; }
+  [data-phase="opening"] .env-page { animation: env-fade 300ms ease-out 200ms both; }
+  [data-phase="opening"] .env-flap[data-side="top"] { animation: env-open-top 550ms cubic-bezier(0.5, 0, 0.3, 1) 200ms both; }
+  [data-phase="opening"] .env-flap[data-side="bottom"] { animation: env-open-bottom 550ms cubic-bezier(0.5, 0, 0.3, 1) 200ms both; }
+  [data-phase="opening"] .env-flap[data-side="left"] { animation: env-open-left 550ms cubic-bezier(0.5, 0, 0.3, 1) 200ms both; }
+  [data-phase="opening"] .env-flap[data-side="right"] { animation: env-open-right 550ms cubic-bezier(0.5, 0, 0.3, 1) 200ms both; }
+  /* Hidden until the flaps are gone (200 + 550 ms), then it appears. */
+  .env-content { animation: env-settle 350ms ease-out 750ms both; }
+}
+@keyframes env-fade { to { opacity: 0; } }
+@keyframes env-break { to { opacity: 0; transform: scale(1.12); } }
+/* Past 90 degrees a flap is edge-on, so the paper swings out over its side and is gone. */
+@keyframes env-open-top { 70% { opacity: 1; } to { opacity: 0; transform: rotateX(100deg); } }
+@keyframes env-open-bottom { 70% { opacity: 1; } to { opacity: 0; transform: rotateX(-100deg); } }
+@keyframes env-open-left { 70% { opacity: 1; } to { opacity: 0; transform: rotateY(-100deg); } }
+@keyframes env-open-right { 70% { opacity: 1; } to { opacity: 0; transform: rotateY(100deg); } }
+@keyframes env-settle { from { opacity: 0; transform: scale(0.97); } }
 
 /* Print: only the element marked .print-area is printed. */
 @media print {
