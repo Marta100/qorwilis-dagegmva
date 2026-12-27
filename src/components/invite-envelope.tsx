@@ -24,7 +24,7 @@ const Replay = createContext(() => {});
 
 /**
  * Covers the invitation with a sealed envelope until the guest opens or skips it. The invitation is already on the page
- * underneath, so nothing loads after opening; the four flaps swing outwards and vanish, then it appears. `framed` fits it into the editor's preview box instead of the whole screen.
+ * underneath, so nothing loads after opening; the four flaps swing off the screen and reveal it. `framed` fits it into the editor's preview box instead of the whole screen.
  */
 export function InviteEnvelope({ type, template, colors, guest, framed, children }: {
   type: EventType;
@@ -88,7 +88,11 @@ export function InviteEnvelope({ type, template, colors, guest, framed, children
                 <Flap side="top" d={TOP_FLAP[type]} fill="var(--env-flap)" trim />
                 <span aria-hidden className="env-art">
                   {type === "engagement" && <span className="env-branch" style={{ backgroundImage: "url(/envelopes/engagement-branch.webp)" }} />}
-                  <span className="env-seal" style={{ backgroundImage: `url(/envelopes/${type}.webp)` }} />
+                  <span className="env-seal" data-type={type} style={{ backgroundImage: `url(/envelopes/${type}.webp)` }}>
+                    {type === "wedding" && ["left", "right"].map((side) => (
+                      <span key={side} data-side={side} className="env-ribbon" style={{ backgroundImage: `url(/envelopes/wedding-${side}.webp)` }} />
+                    ))}
+                  </span>
                 </span>
                 <span className="env-label">
                   {guest && <span aria-hidden className="env-name">{fmt(t.invite.dear, { name: guest }).replace(/,$/, "")}</span>}

@@ -27,8 +27,10 @@ test("sealed first; opens by click, Enter and Space; skip and replay", async ({ 
     expect(motion).toHaveLength(9);
     expect(motion.flatMap((m) => m.props).filter((p) => p !== "transform" && p !== "opacity")).toEqual([]);
     expect(Math.max(...motion.map((m) => m.end))).toBe(1100);
-    // The invitation starts to appear only when everything of the envelope is gone.
-    expect(motion.find((m) => m.name === "env-settle")!.delay).toBeGreaterThanOrEqual(Math.max(...motion.filter((m) => m.name !== "env-settle").map((m) => m.end)));
+    // The invitation is there from the moment the flaps part: it moves with them and never fades.
+    const sheet = motion.find((m) => m.name === "env-settle")!;
+    expect(sheet.delay).toBe(motion.find((m) => m.name === "env-open-top")!.delay);
+    expect(sheet.props).not.toContain("opacity");
     await expect(stage(guest)).toHaveCount(0);
     await expect(rsvp(guest)).toBeVisible();
     await expect(guest.locator("[inert]")).toHaveCount(0);
@@ -50,18 +52,23 @@ test("reduced motion opens at once", async ({ browser }) => {
   await expect(rsvp(guest)).toBeVisible();
 });
 
-test("the envelope fills a phone, fits wider screens and opens without overflow", async ({ browser }) => {
+test("the envelope fills every screen and unfolds off all four sides", async ({ browser }) => {
   const { eventId } = await hostWithEvent(browser);
   const guest = await visitor(browser);
   for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [1280, 800], [1440, 900], [740, 360]]) {
     await guest.setViewportSize({ width, height });
     await guest.goto(`/invite/${eventId}`);
+    await expect(seal(guest)).toBeVisible(); // the page is streamed in hidden first
     const boxes = await guest.evaluate(() => [".env", ".env-label"].map((s) => { const r = document.querySelector(s)!.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
-    if (width < 640) expect(boxes[0]).toEqual([0, 0, width, height]);
+    expect(boxes[0]).toEqual([0, 0, width, height]);
     for (const [l, top, r, b] of boxes) expect(l >= 0 && top >= 0 && r <= width && b <= height, `${width}x${height}: ${[l, top, r, b].map(Math.round)}`).toBe(true);
     await seal(guest).click();
-    // Hold the opening half-way, with all four flaps swung out.
-    await guest.evaluate(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 700; } });
+    // Hold the opening where the flaps have finished: each is past its own side of the screen.
+    const flaps = await guest.evaluate(() => {
+      for (const a of document.getAnimations()) { a.pause(); a.currentTime = 1000; }
+      return Object.fromEntries([...document.querySelectorAll<SVGElement>(".env-flap")].map((f) => { const r = f.getBoundingClientRect(); return [f.dataset.side, { l: r.left, t: r.top, r: r.right, b: r.bottom }]; }));
+    });
+    expect(flaps.top.b <= 0 && flaps.bottom.t >= height && flaps.left.r <= 0 && flaps.right.l >= width, `${width}x${height}: ${JSON.stringify(flaps)}`).toBe(true);
     expect(await guest.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   }
   // The longer Georgian labels, opened, on the narrowest screen.

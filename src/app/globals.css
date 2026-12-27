@@ -402,13 +402,10 @@
  * Sizes use the stage (cqw/cqh), so it also fits the editor's preview box and phones held sideways.
  */
 .env-stage { container-type: size; }
-.env-page { position: absolute; inset: 0; background: var(--tpl-page); }
-/* On phones the envelope is the screen; on wider ones it lies in the middle of the page. */
-.env { position: absolute; inset: 0; perspective: 60rem; }
-@container (width >= 40rem) {
-  .env { inset: 0; width: min(66cqh, 32rem); aspect-ratio: 3 / 4; margin: auto; }
-  .env-art { box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.45); }
-}
+.env-page { position: absolute; inset: 0; background: var(--env-side); }
+/* The envelope is the whole screen, so the invitation inside is never larger than it. The perspective grows with the
+   screen: a flap must not swing past the viewer. */
+.env { position: absolute; inset: 0; perspective: 150cqmax; }
 /* Four flaps, each hinged on its own side and meeting under the seal. */
 .env-flap { position: absolute; }
 .env-flap[data-side="left"] { inset: 0 auto 0 0; width: 54%; height: 100%; transform-origin: left; }
@@ -423,9 +420,18 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .3 0 0 0 -.11'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 .env-art > * { position: absolute; background: center / 100% 100% no-repeat; }
-.env-seal { top: 50%; left: 50%; width: max(100%, 42cqh); aspect-ratio: 5 / 12; transform: translate(-50%, -50%); }
-@container (width >= 40rem) { .env-seal { width: 100%; } }
-.env-branch { right: 0; bottom: 0; width: 42%; aspect-ratio: 157 / 168; }
+/* As wide as a phone, but on wide screens only as large as the height allows. */
+.env-art { --w: max(42cqh, min(100cqw, 85cqh)); }
+.env-seal { top: 50%; left: 50%; width: var(--w); aspect-ratio: 5 / 12; transform: translate(-50%, -50%); }
+/* The ribbon carried on to the sides of a wide screen, overlapping the picture's own cut edge. */
+.env-ribbon { position: absolute; inset-block: 0; width: 100cqw; background: center / 100% 100% no-repeat; }
+.env-ribbon[data-side="left"] { right: calc(100% - 1px); }
+.env-ribbon[data-side="right"] { left: 94.8%; }
+/* The sheer ribbon has no edge to carry on: there it fades out. */
+@container (aspect-ratio > 17/20) {
+  .env-seal[data-type="christening"] { mask-image: linear-gradient(90deg, transparent, #000 22% 78%, transparent); }
+}
+.env-branch { right: 0; bottom: 0; width: calc(var(--w) * 0.42); aspect-ratio: 157 / 168; }
 .env-label { position: absolute; inset: auto 8% max(6%, 1rem); display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
 .env-name {
   max-width: 100%;
@@ -442,22 +448,22 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-phase="opening"] :is(.env-label, .env-skip) { animation: env-fade 180ms ease-out both; }
   [data-phase="opening"] .env-art { animation: env-break 220ms ease-in both; }
-  [data-phase="opening"] .env-page { animation: env-fade 300ms ease-out 200ms both; }
-  [data-phase="opening"] .env-flap[data-side="top"] { animation: env-open-top 550ms cubic-bezier(0.5, 0, 0.3, 1) 200ms both; }
-  [data-phase="opening"] .env-flap[data-side="bottom"] { animation: env-open-bottom 550ms cubic-bezier(0.5, 0, 0.3, 1) 200ms both; }
-  [data-phase="opening"] .env-flap[data-side="left"] { animation: env-open-left 550ms cubic-bezier(0.5, 0, 0.3, 1) 200ms both; }
-  [data-phase="opening"] .env-flap[data-side="right"] { animation: env-open-right 550ms cubic-bezier(0.5, 0, 0.3, 1) 200ms both; }
-  /* Hidden until the flaps are gone (200 + 550 ms), then it appears. */
-  .env-content { animation: env-settle 350ms ease-out 750ms both; }
+  [data-phase="opening"] .env-page { animation: env-fade 200ms ease-out both; }
+  [data-phase="opening"] .env-flap[data-side="top"] { animation: env-open-top 800ms cubic-bezier(0.5, 0, 0.25, 1) 200ms both; }
+  [data-phase="opening"] .env-flap[data-side="bottom"] { animation: env-open-bottom 800ms cubic-bezier(0.5, 0, 0.25, 1) 200ms both; }
+  [data-phase="opening"] .env-flap[data-side="left"] { animation: env-open-left 800ms cubic-bezier(0.5, 0, 0.25, 1) 200ms both; }
+  [data-phase="opening"] .env-flap[data-side="right"] { animation: env-open-right 800ms cubic-bezier(0.5, 0, 0.25, 1) 200ms both; }
+  /* Moves with the flaps and is never see-through, so no empty page shows between them. */
+  .env-content { animation: env-settle 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both; }
 }
 @keyframes env-fade { to { opacity: 0; } }
 @keyframes env-break { to { opacity: 0; transform: scale(1.12); } }
-/* Past 90 degrees a flap is edge-on, so the paper swings out over its side and is gone. */
-@keyframes env-open-top { 70% { opacity: 1; } to { opacity: 0; transform: rotateX(100deg); } }
-@keyframes env-open-bottom { 70% { opacity: 1; } to { opacity: 0; transform: rotateX(-100deg); } }
-@keyframes env-open-left { 70% { opacity: 1; } to { opacity: 0; transform: rotateY(-100deg); } }
-@keyframes env-open-right { 70% { opacity: 1; } to { opacity: 0; transform: rotateY(100deg); } }
-@keyframes env-settle { from { opacity: 0; transform: scale(0.97); } }
+/* Each flap swings open over its own side while it slides, right off the screen. */
+@keyframes env-open-top { to { transform: translateY(-65%) rotateX(75deg); } }
+@keyframes env-open-bottom { to { transform: translateY(65%) rotateX(-75deg); } }
+@keyframes env-open-left { to { transform: translateX(-65%) rotateY(-75deg); } }
+@keyframes env-open-right { to { transform: translateX(65%) rotateY(75deg); } }
+@keyframes env-settle { from { transform: scale(0.94); } }
 
 /* Print: only the element marked .print-area is printed. */
 @media print {
