@@ -15,8 +15,7 @@ import { Input } from "@/components/ui/input";
  * "How many guests?" on the host's guest list: saves the estimate on the event (expectedGuests, also used
  * for the "no reply yet" card) and names the smallest plan that fits, with an upgrade link when the current one doesn't.
  */
-/** limit: the guest limit in effect (no limit while testing mode unlocks every plan). */
-export function PlanPicker({ eventId, value, plan, limit }: { eventId: string; value?: number; plan: PlanId; limit: number }) {
+export function PlanPicker({ eventId, value, plan }: { eventId: string; value?: number; plan: PlanId }) {
   const { t } = useI18n();
   const toast = useToast();
   const saved = value ? String(value) : "";
@@ -24,7 +23,8 @@ export function PlanPicker({ eventId, value, plan, limit }: { eventId: string; v
   const [pending, start] = useTransition();
   const guests = Number(n);
   const fit = n && guests > 0 ? PLAN_IDS.find((id) => PLANS[id].limit >= guests) : undefined;
-  const fits = guests > 0 && limit >= guests;
+  // The plan's own limit: testing mode lifts limits, but the price for this many guests stays the same.
+  const fits = guests > 0 && PLANS[plan].limit >= guests;
   return (
     <Card><CardContent><form
       onSubmit={(e) => {

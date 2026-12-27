@@ -202,9 +202,11 @@ test("a replaced cover is deleted, unless another event still shows it", async (
   const [a, b] = await Promise.all([hostWithEvent(browser), hostWithEvent(browser)]);
   const upload = async () => ((await (await a.page.request.post("/api/upload", { multipart: { file: png } })).json()) as { url: string }).url;
   const setCover = async (page: typeof a.page, url: string) => {
-    await page.locator("input[name=coverUrl]").evaluate((el: HTMLInputElement, v) => void (el.value = v), url);
+    // Drawn only once React runs.
+    await expect(page.getByTestId("live-preview").locator("[class*=tpl-]").first()).toBeVisible({ timeout: 30_000 });
     const done = page.waitForResponse((r) => r.request().method() === "POST");
-    await page.getByRole("button", { name: t.common.save, exact: true }).click();
+    // Set and submitted in one step: any redraw in between puts the old cover back into the field.
+    await page.locator("input[name=coverUrl]").evaluate((el: HTMLInputElement, v) => { el.value = v; el.form!.requestSubmit(); }, url);
     await done;
     await expect(page.getByText(t.common.saved, { exact: true }).first()).toBeVisible();
     await page.reload();
@@ -237,4 +239,18 @@ test("album uploads are limited per visitor", async ({ browser }) => {
   await guest.locator("input[type=file]").setInputFiles(png);
   await expect(guest.getByText(t.upload.errors.tooMany)).toBeVisible();
   expect((await (await visitor(browser)).request.post(`/api/album/${eventId}`, { multipart: { name: "no file" } })).status()).toBe(400);
+});
+
+test("the guest count names the plan it needs, and its price", async ({ browser }) => {
+  const { page, eventId } = await hostWithEvent(browser);
+  await page.goto(`/dashboard/${eventId}`);
+  const count = page.locator("#expected-guests");
+  const answer = page.locator("form", { has: count }).locator("[aria-live]");
+  for (const [n, plan, price] of [[30, "free", null], [31, "p100", 49], [100, "p100", 49], [101, "p250", 89], [150, "p250", 89], [250, "p250", 89], [251, "unlimited", 129]] as const) {
+    await count.fill(String(n));
+    await expect(answer).toContainText(t.guests.planFits.replace("{plan}", t.pricing[plan]));
+    await expect(answer.getByText("₾")).toHaveCount(price ? 1 : 0);
+    if (price) await expect(answer).toContainText(`${price} ₾`);
+    await expect(answer.getByRole("link", { name: t.common.upgrade })).toHaveCount(price ? 1 : 0);
+  }
 });
