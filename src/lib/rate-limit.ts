@@ -5,7 +5,10 @@ const WINDOW_MS = 60_000;
 const BLOCK_MS = 15 * 60_000;
 
 /** Album photos: generous, because all guests on one venue Wi-Fi share an address and each sends up to 10 photos at a time. */
-export const ALBUM_LIMIT = { max: 100, blockMs: 60_000 };
+export const UPLOAD_BLOCK_MS = 60_000;
+export const ALBUM_LIMIT = { max: 100, blockMs: UPLOAD_BLOCK_MS };
+/** Uploads by a signed-in account: two full picks of 10 photos a minute. */
+export const UPLOAD_LIMIT = { max: 20, blockMs: UPLOAD_BLOCK_MS };
 
 type Entry = { hits: number[]; blockedUntil: number };
 // On globalThis so every route bundle and dev reload shares the same counts.
@@ -29,10 +32,12 @@ export function hitLimit(key: string, now = Date.now(), { max, blockMs } = { max
   return blocked;
 }
 
-/** Limits the current visitor, by IP address. Each scope has its own count. */
+/** Limits the current visitor, by account when given, else by IP address. Each scope has its own count. */
 // shortcut: counts are per server instance and reset on restart, move to a shared store when traffic spans several instances.
-export async function rateLimited(scope: "login" | "register" | "google" | "album") {
+export async function rateLimited(scope: "login" | "register" | "google" | "album" | "upload", userId?: string) {
+  const limit = { album: ALBUM_LIMIT, upload: UPLOAD_LIMIT }[scope as string];
+  if (userId) return hitLimit(`${scope}:${userId}`, Date.now(), limit);
   // Vercel overwrites x-forwarded-for, so a visitor can't fake it there.
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  return hitLimit(`${scope}:${ip}`, Date.now(), scope === "album" ? ALBUM_LIMIT : undefined);
+  return hitLimit(`${scope}:${ip}`, Date.now(), limit);
 }

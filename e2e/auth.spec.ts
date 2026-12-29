@@ -1,4 +1,4 @@
-import { createEvent, expect, hostWithEvent, PASSWORD, signIn, signUp, t, test, uid, visitor, watch } from "./helpers";
+import { createEvent, expect, hostWithEvent, PASSWORD, png, signIn, signUp, t, test, uid, visitor, watch } from "./helpers";
 
 test("sign-up rejects bad input, keeps what was typed, then works", async ({ browser }) => {
   const page = await visitor(browser);
@@ -134,4 +134,36 @@ test("a business account and a forged session stay out of other areas", async ({
   await page.context().addCookies([{ ...session, value: `${head}.${forged}.${signature}` }]);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login/);
+});
+
+test("profile photo: upload, replace, remove, for hosts and businesses", async ({ browser }) => {
+  for (const role of ["host", "vendor"] as const) {
+    const page = await visitor(browser);
+    const problems = watch(page);
+    await signUp(page, role);
+    await page.getByRole("button", { name: t.nav.account }).click();
+    await page.getByRole("menuitem", { name: t.nav.photo }).click();
+    const dialog = page.getByRole("dialog");
+    const shown = dialog.locator("img");
+    await dialog.locator("input[type=file]").setInputFiles(png);
+    await expect(shown).toBeVisible();
+    const first = (await shown.getAttribute("src"))!;
+    expect((await page.request.get(first)).status()).toBe(200);
+
+    await dialog.locator("input[type=file]").setInputFiles(png);
+    await expect(shown).not.toHaveAttribute("src", first);
+    const second = (await shown.getAttribute("src"))!;
+    await expect.poll(async () => (await page.request.get(first)).status()).toBe(404);
+
+    await page.reload(); // kept, and shown in the header
+    await expect(page.getByRole("button", { name: t.nav.account }).locator("img")).toHaveAttribute("src", second);
+    await page.getByRole("button", { name: t.nav.account }).click();
+    await page.getByRole("menuitem", { name: t.nav.photo }).click();
+    await dialog.getByRole("button", { name: t.nav.photoRemove }).click();
+    await expect(shown).toHaveCount(0);
+    await expect.poll(async () => (await page.request.get(second)).status()).toBe(404);
+    expect(problems).toEqual([]);
+  }
+  const stranger = await visitor(browser);
+  expect((await stranger.request.post("/api/upload/profile", { multipart: { file: png } })).status()).toBe(401);
 });

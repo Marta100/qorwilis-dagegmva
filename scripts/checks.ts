@@ -6,7 +6,7 @@ import { calcPackage, dropAnswered, flattenGuests, guestStats, overLimit } from 
 import { ageGroupsFor, EVENT_TYPES, pkgUnder6, planFeatures, PLANS, TEMPLATES, TEMPLATES_BY_TYPE, TEST_UNLOCK_ALL_FEATURES } from "../src/lib/config";
 import { contrast, envelopeStyle, mix, TEMPLATE_COLORS, themeStyle } from "../src/lib/theme";
 import { safeNext } from "../src/lib/jwt";
-import { ALBUM_LIMIT, hitLimit } from "../src/lib/rate-limit";
+import { ALBUM_LIMIT, hitLimit, UPLOAD_LIMIT } from "../src/lib/rate-limit";
 import { normFacebook, normInstagram, normWebsite } from "../src/lib/vendor-links";
 
 assert.deepStrictEqual(formatEventDate("2027-06-12T11:00:00.000Z", "ka"), { date: "შაბათი, 12 ივნისი, 2027", time: "15:00" });
@@ -132,6 +132,8 @@ for (const bad of ["//evil.com", "/\\evil.com", "/\t/evil.com", "https://evil.co
   for (let i = 0; i < 100; i++) assert.equal(hitLimit("album", i, ALBUM_LIMIT), false);
   assert.equal(hitLimit("album", 100, ALBUM_LIMIT), true);
   assert.equal(hitLimit("album", 100 + min, ALBUM_LIMIT), false);
+  for (let i = 0; i < 20; i++) assert.equal(hitLimit("upload", i, UPLOAD_LIMIT), false);
+  assert.equal(hitLimit("upload", 20, UPLOAD_LIMIT), true);
 }
 
 // Invitation designs: 6-8 per event type, each used somewhere, "classic" (the fallback) everywhere, none for children at a wedding.

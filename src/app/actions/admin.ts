@@ -12,7 +12,7 @@ function id(formData: FormData) {
 }
 
 function done() {
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   revalidatePath("/vendors");
   revalidatePath("/");
 }

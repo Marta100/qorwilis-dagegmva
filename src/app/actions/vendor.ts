@@ -87,5 +87,5 @@ export async function requestFeaturedAction(requested: boolean) {
   const s = await assertRole("vendor");
   await requestFeatured(s.userId, requested);
   revalidatePath("/vendor-panel");
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
 }

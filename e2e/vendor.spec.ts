@@ -1,4 +1,4 @@
-import { expect, hostWithEvent, signIn, signUp, t, test, uid, visitor, watch } from "./helpers";
+import { expect, hostWithEvent, png, signIn, signUp, t, test, uid, visitor, watch } from "./helpers";
 
 test("business profile: submit, approve, find, review, moderate", async ({ browser }) => {
   test.setTimeout(75_000);
@@ -19,16 +19,23 @@ test("business profile: submit, approve, find, review, moderate", async ({ brows
   await save.click();
   await expect(vendor.getByText("This link isn't valid: Website.")).toBeVisible();
   await field(t.vendorPanel.website).fill("example.com");
+  await vendor.locator("form input[type=file]").setInputFiles(png);
+  const photo = vendor.locator("form img[src^='/files/vendors-']");
+  await expect(photo).toBeVisible();
+  const photoUrl = (await photo.getAttribute("src"))!;
   await save.click();
   await expect(vendor.getByText(t.vendorPanel.statusPending)).toBeVisible();
   const profile = (await vendor.getByRole("link", { name: t.vendorPanel.view }).getAttribute("href"))!;
 
   const { page: host, eventId } = await hostWithEvent(browser);
   expect((await host.goto(profile))?.status(), "unapproved profile").toBe(404);
+  await vendor.reload();
+  await expect(photo, "business photo saved").toHaveAttribute("src", photoUrl);
 
   const admin = await visitor(browser);
   await signIn(admin, "admin@example.test", "e2e-only-admin");
   await admin.waitForURL("**/admin");
+  await admin.goto("/admin/requests");
   await admin.locator("[data-slot=card]", { hasText: name }).getByRole("button", { name: t.admin.approve }).click();
   await expect(admin.getByRole("listitem").filter({ hasText: name }).getByRole("button", { name: t.admin.reject })).toBeVisible();
 
@@ -59,7 +66,7 @@ test("business profile: submit, approve, find, review, moderate", async ({ brows
   await expect(host.getByText(t.vendor.noReviews)).toBeVisible();
 
   // Phone and computer widths of the three pages with no other coverage.
-  for (const [p, path] of [[vendor, "/vendor-panel"], [host, profile], [admin, "/admin"]] as const)
+  for (const [p, path] of [[vendor, "/vendor-panel"], [host, profile], [admin, "/admin/requests"], [admin, "/admin"]] as const)
     for (const width of [1440, 1280, 390, 360]) {
       await p.setViewportSize({ width, height: 800 });
       await p.goto(path);
@@ -73,6 +80,7 @@ test("admin changes an event's plan", async ({ browser }) => {
   const admin = await visitor(browser);
   await signIn(admin, "admin@example.test", "e2e-only-admin");
   await admin.waitForURL("**/admin");
+  await admin.goto("/admin/requests");
   const row = admin.getByRole("row").filter({ hasText: `GV-${eventId.slice(-6).toUpperCase()}` });
   await row.getByRole("combobox").selectOption("p250");
   await row.getByRole("button", { name: t.admin.activate }).click();

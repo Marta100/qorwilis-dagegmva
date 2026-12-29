@@ -2,19 +2,19 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 
 /*
  * Image storage.
  *  - Cloudinary when CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET are set (required on Vercel).
  *  - Otherwise, with MONGODB_URI set, photos are stored in MongoDB's "files" collection (Vercel's disk is read-only).
  *  - Otherwise files go to data/uploads/. Both are served by the /files/[name] route.
- * The browser shrinks photos before sending them, so uploads stay small.
+ * The browser shrinks photos before sending them; the server checks each one and stores it as WebP.
  */
 
-import { MAX_VIDEO_MB } from "./config";
+import { MAX_IMAGE_BYTES, MAX_VIDEO_MB } from "./config";
 
-export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
-const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
+const TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 export class UploadError extends Error {
   constructor(public code: "type" | "size" | "unavailable") {
@@ -31,10 +31,43 @@ function cloudinary() {
   return cloud && key && secret ? { cloud, key, secret } : null;
 }
 
+/** The photo in an upload request. Refuses a body that is far too large before reading it. */
+export async function readPhoto(request: Request) {
+  // 64 KB of room for the other form fields; saveImage checks the exact file size.
+  if (Number(request.headers.get("content-length")) > MAX_IMAGE_BYTES + 64 * 1024) throw new UploadError("size");
+  const form = await request.formData().catch(() => null);
+  const file = form?.get("file");
+  if (!form || !(file instanceof File)) throw new UploadError("type");
+  return { file, form };
+}
+
+/** What the first bytes say the file is: its name and declared type can be faked. */
+function isPhoto(data: Buffer) {
+  const head = data.toString("latin1", 0, 12);
+  return head.startsWith("\xff\xd8\xff") || head.startsWith("\x89PNG\r\n\x1a\n") || /^GIF8[79]a/.test(head) || /^RIFF[^]{4}WEBP/.test(head);
+}
+
+/** Redraws the photo as WebP, which also drops anything hidden in the file (scripts, GPS position). Animations keep moving. */
+async function toWebp(data: Buffer) {
+  try {
+    return await sharp(data, { animated: true, failOn: "error", limitInputPixels: 100_000_000 })
+      .autoOrient()
+      .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 85, smartSubsample: true })
+      .timeout({ seconds: 20 })
+      .toBuffer();
+  } catch (e) {
+    console.error("[upload] not a readable photo:", (e as Error).message);
+    throw new UploadError("type");
+  }
+}
+
 export async function saveImage(file: File, folder: string): Promise<string> {
-  const ext = TYPES[file.type];
-  if (!ext) throw new UploadError("type");
+  if (!TYPES.includes(file.type)) throw new UploadError("type");
   if (file.size > MAX_IMAGE_BYTES) throw new UploadError("size");
+  const original = Buffer.from(await file.arrayBuffer());
+  if (!isPhoto(original)) throw new UploadError("type");
+  const webp = await toWebp(original);
 
   const c = cloudinary();
   if (c) {
@@ -42,7 +75,7 @@ export async function saveImage(file: File, folder: string): Promise<string> {
     const fullFolder = `gvewvie/${folder}`;
     const signature = createHash("sha1").update(`folder=${fullFolder}&timestamp=${timestamp}${c.secret}`).digest("hex");
     const form = new FormData();
-    form.append("file", file);
+    form.append("file", new File([new Uint8Array(webp)], "photo.webp", { type: "image/webp" }));
     form.append("api_key", c.key);
     form.append("timestamp", String(timestamp));
     form.append("folder", fullFolder);
@@ -59,12 +92,12 @@ export async function saveImage(file: File, folder: string): Promise<string> {
     return data.secure_url;
   }
 
-  const name = `${folder.replace(/[^a-z0-9-]/gi, "")}-${randomBytes(8).toString("hex")}.${ext}`;
+  const name = `${folder.replace(/[^a-z0-9-]/gi, "")}-${randomBytes(8).toString("hex")}.webp`;
   if (process.env.MONGODB_URI) {
-    // shortcut: photos live in MongoDB (≤4 MB each, usually ~300 KB after the browser shrinks them); switch to Cloudinary when storage grows.
+    // shortcut: photos live in MongoDB (usually ~300 KB each); switch to Cloudinary when storage grows.
     try {
       const { mongoFiles } = await import("./data/mongo");
-      await (await mongoFiles()).insertOne({ _id: name, type: file.type, size: file.size, data: Buffer.from(await file.arrayBuffer()), createdAt: new Date().toISOString() });
+      await (await mongoFiles()).insertOne({ _id: name, type: "image/webp", size: webp.length, data: webp, createdAt: new Date().toISOString() });
     } catch (e) {
       console.error("[upload] MongoDB:", (e as Error).message);
       throw new UploadError("unavailable");
@@ -73,7 +106,7 @@ export async function saveImage(file: File, folder: string): Promise<string> {
   }
   try {
     await fs.mkdir(uploadDir(), { recursive: true });
-    await fs.writeFile(path.join(uploadDir(), name), Buffer.from(await file.arrayBuffer()));
+    await fs.writeFile(path.join(uploadDir(), name), webp);
   } catch (e) {
     // Read-only disk (Vercel without Cloudinary or MongoDB).
     console.error("[upload] disk:", (e as Error).message);

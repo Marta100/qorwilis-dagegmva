@@ -2,11 +2,14 @@
 import bcrypt from "bcryptjs";
 import { timingSafeEqual } from "node:crypto";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { createUser, findUserByEmail } from "@/lib/dataService";
+import { createUser, findUserByEmail, getUser, setUserPhoto, unusedImages } from "@/lib/dataService";
+import { deleteImages } from "@/lib/upload";
 import { isDuplicateKey } from "@/lib/data/mongo";
-import { clearSessionCookie, setSessionCookie } from "@/lib/auth";
+import { clearSessionCookie, getSession, setSessionCookie } from "@/lib/auth";
 import { homeFor, safeNext } from "@/lib/jwt";
 import { rateLimited } from "@/lib/rate-limit";
 import { getI18n } from "@/lib/i18n/server";
@@ -69,6 +72,19 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
 export async function logout() {
   await clearSessionCookie();
   redirect("/");
+}
+
+/** Removes the signed-in user's own profile photo. */
+export async function removeProfilePhoto() {
+  const s = await getSession();
+  const user = s && s.role !== "admin" ? await getUser(s.userId) : null;
+  if (!user) return { ok: false };
+  if (user.photoUrl) {
+    await setUserPhoto(user._id, undefined);
+    after(async () => deleteImages(await unusedImages([user.photoUrl])));
+    revalidatePath("/", "layout");
+  }
+  return { ok: true };
 }
 
 export async function setLanguage(formData: FormData) {

@@ -64,6 +64,10 @@ export function getUsersByIds(ids: string[]) {
   return db().users.find({ _id: { $in: ids } });
 }
 
+export async function setUserPhoto(userId: string, photoUrl: string | undefined) {
+  await db().users.update({ _id: userId }, { photoUrl });
+}
+
 export async function toggleFavorite(userId: string, vendorId: string) {
   const user = await getUser(userId);
   if (!user) return;
@@ -170,7 +174,7 @@ export function listRecentReviews(limit = 50) {
   return db().reviews.find({}, { sort: { createdAt: -1 }, limit });
 }
 
-async function recomputeRating(vendorId: string) {
+export async function recomputeRating(vendorId: string) {
   const reviews = await db().reviews.find({ vendor: vendorId, hidden: false });
   const count = reviews.length;
   const avg = count ? reviews.reduce((n, r) => n + r.rating, 0) / count : 0;
@@ -254,6 +258,7 @@ export async function unusedImages(urls: (string | undefined)[]) {
       db().vendors.count({ coverUrl: has }),
       db().vendors.count({ photos: has }),
       db().photos.count({ url: has }),
+      db().users.count({ photoUrl: has }),
     ]);
     if (uses.every((n) => n === 0)) free.push(url);
   }

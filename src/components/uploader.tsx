@@ -3,15 +3,14 @@ import { Upload } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
 import { useRef, useState } from "react";
+import { MAX_IMAGE_BYTES } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 
-// Server limit is 4 MB (and Vercel rejects bodies over 4.5 MB); stay well under it.
-const TARGET_BYTES = 3 * 1024 * 1024;
-
 /**
  * Shrinks a photo to at most `max` px on its long side and re-encodes it as JPEG, lowering quality until it fits.
+ * The server makes the final, smaller WebP, so this copy stays high quality.
  * Returns null when the browser can't decode it (e.g. HEIC outside Safari): the original is then sent as is.
  */
 async function shrink(file: File, max = 1920): Promise<File | null> {
@@ -31,9 +30,9 @@ async function shrink(file: File, max = 1920): Promise<File | null> {
     ctx.fillStyle = "#fff"; // JPEG has no transparency: keep transparent PNG areas white, not black
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    for (const q of [0.85, 0.75, 0.6]) {
+    for (const q of [0.92, 0.85, 0.75, 0.6]) {
       const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", q));
-      if (blob && (blob.size <= TARGET_BYTES || q === 0.6)) return new File([blob], "photo.jpg", { type: "image/jpeg" });
+      if (blob && (blob.size <= MAX_IMAGE_BYTES || q === 0.6)) return new File([blob], "photo.jpg", { type: "image/jpeg" });
     }
     return null;
   } catch {
@@ -52,6 +51,7 @@ export function ImageUploader({
   endpoint = "/api/upload",
   extra,
   multiple = false,
+  max,
   label,
   className,
 }: {
@@ -59,6 +59,8 @@ export function ImageUploader({
   endpoint?: string;
   extra?: Record<string, string>;
   multiple?: boolean;
+  /** Longest side in px after shrinking. */
+  max?: number;
   label?: string;
   className?: string;
 }) {
@@ -71,7 +73,7 @@ export function ImageUploader({
     setError("");
     setProgress({ done: 0, total: files.length });
     for (const [i, file] of files.entries()) {
-      const small = await shrink(file);
+      const small = await shrink(file, max);
       const sent = small ?? file;
       const body = new FormData();
       body.append("file", sent);

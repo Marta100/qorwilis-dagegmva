@@ -5,7 +5,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
-  Bell, Calculator, CheckSquare, ClipboardList, Copy, ExternalLink, Images, Link2, Mail, QrCode, Share2, Star, Store, Users, Wallet,
+  Bell, Calculator, CalendarDays, CheckSquare, FileImage, Inbox, LayoutDashboard, Tag, MessageSquareText, ClipboardList, Copy, ExternalLink, Images, Link2, Mail, QrCode, Share2, Star, Store, Users, Wallet,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { fmt } from "@/lib/i18n";
@@ -42,12 +42,13 @@ export function EventSwitcher({ current, events }: { current: string; events: { 
 const TAB_ICONS = {
   guests: Users, details: Mail, package: Calculator, summary: ClipboardList, services: Store,
   budget: Wallet, checklist: CheckSquare, album: Images, reminders: Bell, plan: Star,
+  dashboard: LayoutDashboard, requests: Inbox, events: CalendarDays, replies: MessageSquareText, categories: Tag, files: FileImage,
 };
 
 export type Tab = { href: string; label: string; icon: keyof typeof TAB_ICONS; pro?: boolean };
 
 /** Every tab is top-level: one swipeable row on phones (no popover to clip), wrapped rows from md up. */
-export function TabNav({ tabs }: { tabs: Tab[] }) {
+export function TabNav({ tabs, label }: { tabs: Tab[]; label?: string }) {
   const { t } = useI18n();
   const path = usePathname();
   const isActive = (tab: Tab, i: number) => (i === 0 ? path === tab.href : path.startsWith(tab.href));
@@ -58,7 +59,7 @@ export function TabNav({ tabs }: { tabs: Tab[] }) {
   }, [path]);
 
   return (
-    <nav aria-label={t.nav.dashboard} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 print:hidden">
+    <nav aria-label={label ?? t.nav.dashboard} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 print:hidden">
       {tabs.map((tab, i) => {
         const active = isActive(tab, i);
         const Icon = TAB_ICONS[tab.icon];

@@ -62,6 +62,8 @@ export async function SiteHeader() {
               greeting={fmt(t.dash.hello, { name: greetName })}
               name={greetName}
               email={user?.email}
+              photoUrl={user?.photoUrl}
+              canEditPhoto={!!user}
               label={t.nav.account}
               emailLabel={t.nav.email}
               homeHref={homeFor(session.role)}

@@ -19,6 +19,8 @@ export interface UserDoc {
   /** Only for the "google" provider: Google's permanent account id (`sub`). */
   googleId?: string;
   providers: AuthProvider[];
+  /** Profile photo, uploaded by the user. */
+  photoUrl?: string;
   favorites: string[];
   isDemo?: boolean;
   createdAt: string;
@@ -214,7 +216,7 @@ export interface Collections {
 }
 export type CollectionName = keyof Collections;
 
-/** Equality, or one of: $in, $ne, $gte, $lte, $regex (always case-insensitive). Array fields match if they contain the value. */
+/** Equality, or one of: $in, $ne, $gte, $lte, $regex (always case-insensitive). "a.b" reads a field inside an object. Array fields match if they contain the value. */
 export type Cond = unknown;
 export type Filter<T> = { [K in keyof T]?: Cond };
 export type Sort<T> = { [K in keyof T]?: 1 | -1 };
@@ -222,7 +224,7 @@ export type NewDoc<T> = Omit<T, "_id" | "createdAt"> & { _id?: string; createdAt
 
 /** One collection. A MongoDB implementation of this interface can replace the JSON store later. */
 export interface Repo<T extends { _id: string }> {
-  find(filter?: Filter<T>, opts?: { sort?: Sort<T>; limit?: number }): Promise<T[]>;
+  find(filter?: Filter<T>, opts?: { sort?: Sort<T>; limit?: number; skip?: number; /** Load only this field (MongoDB; the JSON store has everything in memory). */ only?: keyof T & string }): Promise<T[]>;
   findOne(filter: Filter<T>): Promise<T | null>;
   findById(id: string): Promise<T | null>;
   count(filter?: Filter<T>): Promise<number>;

@@ -12,7 +12,7 @@ export async function GET(request: Request, ctx: RouteContext<"/files/[name]">) 
   const { name } = await ctx.params;
   const m = /^[a-z0-9-]+\.(jpg|png|webp|gif|mp4|webm|mov)$/i.exec(name);
   if (!m) return new Response("Not found", { status: 404 });
-  const headers = { "content-type": TYPES[m[1].toLowerCase()], "cache-control": "public, max-age=31536000, immutable", "accept-ranges": "bytes" };
+  const headers = { "content-type": TYPES[m[1].toLowerCase()], "cache-control": "public, max-age=31536000, immutable", "accept-ranges": "bytes", "x-content-type-options": "nosniff" };
   const file = path.join(uploadDir(), name);
   try {
     const { size } = await fs.stat(file);

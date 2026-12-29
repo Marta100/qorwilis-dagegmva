@@ -129,8 +129,12 @@ test("album photos: upload, delete one, and none survive the event", async ({ br
   const guest = await visitor(browser);
   const post = (file: typeof png) => guest.request.post(`/api/album/${eventId}`, { multipart: { file } });
   expect((await post({ ...png, name: "x.svg", mimeType: "image/svg+xml" })).status()).toBe(400);
+  const refused = async (buffer: typeof png.buffer) => { const r = await post({ ...png, buffer }); return [r.status(), (await r.json()).error]; };
+  expect(await refused(Buffer.from("<script>alert(1)</script>"))).toEqual([400, "type"]);
+  expect(await refused(Buffer.alloc(2 * 1024 * 1024 + 1))).toEqual([400, "size"]);
   const [first, second] = [((await (await post(png)).json()) as { url: string }).url, ((await (await post(png)).json()) as { url: string }).url];
-  expect((await guest.request.get(first)).status()).toBe(200);
+  const stored = await guest.request.get(first);
+  expect([stored.status(), stored.headers()["content-type"], stored.headers()["x-content-type-options"]]).toEqual([200, "image/webp", "nosniff"]);
 
   await page.goto(`/dashboard/${eventId}/album`);
   await expect(page.locator("figure")).toHaveCount(2);
@@ -198,6 +202,15 @@ test("a video longer than 3 minutes is accepted", async ({ browser }) => {
   await expect(page.locator("[name=videoUrl]")).toHaveValue("/files/video-e2e.mp4");
 });
 
+test("an account that uploads too fast is stopped for a minute", async ({ browser }) => {
+  const { page } = await hostWithEvent(browser);
+  const send = async () => (await page.request.post("/api/upload", { multipart: { file: { ...png, buffer: Buffer.from("no") } } })).status();
+  for (let i = 0; i < 20; i++) expect(await send()).toBe(400);
+  expect(await send()).toBe(429);
+  expect((await page.request.post("/api/upload/profile", { multipart: { file: png } })).status()).toBe(429);
+  expect((await page.request.get("/api/upload/video")).status()).toBe(429);
+});
+
 test("a replaced cover is deleted, unless another event still shows it", async ({ browser }) => {
   const [a, b] = await Promise.all([hostWithEvent(browser), hostWithEvent(browser)]);
   const upload = async () => ((await (await a.page.request.post("/api/upload", { multipart: { file: png } })).json()) as { url: string }).url;
@@ -224,6 +237,20 @@ test("a replaced cover is deleted, unless another event still shows it", async (
   expect(await status(second)).toBe(200);
   await setCover(a.page, "");
   await expect.poll(() => status(second)).toBe(404);
+});
+
+test("the invitation photo is picked, saved and shown to guests", async ({ browser }) => {
+  const { page, eventId } = await hostWithEvent(browser);
+  await expect(page.getByTestId("live-preview").locator("[class*=tpl-]").first()).toBeVisible({ timeout: 30_000 });
+  const cover = page.locator("input[name=coverUrl]");
+  await page.locator("form", { has: cover }).locator("input[type=file][accept^='image/']").setInputFiles(png);
+  await expect(cover).toHaveValue(/^\/files\/events-/);
+  const url = await cover.inputValue();
+  await page.locator("form", { has: cover }).getByRole("button", { name: t.common.save, exact: true }).first().click();
+  await expect(page.getByText(t.common.saved, { exact: true }).first()).toBeVisible();
+  const guest = await visitor(browser);
+  await guest.goto(`/invite/${eventId}`);
+  await expect(guest.locator(`img[src="${url}"]`).first()).toBeAttached();
 });
 
 test("album uploads are limited per visitor", async ({ browser }) => {

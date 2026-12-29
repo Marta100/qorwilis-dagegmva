@@ -96,8 +96,8 @@ function matchValue(v: unknown, cond: unknown): boolean {
     for (const [op, arg] of Object.entries(cond)) {
       if (op === "$in" && !(arg as unknown[]).some((a) => matchValue(v, a))) return false;
       if (op === "$ne" && matchValue(v, arg)) return false;
-      if (op === "$gte" && !(typeof v === "number" && v >= (arg as number))) return false;
-      if (op === "$lte" && !(typeof v === "number" && v <= (arg as number))) return false;
+      if (op === "$gte" && !(typeof v === typeof arg && (v as number) >= (arg as number))) return false;
+      if (op === "$lte" && !(typeof v === typeof arg && (v as number) <= (arg as number))) return false;
       if (op === "$regex" && !(Array.isArray(v) ? v : [v]).some((x) => typeof x === "string" && new RegExp(arg as string, "i").test(x))) return false;
     }
     return true;
@@ -108,7 +108,7 @@ function matchValue(v: unknown, cond: unknown): boolean {
 
 function matches<T>(doc: T, filter: Filter<T> = {}) {
   return Object.entries(filter).every(
-    ([k, cond]) => cond === undefined || matchValue((doc as unknown as Record<string, unknown>)[k], cond),
+    ([k, cond]) => cond === undefined || matchValue(k.split(".").reduce<unknown>((v, p) => (v as Record<string, unknown> | undefined)?.[p], doc), cond),
   );
 }
 
@@ -137,7 +137,8 @@ function repo<K extends CollectionName>(name: K): Repo<Collections[K]> {
   return {
     async find(filter, opts) {
       const docs = sorted((await all()).filter((d) => matches(d, filter)), opts?.sort);
-      return structuredClone(opts?.limit ? docs.slice(0, opts.limit) : docs);
+      const skip = opts?.skip ?? 0;
+      return structuredClone(docs.slice(skip, opts?.limit ? skip + opts.limit : undefined));
     },
     async findOne(filter) {
       const d = (await all()).find((x) => matches(x, filter));

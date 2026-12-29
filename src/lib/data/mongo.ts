@@ -18,7 +18,8 @@ function connect(): Promise<Db> {
     await client.connect();
     const db = client.db(process.env.MONGODB_DB || "gvewvie");
     await db.collection("users").createIndex({ email: 1 }, { unique: true });
-    await db.collection("rsvps").createIndex({ eventId: 1 });
+    await db.collection("rsvps").createIndex({ event: 1 });
+    await db.collection("photos").createIndex({ event: 1 });
     await db.collection("events").createIndex({ owner: 1 });
     const categories = (seed as { categories?: Document[] }).categories ?? [];
     if (categories.length && !(await db.collection("categories").countDocuments({}, { limit: 1 }))) {
@@ -42,13 +43,14 @@ function query(filter: object = {}): Document {
   return q;
 }
 
-function repo<K extends CollectionName>(name: K): Repo<Collections[K]> {
+function repo<K extends CollectionName>(name: K, projection?: Document): Repo<Collections[K]> {
   type T = Collections[K];
   const col = async () => (await connect()).collection<Document>(name);
   return {
     async find(filter, opts) {
-      let cur = (await col()).find(query(filter));
+      let cur = (await col()).find(query(filter), { projection: opts?.only ? { [opts.only]: 1 } : projection });
       if (opts?.sort) cur = cur.sort(opts.sort as Document);
+      if (opts?.skip) cur = cur.skip(opts.skip);
       if (opts?.limit) cur = cur.limit(opts.limit);
       return (await cur.toArray()) as unknown as T[];
     },
@@ -56,13 +58,15 @@ function repo<K extends CollectionName>(name: K): Repo<Collections[K]> {
       return (await (await col()).findOne(query(filter))) as T | null;
     },
     async findById(id) {
-      return (await (await col()).findOne({ _id: id as never })) as T | null;
+      return (await (await col()).findOne({ _id: id as never }, { projection })) as T | null;
     },
     async count(filter) {
       return (await col()).countDocuments(query(filter));
     },
     async insert(doc) {
       const full = { ...doc, _id: doc._id ?? newId(), createdAt: doc.createdAt ?? new Date().toISOString() };
+      // The driver would store an undefined field as null; the JSON store leaves it out.
+      for (const k of Object.keys(full) as (keyof typeof full)[]) if (full[k] === undefined) delete full[k];
       await (await col()).insertOne(full as Document);
       return full as T;
     },
@@ -97,6 +101,11 @@ export function mongoStore(): Store {
 /** Uploaded photos when there's no Cloudinary: { _id: file name, type, size, data, createdAt }. */
 export async function mongoFiles() {
   return (await connect()).collection<{ _id: string; type: string; size: number; data: Buffer; createdAt: string }>("files");
+}
+
+/** The same collection for the admin panel, without the photo bytes. */
+export function filesRepo() {
+  return repo("files" as "photos", { data: 0 });
 }
 
 /** True for MongoDB's duplicate-key error (e.g. an email that is already registered). */

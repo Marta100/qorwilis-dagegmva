@@ -1,12 +1,20 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getUser } from "./dataService";
 import { SESSION_COOKIE, SESSION_MAX_AGE, signSession, verifySession, type Session, type SessionRole } from "./jwt";
 
-export async function getSession(): Promise<Session | null> {
-  const store = await cookies();
-  return verifySession(store.get(SESSION_COOKIE)?.value);
-}
+/**
+ * The signed-in user, once per request. Role and name come from the stored account, not the cookie: a role changed or an account
+ * deleted in the admin panel counts at once. "admin" is the account from the environment variables.
+ */
+export const getSession = cache(async (): Promise<Session | null> => {
+  const s = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
+  if (!s || s.userId === "admin") return s;
+  const user = await getUser(s.userId);
+  return user && { userId: user._id, role: user.role, name: user.name };
+});
 
 export async function setSessionCookie(session: Session) {
   const token = await signSession(session);

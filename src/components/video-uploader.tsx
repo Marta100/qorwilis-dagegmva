@@ -35,7 +35,12 @@ export function VideoUploader({ onUploaded, label, disabled }: { onUploaded: (ur
     if (!(VIDEO_TYPES as readonly string[]).includes(file.type)) return setError(e.videoType);
     if (file.size > MAX_VIDEO_MB * 1024 * 1024) return setError(e.videoTooBig);
     setProgress(0);
-    const ticket = (await fetch("/api/upload/video").then((r) => (r.ok ? r.json() : null)).catch(() => null)) as
+    const res = await fetch("/api/upload/video").catch(() => null);
+    if (res?.status === 429) {
+      setProgress(null);
+      return setError(t.upload.errors.tooMany);
+    }
+    const ticket = (res?.ok ? await res.json().catch(() => null) : null) as
       | { direct: { url: string; fields: Record<string, string> } | null }
       | null;
     const body = new FormData();

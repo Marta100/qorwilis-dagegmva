@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { saveImage, UploadError } from "@/lib/upload";
+import { rateLimited, UPLOAD_BLOCK_MS } from "@/lib/rate-limit";
+import { readPhoto, saveImage, UploadError } from "@/lib/upload";
 
 // Signed-in hosts and vendors upload cover / gallery photos here.
 export async function POST(request: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const form = await request.formData().catch(() => null);
-  const file = form?.get("file");
-  if (!(file instanceof File)) return NextResponse.json({ error: "type" }, { status: 400 });
+  if (await rateLimited("upload", s.userId))
+    return NextResponse.json({ error: "tooMany" }, { status: 429, headers: { "retry-after": String(UPLOAD_BLOCK_MS / 1000) } });
   try {
+    const { file } = await readPhoto(request);
     const url = await saveImage(file, s.role === "vendor" ? "vendors" : "events");
     return NextResponse.json({ url });
   } catch (e) {
