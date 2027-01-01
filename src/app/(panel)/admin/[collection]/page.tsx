@@ -4,6 +4,7 @@ import { Eye, Pencil, Plus, Search } from "lucide-react";
 import { DeleteRecord } from "@/components/admin-form";
 import { AdminValue } from "@/components/admin-value";
 import { FilterPanel } from "@/components/filter-panel";
+import { DateInput } from "@/components/date-input";
 import { FormField } from "@/components/form-field";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -51,7 +52,7 @@ export default async function AdminTable({ params, searchParams }: PageProps<"/a
               const label = fieldLabel(t, f.key);
               if (isDateField(f))
                 return (["From", "To"] as const).map((side) => (
-                  <FormField key={f.key + side} label={fmt(side === "From" ? a.from : a.to, { field: label })}><Input type="date" name={f.key + side} defaultValue={get(f.key + side)} /></FormField>
+                  <FormField key={f.key + side} label={fmt(side === "From" ? a.from : a.to, { field: label })}><DateInput name={f.key + side} aria-label={fmt(side === "From" ? a.from : a.to, { field: label })} defaultValue={get(f.key + side)} /></FormField>
                 ));
               const options = f.kind === "bool" ? [{ value: "yes", label: a.yes }, { value: "no", label: a.no }] : formSpec(t, locale, name, refs, { ...f, refRole: undefined }).options;
               return (
@@ -82,7 +83,7 @@ export default async function AdminTable({ params, searchParams }: PageProps<"/a
             <TableHeader className="bg-muted/60">
               <TableRow>
                 {columns.map((f) => <TableHead key={f.key}>{fieldLabel(t, f.key)}</TableHead>)}
-                <TableHead className="text-right">{a.actions}</TableHead>
+                <TableHead className="sticky right-0 bg-muted text-right">{a.actions}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -91,7 +92,8 @@ export default async function AdminTable({ params, searchParams }: PageProps<"/a
                 return (
                   <TableRow key={d._id}>
                     {columns.map((f) => <TableCell key={f.key}><AdminValue f={f} doc={d} ctx={ctx} short /></TableCell>)}
-                    <TableCell>
+                    {/* Stays in view while a wide table scrolls. */}
+                    <TableCell className="sticky right-0 bg-card">
                       <div className="flex justify-end gap-1">
                         <Link href={`/admin/${name}/${d._id}`} aria-label={`${a.view}: ${title}`} title={a.view} className={icon}><Eye aria-hidden className="size-5" /></Link>
                         {!viewOnly && <Link href={`/admin/${name}/${d._id}/edit`} aria-label={`${t.common.edit}: ${title}`} title={t.common.edit} className={icon}><Pencil aria-hidden className="size-5" /></Link>}

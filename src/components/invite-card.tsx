@@ -33,10 +33,10 @@ export function InviteCard({ e, t, locale, guest, closed }: { e: InviteCardEvent
         <div className="p-3">
           <div className="tpl-frame @container rounded-[1.5rem] px-5 py-10 @min-[616px]/invite:px-10 @min-[616px]/invite:py-14 text-center">
             {guest && <p className={cn("mb-2 text-lg", wedding && "wedding-greeting text-xl")}>{fmt(t.invite.dear, { name: guest })}</p>}
-            <p className={cn("text-sm tpl-accent", wedding && "wedding-greeting text-base")}>{t.eventTypes[e.type]} · {t.invite.invited}</p>
+            <p className={cn("tpl-kicker text-sm tpl-accent", wedding && "wedding-greeting text-base")}>{t.eventTypes[e.type]} · {t.invite.invited}</p>
             {/* At a wedding the couple's names lead and the title only repeats them; other events lead with the title. */}
-            {/* Non-wedding titles scale with the card width (cqi) so a long word like „საახალწლო" fits whole: wraps only between words. */}
-            <h1 className={cn("tpl-heading mt-4 text-balance leading-tight", wedding ? "wedding-names text-5xl @min-[616px]/invite:text-6xl" : "text-[clamp(1.375rem,10cqi,3rem)] break-normal hyphens-none")}>{wedding && e.hosts ? <WeddingNames text={e.hosts} /> : e.title}</h1>
+            {/* Names and titles scale with the card width (cqi) so a long word like „საახალწლო" fits whole: wraps only between words. */}
+            <h1 className={cn("tpl-heading mt-4 text-balance leading-tight", wedding ? "wedding-names text-[clamp(1.5rem,17cqi,3.75rem)] leading-none" : "text-[clamp(1.125rem,9.5cqi,3rem)] break-normal hyphens-none")}>{wedding && e.hosts ? <WeddingNames text={e.hosts} /> : e.title}</h1>
             {!wedding && e.hosts && <p className="mt-2 text-lg opacity-80">{e.hosts}</p>}
             <Ornament template={e.template} className="my-6" />
             <div className="grid gap-6 text-lg @min-[616px]/invite:grid-cols-2">
@@ -52,7 +52,7 @@ export function InviteCard({ e, t, locale, guest, closed }: { e: InviteCardEvent
               </div>
             </div>
             {!closed && (
-              <a href="#rsvp" className={buttonVariants({ size: "lg", className: "mt-8 w-full max-w-sm shadow-md" })}>
+              <a href="#rsvp" className={buttonVariants({ size: "lg", className: "mt-8 w-full max-w-sm px-4 text-[clamp(0.8rem,8cqi,1.125rem)] shadow-md" })}>
                 {t.invite.rsvpCta}
               </a>
             )}

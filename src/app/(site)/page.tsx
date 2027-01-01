@@ -35,7 +35,7 @@ export default async function Home() {
         { title: h.f3Title, text: h.f3Text, demo: <p className="tabular-nums">16 × 120 ₾ + 3 × 60 ₾ = <b className="text-primary">2,100 ₾</b></p> },
         { title: h.f4Title, text: h.f4Text, demo: (
           <div aria-hidden className="flex gap-2">
-            {["wedding", "birthday", "engagement", "other"].map((p) => <Image key={p} src={`/photos/${p}.webp`} alt="" width={56} height={56} className="size-14 rounded-lg object-cover" />)}
+            {["wedding", "birthday", "christening", "other"].map((p) => <Image key={p} src={`/photos/${p}.webp`} alt="" width={56} height={56} className="size-14 rounded-lg object-cover" />)}
           </div>
         ) },
       ]} />

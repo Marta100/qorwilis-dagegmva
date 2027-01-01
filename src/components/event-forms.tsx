@@ -2,9 +2,9 @@
 import { Banknote, ImagePlus, PiggyBank, Plus, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { createEventAction, deleteEventAction, saveEventDetails } from "@/app/actions/events";
-import { BANKS, EVENT_ICONS, EVENT_TYPES, type BankId, type EventType, type TemplateId } from "@/lib/config";
+import { BANKS, EVENT_ICONS, NEW_EVENT_TYPES, type BankId, type EventType, type TemplateId } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
-import { DEFAULT_COVER_CROP, formatEventDate, normTime } from "@/lib/event-utils";
+import { DEFAULT_COVER_CROP, normTime } from "@/lib/event-utils";
 import { COLOR_KEYS, type InviteColors } from "@/lib/theme";
 import type { CoverCrop, TimelineItem } from "@/lib/data/types";
 import { useToast } from "@/components/toast";
@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { DateInput } from "@/components/date-input";
 import { FormField } from "@/components/form-field";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -27,19 +28,6 @@ import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-
-/** Native date inputs follow the browser's locale (06/12 can read as 6 December), so echo the date in words. */
-function DateInput({ defaultValue = "", className, name = "date", required = true, label }: { defaultValue?: string; className?: string; name?: string; required?: boolean; label?: string }) {
-  const { t, locale } = useI18n();
-  const [v, setV] = useState(defaultValue);
-  const words = v ? formatEventDate(`${v}T12:00:00+04:00`, locale).date : "";
-  return (
-    <span className="block space-y-1">
-      <Input name={name} type="date" required={required} value={v} onChange={(e) => setV(e.target.value)} aria-label={label ?? t.event.date} className={className} />
-      {words && <span className="block text-sm capitalize text-muted-foreground">{words}</span>}
-    </span>
-  );
-}
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, "0"));
@@ -95,13 +83,13 @@ export function CreateEventForm() {
       <Input type="hidden" name="type" value={type} />
       {/* An empty value means the chosen type was pressed again: keep it. */}
       <ToggleGroup variant="outline" value={[type]} onValueChange={([v]) => v && setType(v as EventType)} aria-label={t.event.type} className="w-full flex-wrap">
-        {EVENT_TYPES.map((x) => <ToggleGroupItem key={x} value={x} className="max-sm:px-4">{EVENT_ICONS[x]} {t.eventTypes[x]}</ToggleGroupItem>)}
+        {NEW_EVENT_TYPES.map((x) => <ToggleGroupItem key={x} value={x} className="max-sm:px-4">{EVENT_ICONS[x]} {t.eventTypes[x]}</ToggleGroupItem>)}
       </ToggleGroup>
       <FormField label={t.event.title}><Input name="title" required placeholder={t.event.titlePlaceholder[type]} className="bg-card" /></FormField>
       <FormField label={t.event.hosts}><Input name="hosts" placeholder={t.event.hostsPlaceholder[type]} className="bg-card" /></FormField>
       {/* Stacked on phones so the time selects are never squeezed by the date field. */}
       <div className="grid gap-5 sm:grid-cols-2">
-        <FormField label={t.event.date}><DateInput className="bg-card" /></FormField>
+        <FormField label={t.event.date}><DateInput name="date" required aria-label={t.event.date} className="bg-card" /></FormField>
         <FormField label={t.event.time}><TimeInput defaultValue="18:00" className="bg-card" /></FormField>
       </div>
       <FormField label={t.event.locationName}><Input name="locationName" placeholder={t.event.locationPlaceholder[type]} className="bg-card" /></FormField>
@@ -231,12 +219,12 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
         <div className="grid gap-6 sm:grid-cols-2">
           <FormField label={e.title}><Input name="title" defaultValue={initial.title} required maxLength={120} /></FormField>
           <FormField label={e.hosts}><Input name="hosts" defaultValue={initial.hosts} placeholder={e.hostsPlaceholder[type]} maxLength={120} /></FormField>
-          <FormField label={e.date}><DateInput defaultValue={initial.date} /></FormField>
+          <FormField label={e.date}><DateInput name="date" required aria-label={e.date} defaultValue={initial.date} /></FormField>
           <FormField label={e.time}><TimeInput defaultValue={initial.time} /></FormField>
           <FormField label={e.locationName}><Input name="locationName" defaultValue={initial.locationName} placeholder={e.locationPlaceholder[type]} maxLength={160} /></FormField>
           <FormField label={e.address}><Input name="address" defaultValue={initial.address} maxLength={200} /></FormField>
           <FormField label={e.mapUrl} className="sm:col-span-2"><Input name="mapUrl" defaultValue={initial.mapUrl} placeholder="https://maps.app.goo.gl/…" /></FormField>
-          <FormField label={e.deadline}><DateInput name="rsvpDeadline" required={false} label={e.deadline} defaultValue={initial.rsvpDeadline} /></FormField>
+          <FormField label={e.deadline}><DateInput name="rsvpDeadline" aria-label={e.deadline} defaultValue={initial.rsvpDeadline} /></FormField>
         </div>
         <FormField label={type === "wedding" ? e.messageWedding : e.message}><Textarea name="message" defaultValue={initial.message} placeholder={e.messagePlaceholder} rows={4} maxLength={1500} /></FormField>
         {type === "wedding" && (

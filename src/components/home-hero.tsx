@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Bird, Briefcase, Cake, CalendarDays, Gem, Headset, ListChecks, Mail, Sparkle, Users, Wallet } from "lucide-react";
+import { ArrowRight, Bird, Briefcase, Cake, CalendarDays, Headset, ListChecks, Mail, Sparkle, Users, Wallet } from "lucide-react";
 import type { Dict } from "@/lib/i18n";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -72,12 +72,11 @@ const TYPES = [
   ["wedding", Rings],
   ["christening", Bird],
   ["birthday", Cake],
-  ["engagement", Gem],
   ["corporate", Briefcase],
   ["other", Sparkle],
 ] as const;
 
-/** "What are you planning?": six arched photographs, each starts that kind of event. */
+/** "What are you planning?": five arched photographs, each starts that kind of event. */
 export function EventCards({ t, href }: { t: Dict; href: string }) {
   const h = t.home;
   return (
@@ -86,14 +85,14 @@ export function EventCards({ t, href }: { t: Dict; href: string }) {
         <h2 id="events-title" className="text-4xl font-normal leading-tight">{h.eventsTitle}</h2>
         <p className="text-lg text-muted-foreground">{h.eventsText}</p>
       </div>
-      <ul className="mt-9 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+      <ul className="mt-9 flex flex-wrap justify-center gap-x-4 gap-y-6">
         {TYPES.map(([type, Icon]) => (
-          <li key={type} className="scroll-rise">
+          <li key={type} className="scroll-rise w-[calc((100%-1rem)/2)] sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-4rem)/5)]">
             <Link
               href={href}
               className="on-dark group relative flex aspect-[230/300] flex-col justify-end overflow-hidden rounded-t-full bg-background px-3 pb-4 text-center text-foreground shadow-[0_10px_24px_rgb(40_30_15/0.16)] transition duration-300 ease-out hover:shadow-[0_18px_34px_rgb(40_30_15/0.26)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-gold motion-safe:hover:-translate-y-1.5"
             >
-              <Image src={`/photos/${type}.webp`} alt="" fill sizes="(min-width: 1024px) 210px, (min-width: 640px) 33vw, 50vw" className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105" />
+              <Image src={`/photos/${type}.webp`} alt="" fill sizes="(min-width: 1024px) 240px, (min-width: 640px) 33vw, 50vw" className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105" />
               <span aria-hidden className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0f261e] from-15% via-[#0f261e]/70 via-45% to-transparent" />
               <span className="relative flex min-h-24 flex-col items-center justify-end gap-1.5">
                 <Icon className="size-7 text-gold" strokeWidth={1.3} />

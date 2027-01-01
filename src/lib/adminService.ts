@@ -1,13 +1,15 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { cache } from "react";
 import bcrypt from "bcryptjs";
 import { ADMIN, AdminFieldError, buildFilter, getPath, nest, parseForm, type AdminCollection } from "./admin-schema";
-import { pick, type Locale } from "./config";
+import { PLAN_IDS, pick, type Locale } from "./config";
 import { filesRepo } from "./data/mongo";
 import { getStore, storageMode } from "./data/store";
+import { escapeRegex } from "./data/util";
 import type { CategoryDoc, EventDoc, Repo, ReviewDoc, UserDoc, VendorDoc } from "./data/types";
-import { createEvent, deleteEvent, findUserByEmail, recomputeRating, unusedImages } from "./dataService";
-import { toInputs, youtubeId } from "./event-utils";
+import { createEvent, deleteEvent, findUserByEmail, listCategories, listFeaturedRequests, listVendorsByStatus, recomputeRating, unusedImages } from "./dataService";
+import { buildMonths, toInputs, youtubeId } from "./event-utils";
 import { IBAN_RE, normalizeIban } from "./validation";
 import { normFacebook, normInstagram, normWebsite } from "./vendor-links";
 
@@ -81,6 +83,61 @@ export async function collectionStats(name: AdminCollection) {
   for (const ms of added) { const day = days.find((d) => d.date === dayOf(ms)); if (day) day.n++; }
   const week = added.filter((ms) => ms >= now - 7 * DAY).length;
   return { name, total, week, days, newest: newest[0]?.createdAt as string | undefined, group, groups };
+}
+
+/** What waits for the admin's decision: new businesses, VIP places and plans. Once per request: the bell and the dashboard both ask. */
+export const waiting = cache(async () => {
+  const [vendors, vip, plans] = await Promise.all([
+    listVendorsByStatus("pending"), listFeaturedRequests(),
+    db().events.find({ "planRequest.plan": { $in: PLAN_IDS } } as object, { sort: { createdAt: -1 } }),
+  ]);
+  return [
+    ...vendors.map((v) => ({ kind: "vendor" as const, id: v._id, title: v.name })),
+    ...vip.map((v) => ({ kind: "vip" as const, id: v._id, title: v.name })),
+    ...plans.map((e) => ({ kind: "plan" as const, id: e._id, title: e.title })),
+  ];
+});
+
+/** How many times each value appears, most first. */
+function tally(values: string[]) {
+  const n = new Map<string, number>();
+  for (const v of values) n.set(v, (n.get(v) ?? 0) + 1);
+  return [...n].sort((x, y) => y[1] - x[1]);
+}
+
+/** The dashboard's lists: events with most replies, new events by month, newest records, businesses by category. */
+// shortcut: counts in memory, loading one field of every reply and business; use a database aggregation past ~100 000 records.
+export async function dashboardLists() {
+  const months = buildMonths(new Date(), 7);
+  const since = new Date(`${months[0]}-01T00:00:00+04:00`).toISOString();
+  const newest = { sort: { createdAt: -1 }, limit: 6 } as const;
+  const [replies, added, businesses, categories, users, events, rsvps, vendors] = await Promise.all([
+    db().rsvps.find({}, { only: "event" }), db().events.find({ createdAt: { $gte: since } }, { only: "createdAt" }), db().vendors.find({}, { only: "category" }), listCategories(),
+    db().users.find({}, newest), db().events.find({}, newest), db().rsvps.find({}, newest), db().vendors.find({}, newest),
+  ]);
+  const top = tally(replies.map((r) => r.event)).slice(0, 5);
+  const named = await db().events.find({ _id: { $in: top.map(([id]) => id) } });
+  const perMonth = new Map(tally(added.map((e) => toInputs(e.createdAt).date.slice(0, 7))));
+  const row = (name: "users" | "events" | "rsvps" | "vendors") => (d: { _id: string; createdAt: string; name?: string; title?: string }) => ({ name, id: d._id, title: d.title ?? d.name ?? "", createdAt: d.createdAt });
+  return {
+    top: top.flatMap(([id, n]) => named.filter((e) => e._id === id).map((e) => ({ id, title: e.title, n }))),
+    months: months.map((month) => ({ month, n: perMonth.get(month) ?? 0 })),
+    latest: [...users.map(row("users")), ...events.map(row("events")), ...rsvps.map(row("rsvps")), ...vendors.map(row("vendors"))].sort((x, y) => y.createdAt.localeCompare(x.createdAt)).slice(0, 6),
+    categories: tally(businesses.map((v) => v.category)).map(([slug, n]) => ({ slug, n, name: categories.find((c) => c.slug === slug)?.name })),
+  };
+}
+
+/** Up to 10 records per collection whose name, title or e-mail contains the text. */
+export async function searchRecords(text: string) {
+  const places = [["users", "name", "email"], ["users", "email", "email"], ["events", "title", "hosts"], ["events", "hosts", "hosts"], ["rsvps", "name", "note"], ["vendors", "name", "city"]] as const;
+  const groups = new Map<"users" | "events" | "rsvps" | "vendors", Map<string, { id: string; title: string; note: string }>>();
+  if (text) await Promise.all(places.map(async ([name, key, note]) => {
+    const group = groups.get(name) ?? new Map();
+    groups.set(name, group);
+    for (const d of await repo(name).find({ [key]: { $regex: escapeRegex(text) } }, { sort: { createdAt: -1 }, limit: 10 }))
+      group.set(d._id, { id: d._id, title: String(d.title ?? d.name), note: String(d[note] ?? "") });
+  }));
+  return [...groups].map(([name, found]) => ({ name, found: [...found.values()].slice(0, 10) }));
 }
 
 const drop = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));

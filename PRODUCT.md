@@ -9,7 +9,7 @@ Inferred from MVP_SPEC.md and the code on 2026-12-26; not yet confirmed line by 
 web
 
 ## Users
-Hosts in Georgia planning a wedding, christening, birthday, engagement, corporate party or other celebration. Secondary: local event businesses that list their services, and guests who answer an invitation on their phone.
+Hosts in Georgia planning a wedding, christening, birthday, corporate party or other celebration. Secondary: local event businesses that list their services, and guests who answer an invitation on their phone.
 
 ## Product Purpose
 One place to plan an event: a digital invitation, guest answers, budget, checklist and local services. Success is a host creating an event and sharing its link.

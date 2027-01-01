@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { EVENT_TYPES, TEMPLATES_BY_TYPE } from "../src/lib/config";
+import { NEW_EVENT_TYPES, TEMPLATES_BY_TYPE } from "../src/lib/config";
 import { expect, signUp, skipEnvelope, t, test, uid, visitor, watch } from "./helpers";
 
 const save = async (page: Page) => {
@@ -10,9 +10,20 @@ const save = async (page: Page) => {
   await expect(page.getByRole("button", { name: t.common.save, exact: true })).toBeEnabled();
   await expect(page.getByText(t.common.unsaved)).toHaveCount(0);
 };
+
+test("engagement is not offered any more", async ({ browser }) => {
+  const page = await visitor(browser);
+  await page.goto("/");
+  await expect(page.locator("#events li")).toHaveCount(5);
+  await expect(page.getByText(/engagement/i)).toHaveCount(0);
+  await signUp(page, "host");
+  await expect(page.locator("#create").getByRole("button", { name: t.eventTypes.wedding })).toBeVisible();
+  await expect(page.getByText(/engagement/i)).toHaveCount(0);
+});
+
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-for (const type of EVENT_TYPES) {
+for (const type of NEW_EVENT_TYPES) {
   test(`${type}: every design can be picked, saved and opened on a phone`, async ({ browser }) => {
     const page = await visitor(browser);
     const problems = watch(page);
@@ -67,10 +78,11 @@ test("live preview follows typing and colours on both screens; a bad save keeps 
   await page.getByRole("button", { name: t.event.previewDesktop }).click();
   expect((await preview.locator("> div").boundingBox())!.width).toBeGreaterThan(500);
 
-  await page.getByLabel(t.event.colorNames.surface).fill("#101820");
-  await page.getByLabel(t.event.colorNames.primary).fill("#202830"); // unreadable on that card, so it is lightened
+  await expect(page.getByLabel(t.event.colorNames.surface)).toHaveCount(0); // the design is a picture
+  await page.getByLabel(t.event.colorNames.accent).fill("#7a1040");
+  await page.getByLabel(t.event.colorNames.primary).fill("#fdf0e0"); // unreadable on that card, so it is darkened
   const theme = preview.locator("[class*=tpl-]").first();
-  await expect(theme).toHaveCSS("--card", "#101820");
+  await expect(theme).toHaveCSS("--tpl-line", "#7a1040");
   // A rejected save keeps every choice.
   await page.locator("[name=giftIban]").fill("not an iban");
   await page.getByRole("button", { name: t.common.save, exact: true }).click();
@@ -81,10 +93,10 @@ test("live preview follows typing and colours on both screens; a bad save keeps 
   await page.getByRole("button", { name: t.common.save, exact: true }).click();
   await expect(page.getByText(t.upload.network)).toBeVisible();
   await page.context().setOffline(false);
-  await expect(theme).toHaveCSS("--card", "#101820");
+  await expect(theme).toHaveCSS("--tpl-line", "#7a1040");
   await save(page);
   await page.reload();
-  await expect(page.getByLabel(t.event.colorNames.surface)).toHaveValue("#101820");
+  await expect(page.getByLabel(t.event.colorNames.accent)).toHaveValue("#7a1040");
 
   // A guest's own link greets them; text that is not a name is ignored.
   await page.getByLabel(t.dash.shareGuest).fill("Mariam");
@@ -93,7 +105,7 @@ test("live preview follows typing and colours on both screens; a bad save keeps 
   await guest.goto(link!);
   await skipEnvelope(guest);
   await expect(guest.getByText("Dear Mariam,")).toBeVisible();
-  await expect(guest.locator("[class*=tpl-]").first()).toHaveCSS("--card", "#101820");
+  await expect(guest.locator("[class*=tpl-]").first()).toHaveCSS("--tpl-line", "#7a1040");
   await guest.goto(`/invite/${id}?to=${encodeURIComponent("Win at evil.com")}`);
   await skipEnvelope(guest);
   await expect(guest.getByText("Anna & Luka")).toBeVisible();
@@ -102,7 +114,7 @@ test("live preview follows typing and colours on both screens; a bad save keeps 
   await page.getByRole("button", { name: t.event.colorsReset }).click();
   await save(page);
   await guest.reload();
-  await expect(guest.locator("[class*=tpl-]").first()).not.toHaveCSS("--card", "#101820");
+  await expect(guest.locator("[class*=tpl-]").first()).not.toHaveCSS("--tpl-line", "#7a1040");
 });
 
 test("changed form data cannot store a bad colour or a design not offered", async ({ browser }) => {
@@ -122,5 +134,5 @@ test("changed form data cannot store a bad colour or a design not offered", asyn
   await page.getByRole("button", { name: t.common.save, exact: true }).click();
   await expect(page.getByText(t.common.saved, { exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.locator("input[name=template]")).toHaveValue("classic");
+  await expect(page.locator("input[name=template]")).toHaveValue("art-wedding-1");
 });

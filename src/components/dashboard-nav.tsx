@@ -45,10 +45,10 @@ const TAB_ICONS = {
   dashboard: LayoutDashboard, requests: Inbox, events: CalendarDays, replies: MessageSquareText, categories: Tag, files: FileImage,
 };
 
-export type Tab = { href: string; label: string; icon: keyof typeof TAB_ICONS; pro?: boolean };
+export type Tab = { href: string; label: string; icon: keyof typeof TAB_ICONS; pro?: boolean; /** Shown behind the name when above 0. */ count?: number };
 
-/** Every tab is top-level: one swipeable row on phones (no popover to clip), wrapped rows from md up. */
-export function TabNav({ tabs, label }: { tabs: Tab[]; label?: string }) {
+/** Every tab is top-level: one swipeable row on phones (no popover to clip), wrapped rows from md up. `vertical`: a side menu. */
+export function TabNav({ tabs, label, vertical }: { tabs: Tab[]; label?: string; vertical?: boolean }) {
   const { t } = useI18n();
   const path = usePathname();
   const isActive = (tab: Tab, i: number) => (i === 0 ? path === tab.href : path.startsWith(tab.href));
@@ -59,7 +59,7 @@ export function TabNav({ tabs, label }: { tabs: Tab[]; label?: string }) {
   }, [path]);
 
   return (
-    <nav aria-label={label ?? t.nav.dashboard} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 print:hidden">
+    <nav aria-label={label ?? t.nav.dashboard} className={vertical ? "flex flex-col gap-1" : "-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 print:hidden"}>
       {tabs.map((tab, i) => {
         const active = isActive(tab, i);
         const Icon = TAB_ICONS[tab.icon];
@@ -70,13 +70,14 @@ export function TabNav({ tabs, label }: { tabs: Tab[]; label?: string }) {
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              buttonVariants({ variant: active ? "default" : "ghost", className: "px-5" }),
-              !active && "bg-card hover:bg-champagne",
+              buttonVariants({ variant: active ? "default" : "ghost", className: vertical ? "w-full justify-start px-4 text-left" : "px-5" }),
+              !active && !vertical && "bg-card hover:bg-champagne",
             )}
           >
             <Icon aria-hidden />
             {tab.label}
             {tab.pro && <Badge variant="gold" className="min-h-6 px-2 py-0">PRO</Badge>}
+            {!!tab.count && <Badge variant="destructive" className="ml-auto min-h-6 bg-destructive px-2 py-0 text-destructive-foreground">{tab.count}</Badge>}
           </Link>
         );
       })}

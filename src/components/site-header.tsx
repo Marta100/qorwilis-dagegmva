@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND, LOCALES } from "@/lib/config";
+import { BRAND, LOCALES, type Locale } from "@/lib/config";
 import { getSession } from "@/lib/auth";
 import { getUser } from "@/lib/dataService";
 import { fmt } from "@/lib/i18n";
@@ -28,6 +28,19 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
+export function LanguageSwitch({ locale, className }: { locale: Locale; className?: string }) {
+  return (
+    <form action={setLanguage} className={cn("flex items-center", className)}>
+      {LOCALES.map((l) => (
+        <Button key={l} name="lang" value={l} variant="ghost" size="sm" aria-pressed={l === locale}
+          className={cn("px-3 uppercase", l === locale ? "bg-champagne font-semibold text-primary" : "text-muted-foreground")}>
+          {l}
+        </Button>
+      ))}
+    </form>
+  );
+}
+
 export async function SiteHeader() {
   const [{ t, locale }, session] = await Promise.all([getI18n(), getSession()]);
   // Profile from the store (MongoDB in production); then the session's name, then the email's local part.
@@ -38,24 +51,13 @@ export async function SiteHeader() {
   const createHref = session?.role === "host" ? "/dashboard#create" : "/register";
   const menuLink = buttonVariants({ variant: "ghost", className: "w-full justify-start px-4 text-left" });
 
-  const languageSwitch = (className: string) => (
-    <form action={setLanguage} className={cn("flex items-center", className)}>
-      {LOCALES.map((l) => (
-        <Button key={l} name="lang" value={l} variant="ghost" size="sm" aria-pressed={l === locale}
-          className={cn("px-3 uppercase", l === locale ? "bg-champagne font-semibold text-primary" : "text-muted-foreground")}>
-          {l}
-        </Button>
-      ))}
-    </form>
-  );
-
   return (
     <header className="on-dark sticky top-0 z-40 bg-background text-foreground print:hidden">
       <div className="mx-auto flex h-20 max-w-[1408px] items-center gap-2 px-4 sm:px-6 md:gap-3">
         <Logo />
         <HeaderNav createHref={createHref} />
         <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
-          {languageSwitch("hidden md:flex")}
+          <LanguageSwitch locale={locale} className="max-md:hidden" />
           {/* min-w-0 + shrink: truncates instead of pushing the buttons. */}
           {session && greetName ? (
             <AccountMenu
@@ -93,7 +95,7 @@ export async function SiteHeader() {
               <BusinessButton variant="ghost" className="w-full justify-start px-4 text-left">{t.nav.business}</BusinessButton>
               <Link href="#contact" className={menuLink}>{t.nav.contact}</Link>
             </nav>
-            <div className="border-t pt-4">{languageSwitch("gap-2")}</div>
+            <div className="border-t pt-4"><LanguageSwitch locale={locale} className="gap-2" /></div>
             {session && (
               <form action={logout}>
                 <Button variant="outline" className="w-full">{t.nav.logout}</Button>

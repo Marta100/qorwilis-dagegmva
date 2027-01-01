@@ -15,7 +15,7 @@ import type {
   UserDoc,
   VendorDoc,
 } from "./data/types";
-import { PHOTO_DAYS, type AgeGroup, type EventType, type GuestStatus, type Locale, type PlanId } from "./config";
+import { PHOTO_DAYS, TEMPLATES_BY_TYPE, type AgeGroup, type EventType, type GuestStatus, type Locale, type PlanId } from "./config";
 import { defaultBudget, defaultChecklist } from "./defaults";
 import { imageId } from "./upload";
 
@@ -226,7 +226,7 @@ export function createEvent(ownerId: string, input: NewEventInput, locale: Local
     ...input,
     owner: ownerId,
     timeline: [],
-    template: input.type === "birthday" ? "kids" : input.type === "wedding" ? "georgian" : "classic",
+    template: TEMPLATES_BY_TYPE[input.type][0],
     // Corporate parties rarely collect gifts: the fund starts switched off.
     gift: { enabled: input.type !== "corporate", bank: "tbc", iban: "", holder: "" },
     package: { basePrice: 0, includedAdults: 0, includedKids: 0, extraAdult: 0, extraKid: 0, babiesFree: true },

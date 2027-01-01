@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AGE_GROUPS, BANKS, CITIES, EVENT_TYPES, GUEST_STATUSES, PLAN_IDS, TEMPLATES } from "./config";
+import { AGE_GROUPS, BANKS, CITIES, GUEST_STATUSES, NEW_EVENT_TYPES, PLAN_IDS, TEMPLATES } from "./config";
 import type { CollectionName } from "./data/types";
 import { escapeRegex, isId, newId } from "./data/util";
 import { normTime, toInputs } from "./event-utils";
@@ -65,7 +65,7 @@ export const ADMIN: Record<AdminCollection, { fields: AdminField[]; /** Counted 
     fields: [
       { key: "title", kind: "text", required: true, max: 120, table: true, filter: true },
       { key: "owner", kind: "ref", ref: "users", refRole: "host", required: true, table: true, filter: true },
-      { key: "type", kind: "select", options: EVENT_TYPES, required: true, createOnly: true, table: true, filter: true },
+      { key: "type", kind: "select", options: NEW_EVENT_TYPES, required: true, createOnly: true, table: true, filter: true },
       { key: "plan", start: "free", kind: "select", options: PLAN_IDS, required: true, table: true, filter: true },
       { key: "date", kind: "datetime", required: true, table: true, filter: true },
       { key: "rsvpDeadline", kind: "datetime" },

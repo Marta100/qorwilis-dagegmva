@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import type { TemplateId } from "@/lib/config";
 
-/** The divider under the invitation heading: one drawn motif per template, in the template's accent color. */
+/** The divider under the invitation heading: one drawn motif per template (picture designs share the classic one), in the template's accent color. */
 export function Ornament({ template, className }: { template: TemplateId; className?: string }) {
-  const motif = {
+  const motifs: Partial<Record<TemplateId, ReactNode>> = {
     // Fleuron between two rules.
     classic: <path d="M20 12c0-4 3-7 6-7-1 3-1 5 1 7-2 2-2 4-1 7-3 0-6-3-6-7Zm-2 0c0-4-3-7-6-7 1 3 1 5-1 7 2 2 2 4 1 7 3 0 6-3 6-7Z" fill="currentColor" />,
     // Grape cluster with a vine leaf: the supra table.
@@ -63,7 +64,8 @@ export function Ornament({ template, className }: { template: TemplateId; classN
         <path d="M13 17q-2-6 3-9 3 5-3 9ZM22 14q-2-6 3-9 3 5-3 9ZM17 17q5 5 9 1-4-4-9-1ZM26 12q5 4 8 0-4-3-8 0Z" fill="currentColor" />
       </g>
     ),
-  }[template];
+  };
+  const motif = motifs[template] ?? motifs.classic;
   return (
     <div aria-hidden className={`flex items-center justify-center gap-3 tpl-line ${className ?? ""}`}>
       <span className="h-px w-10 bg-current opacity-50" />

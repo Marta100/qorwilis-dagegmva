@@ -43,6 +43,8 @@ export const LISTING = {
 // ---------- Events ----------
 export const EVENT_TYPES = ["wedding", "birthday", "christening", "engagement", "corporate", "other"] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
+/** What a new event can be. Engagements are no longer offered (family only, no guests to invite); ones made before keep working. */
+export const NEW_EVENT_TYPES = EVENT_TYPES.filter((t) => t !== "engagement");
 export const EVENT_ICONS: Record<EventType, string> = {
   wedding: "💍",
   birthday: "🎂",
@@ -52,17 +54,27 @@ export const EVENT_ICONS: Record<EventType, string> = {
   other: "🎉",
 };
 
-/** Invitation designs. A new one needs: colours in theme.ts, a .tpl-* block in globals.css, a motif in ornament.tsx, a name in both languages. */
-export const TEMPLATES = ["classic", "georgian", "floral", "kids", "minimal", "royal", "burgundy", "modern", "pastel", "noir", "sky", "seasonal"] as const;
+/** Designs drawn as one picture each (public/designs), six per event type. A new one needs: a picture, a row in theme.ts, a name in both languages. */
+export const ART_TEMPLATES = [
+  "art-wedding-1", "art-wedding-2", "art-wedding-3", "art-wedding-4", "art-wedding-5", "art-wedding-6",
+  "art-christening-1", "art-christening-2", "art-christening-3", "art-christening-4", "art-christening-5", "art-christening-6",
+  "art-birthday-1", "art-birthday-2", "art-birthday-3", "art-birthday-4", "art-birthday-5", "art-birthday-6",
+  "art-corporate-1", "art-corporate-2", "art-corporate-3", "art-corporate-4", "art-corporate-5", "art-corporate-6",
+  "art-other-1", "art-other-2", "art-other-3", "art-other-4", "art-other-5", "art-other-6",
+] as const;
+export type ArtTemplateId = (typeof ART_TEMPLATES)[number];
+/** Every design an event may have. The ones not starting with "art-" are older: no longer offered, kept for events that use them. */
+export const TEMPLATES = [...ART_TEMPLATES, "classic", "georgian", "floral", "kids", "minimal", "royal", "burgundy", "modern", "pastel", "noir", "sky", "seasonal"] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
-/** The designs offered for each event type, in the order shown. "classic" must be in every list: it is the fallback. */
-export const TEMPLATES_BY_TYPE: Record<EventType, TemplateId[]> = {
-  wedding: ["georgian", "classic", "floral", "minimal", "royal", "burgundy", "modern", "pastel"],
-  christening: ["sky", "pastel", "classic", "georgian", "floral", "minimal", "seasonal", "kids"],
-  birthday: ["kids", "pastel", "modern", "floral", "classic", "noir", "seasonal", "georgian"],
+const artOf = (type: EventType) => ART_TEMPLATES.filter((x) => x.startsWith(`art-${type}-`));
+/** The designs offered for each event type, in the order shown. The first is given to new events and is the fallback. */
+export const TEMPLATES_BY_TYPE: Record<EventType, readonly TemplateId[]> = {
+  wedding: artOf("wedding"),
+  christening: artOf("christening"),
+  birthday: artOf("birthday"),
   engagement: ["floral", "pastel", "burgundy", "classic", "minimal", "royal", "modern", "georgian"],
-  corporate: ["noir", "modern", "minimal", "classic", "burgundy", "royal", "georgian", "seasonal"],
-  other: ["seasonal", "modern", "classic", "minimal", "floral", "georgian", "kids", "noir"],
+  corporate: artOf("corporate"),
+  other: artOf("other"),
 };
 
 /** Every age group ever stored. Weddings use their own set (under 6 takes no seat); other events keep the original one. */

@@ -7,7 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useI18n } from "@/lib/i18n/client";
 
-const TYPES = ["wedding", "christening", "birthday", "engagement", "corporate", "other"] as const;
+const TYPES = ["wedding", "christening", "birthday", "corporate", "other"] as const;
 const item = "px-4 text-foreground hover:bg-transparent hover:text-primary";
 
 function NavMenu({ label, children }: { label: string; children: React.ReactNode }) {

@@ -41,6 +41,25 @@ export function normTime(s: string | undefined) {
   return h < 24 && min < 60 ? `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}` : "";
 }
 
+/** "2027-01-10" (or with "T18:00") → "10.01.2027" (or with " 18:00"). */
+export function showDay(value: string) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?$/.exec(value);
+  return m ? `${m[3]}.${m[2]}.${m[1]}${m[4] ? ` ${m[4]}` : ""}` : "";
+}
+
+/** The reverse, day always first: "10.01.2027", "10/1/2027" and "10012027" are 10 January. "" when it isn't a date. */
+export function parseDay(s: string, withTime = false) {
+  const m = /^(\d{1,2})[./\-\s]+(\d{1,2})[./\-\s]+(\d{4})(?:[,\s]+(\S+))?$/.exec(s.trim()) ?? /^(\d\d)(\d\d)(\d{4})(\d{4})?$/.exec(s.trim());
+  // A year like 0005 is a typing slip.
+  if (!m || Number(m[3]) < 2000 || !withTime !== !m[4]) return "";
+  const day = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  const d = new Date(`${day}T00:00:00Z`);
+  // new Date() turns 30 February into 2 March.
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== day) return "";
+  const time = normTime(m[4]);
+  return !withTime ? day : time && `${day}T${time}`;
+}
+
 export function daysUntil(iso: string, now: number) {
   return Math.ceil((new Date(iso).getTime() - now) / 86_400_000);
 }
@@ -83,3 +102,9 @@ export function stamp(iso: string | Date) {
 export const DEFAULT_COVER_CROP: CoverCrop = { x: 50, y: 30, scale: 1, rotate: 0 };
 
 export const realCover = (url?: string) => (url && !url.startsWith("/mock/event-") ? url : undefined);
+
+/** The last `count` months in Tbilisi as "2027-01", oldest first, this month included. */
+export function buildMonths(now: Date, count: number): string[] {
+  const [y, m] = toInputs(now.toISOString()).date.split("-").map(Number);
+  return Array.from({ length: count }, (_, i) => new Date(Date.UTC(y, m - count + i, 1)).toISOString().slice(0, 7));
+}

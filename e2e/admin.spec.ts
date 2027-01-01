@@ -157,21 +157,24 @@ for (const name of NAMES)
     expect(problems).toEqual([]);
   });
 
-test("dashboard: a card per collection, and its numbers open a filtered table", async ({ browser }) => {
+test("dashboard: every collection's number, charts, and links to a filtered table", async ({ browser }) => {
   const page = await admin(browser);
   const problems = watch(page);
+  const title = `Gala ${uid()}`;
+  const event = await newEvent(page, title);
+  for (let i = 0; i < 2; i++) await create(page, "rsvps", { name: `Guest ${uid()}`, event });
   await newUser(page, "vendor");
   await page.goto("/admin");
-  for (const name of NAMES) {
-    const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("link", { name: `${a.openTable}: ${a.collections[name]}`, exact: true }) });
-    await expect(card, name).toHaveCount(1);
-    await expect(card).toContainText(new RegExp(`${a.total}: \\d+`));
-    await expect(card).toContainText(/\+\d+ in the last 7 days/);
-  }
-  const users = page.locator("[data-slot=card]").filter({ hasText: a.perDay }).filter({ has: page.getByRole("link", { name: `${a.openTable}: ${a.collections.users}` }) });
-  await expect(users.locator("[data-slot=chart] .recharts-bar-rectangle path").first()).toBeVisible();
-  await users.locator("[data-slot=chart] .recharts-bar-rectangle path").last().hover();
-  await expect(users.locator(".recharts-tooltip-wrapper")).toContainText(/\d+/);
+  const main = page.getByRole("main");
+  for (const name of NAMES) await expect(main.getByRole("link", { name: `${a.openTable}: ${a.collections[name]}`, exact: true })).toContainText(/\d+/);
+  for (const name of ["users", "events", "rsvps", "vendors", "photos", "reviews"] as const) await expect(main.locator(`li > a[href="/admin/${name}"]`).filter({ hasText: /\+\d+ in the last 7 days/ })).toHaveCount(1);
+  const card = (heading: string) => main.locator("[data-slot=card]").filter({ has: page.locator("[data-slot=card-title]", { hasText: heading }) });
+  await expect(card(a.latest).getByRole("link")).toHaveCount(6);
+  await expect(card(a.perDay).locator(".recharts-area-curve").first()).toBeVisible();
+  await expect(card(a.byType).locator(".recharts-pie-sector").first()).toBeVisible();
+  await card(a.monthly).locator(".recharts-bar-rectangle path").last().hover();
+  await expect(card(a.monthly).locator(".recharts-tooltip-wrapper")).toContainText(/\d+/);
+  await expect(card(a.byType).getByRole("link", { name: new RegExp(`^${t.eventTypes.wedding}: \\d+$`) })).toHaveAttribute("href", "/admin/events?type=wedding");
   await expect(page.getByText(a.collections.files)).toHaveCount(0);
   // Georgian words are longer: they must fit a phone too.
   const phone = await page.context().newPage();
@@ -179,7 +182,7 @@ test("dashboard: a card per collection, and its numbers open a filtered table", 
   await phone.context().addCookies([{ name: "lang", value: "ka", url: "http://localhost:3100" }]);
   await phone.goto("/admin");
   await expect(phone.locator("html")).toHaveAttribute("lang", "ka");
-  await expect(phone.locator("[data-slot=chart] .recharts-bar-rectangle path").first()).toBeVisible();
+  await expect(phone.locator(".recharts-bar-rectangle path").first()).toBeVisible();
   expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await phone.close();
   await page.context().addCookies([{ name: "lang", value: "en", url: "http://localhost:3100" }]);
@@ -453,11 +456,51 @@ test("secrets of real accounts, events and replies never reach the page", async 
   }
 });
 
+test("side menu, search and the bell", async ({ browser }) => {
+  const page = await admin(browser);
+  const problems = watch(page);
+  const title = `Garden ${uid()}`;
+  const event = await newEvent(page, title);
+  const studio = `Studio ${uid()}`;
+  const vendor = await newVendor(page, studio);
+  await page.goto(`/admin/vendors/${vendor}/edit`);
+  await fill(page, { status: "pending" });
+  await saved(page, "vendors");
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/admin");
+  const menu = page.getByRole("navigation", { name: a.title });
+  await menu.getByRole("link", { name: a.collections.events, exact: true }).click();
+  await page.waitForURL("**/admin/events");
+  await expect(menu.getByRole("link", { name: a.collections.events, exact: true })).toHaveAttribute("aria-current", "page");
+
+  const box = page.getByRole("searchbox", { name: a.search });
+  await box.fill(title.toUpperCase());
+  await box.press("Enter");
+  await page.waitForURL("**/admin/search?q=*");
+  await expect(page.getByRole("main").getByRole("link", { name: title })).toHaveAttribute("href", `/admin/events/${event}`);
+  await box.fill(`nothing ${uid()}`);
+  await box.press("Enter");
+  await expect(page.getByText(a.none)).toBeVisible();
+
+  await page.getByRole("link", { name: new RegExp(`^${a.attention}: [1-9]`) }).click();
+  await page.waitForURL("**/admin/requests");
+  await expect(page.getByRole("link", { name: studio })).toBeVisible();
+
+  // A phone has the same menu behind a button.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.getByRole("button", { name: t.nav.menu }).click();
+  await page.getByRole("dialog").getByRole("link", { name: a.collections.users, exact: true }).click();
+  await page.waitForURL("**/admin/users");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
 test("only admins get in, by page or by request", async ({ browser }) => {
   const page = await admin(browser);
   const slug = `cat-${uid()}`;
   const id = await create(page, "categories", { "name.ka": slug, slug });
-  const paths = ["/admin", "/admin/requests", "/admin/users", "/admin/users/new", "/admin/categories", `/admin/categories/${id}`, `/admin/categories/${id}/edit`];
+  const paths = ["/admin", "/admin/requests", "/admin/search?q=cat", "/admin/users", "/admin/users/new", "/admin/categories", `/admin/categories/${id}`, `/admin/categories/${id}/edit`];
 
   // The delete request an admin's browser would send, caught before it leaves.
   let sent: { headers: Record<string, string>; data: string } | undefined;
@@ -497,7 +540,7 @@ test("no sideways scroll on a computer or a phone", async ({ browser }) => {
   await create(page, "rsvps", { name: `Guest ${uid()}`, event });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ["/admin", "/admin/requests", ...NAMES.flatMap((n) => [`/admin/${n}`, `/admin/${n}/new`]), `/admin/events/${event}`, `/admin/events/${event}/edit`]) {
+    for (const path of ["/admin", "/admin/requests", "/admin/search?q=long", ...NAMES.flatMap((n) => [`/admin/${n}`, `/admin/${n}/new`]), `/admin/events/${event}`, `/admin/events/${event}/edit`]) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} at ${width}px`).toBe(0);
     }

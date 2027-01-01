@@ -12,7 +12,7 @@ import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { TEMPLATES_BY_TYPE, type EventType, type TemplateId } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
-import { COLOR_KEYS, TEMPLATE_COLORS, themeStyle, type InviteColors } from "@/lib/theme";
+import { COLOR_KEYS, isArt, TEMPLATE_COLORS, themeStyle, type InviteColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 /** The designs offered for this event type, and the host's own colours over the chosen one. */
@@ -32,13 +32,13 @@ export function TemplatePicker({ type, saved, template, colors, onChange }: {
     <>
       <Field>
         <FieldTitle>{e.template}</FieldTitle>
-        <div role="group" aria-label={e.template} className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div role="group" aria-label={e.template} className="grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-3">
           {templates.map((x) => (
             // Another design starts with its own colours.
             <Button key={x} type="button" variant="ghost" onClick={() => x !== template && onChange(x, {})} aria-pressed={template === x}
               className={cn("flex-col items-stretch gap-0 overflow-hidden rounded-2xl border-2 p-0", template === x ? "border-primary" : "border-transparent hover:border-gold")}>
               <div className={`tpl-${x} p-3`} style={themeStyle(x)}>
-                <div className="tpl-frame tpl-mini flex h-36 flex-col items-center justify-center rounded-md bg-card/70">
+                <div className="tpl-frame tpl-mini @container flex h-36 flex-col items-center justify-center rounded-md bg-card/70">
                   <span className={cn("tpl-heading text-3xl leading-none", type === "wedding" && "wedding-names text-4xl")}>Aa</span>
                   <Ornament template={x} className="mt-2" />
                 </div>
@@ -51,7 +51,8 @@ export function TemplatePicker({ type, saved, template, colors, onChange }: {
       <Field>
         <FieldTitle>{e.colors}</FieldTitle>
         <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
-          {COLOR_KEYS.map((k) => (
+          {/* A picture design has no card colour to change. */}
+          {COLOR_KEYS.filter((k) => k !== "surface" || !isArt(template)).map((k) => (
             <FormField key={k} label={e.colorNames[k]}>
               <Input type="color" value={colors[k] ?? TEMPLATE_COLORS[template][k]} onChange={(ev) => onChange(template, { ...colors, [k]: ev.target.value })} className="cursor-pointer p-1.5" />
             </FormField>

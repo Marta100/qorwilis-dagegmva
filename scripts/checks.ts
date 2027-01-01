@@ -1,10 +1,11 @@
 // Run: npx tsx scripts/checks.ts — pins hand-built Georgian dates and the guest-name rules.
 import assert from "node:assert";
-import { formatEventDate, normTime } from "../src/lib/event-utils";
+import { existsSync } from "node:fs";
+import { buildMonths, formatEventDate, normTime, parseDay, showDay } from "../src/lib/event-utils";
 import { validateFullName, validateMemberName } from "../src/lib/validation";
 import { calcPackage, dropAnswered, flattenGuests, guestStats, overLimit } from "../src/lib/stats";
-import { ageGroupsFor, EVENT_TYPES, pkgUnder6, planFeatures, PLANS, TEMPLATES, TEMPLATES_BY_TYPE, TEST_UNLOCK_ALL_FEATURES } from "../src/lib/config";
-import { contrast, envelopeStyle, mix, TEMPLATE_COLORS, themeStyle } from "../src/lib/theme";
+import { ageGroupsFor, ART_TEMPLATES, EVENT_TYPES, pkgUnder6, planFeatures, PLANS, TEMPLATES, TEMPLATES_BY_TYPE, TEST_UNLOCK_ALL_FEATURES } from "../src/lib/config";
+import { ART_DESIGNS, contrast, envelopeStyle, isArt, mix, TEMPLATE_COLORS, themeStyle } from "../src/lib/theme";
 import { safeNext } from "../src/lib/jwt";
 import { ALBUM_LIMIT, hitLimit, UPLOAD_LIMIT } from "../src/lib/rate-limit";
 import { normFacebook, normInstagram, normWebsite } from "../src/lib/vendor-links";
@@ -15,6 +16,9 @@ assert.deepStrictEqual(formatEventDate("2026-12-31T22:30:00.000Z", "ka"), { date
 assert.strictEqual(formatEventDate("2027-06-12T11:00:00.000Z", "en").date, "Saturday, 12 June 2027");
 
 // Event time: typed or legacy forms become "HH:MM"; non-times become "".
+for (const [inp, out] of [["10.01.2027", "2027-01-10"], ["10/01/2027", "2027-01-10"], ["1-2-2027", "2027-02-01"], [" 10012027 ", "2027-01-10"], ["29.02.2028", "2028-02-29"], ["29.02.2027", ""], ["01.13.2027", ""], ["31.12.0005", ""], ["10.01.27", ""], ["10.01", ""], ["10.01.2027 18:00", ""], ["", ""]]) assert.equal(parseDay(inp), out, inp);
+for (const [inp, out] of [["10.01.2027 18:00", "2027-01-10T18:00"], ["100120271800", "2027-01-10T18:00"], ["10.1.2027, 9:30", "2027-01-10T09:30"], ["10.01.2027", ""], ["10.01.2027 25:00", ""]]) assert.equal(parseDay(inp, true), out, inp);
+assert.deepEqual(["2027-01-10", "2027-01-10T18:00", ""].map(showDay), ["10.01.2027", "10.01.2027 18:00", ""]);
 for (const [inp, out] of [["18:00", "18:00"], ["18.00", "18:00"], ["1800", "18:00"], ["930", "09:30"], ["9", "09:00"], [" 7:05 ", "07:05"], ["24:00", ""], ["18:60", ""], ["საღამოს", ""], ["", ""]]) assert.equal(normTime(inp), out, inp);
 
 assert.equal(validateFullName("გ. ბერიძე"), null); // initial with a dot
@@ -136,13 +140,22 @@ for (const bad of ["//evil.com", "/\\evil.com", "/\t/evil.com", "https://evil.co
   assert.equal(hitLimit("upload", 20, UPLOAD_LIMIT), true);
 }
 
-// Invitation designs: 6-8 per event type, each used somewhere, "classic" (the fallback) everywhere, none for children at a wedding.
+assert.deepEqual(buildMonths(new Date("2026-12-31T21:00:00Z"), 3), ["2026-11", "2026-12", "2027-01"]); // already January in Tbilisi
+
+// Invitation designs: six pictures for every event type on offer, each with its files.
 for (const type of EVENT_TYPES) {
   const list = TEMPLATES_BY_TYPE[type];
-  assert.ok(new Set(list).size === list.length && list.length >= 6 && list.length <= 8 && list.includes("classic"), type);
+  assert.ok(new Set(list).size === list.length && list.length >= 6, type);
+  if (type !== "engagement") assert.ok(list.length === 6 && list.every(isArt), type);
 }
-assert.ok(!TEMPLATES_BY_TYPE.wedding.includes("kids"));
-assert.ok(TEMPLATES.every((x) => EVENT_TYPES.some((type) => TEMPLATES_BY_TYPE[type].includes(x))));
+for (const x of ART_TEMPLATES) {
+  const { sides, paper } = ART_DESIGNS[x], v = themeStyle(x) as Record<string, string>;
+  for (const end of sides ? ["", "-sides"] : [""]) assert.ok(existsSync(`public/designs/${x.slice(4)}${end}.webp`), x);
+  // The text lies on the picture: full, at the faintest (75%) and as a label, also in the host's own colours.
+  for (const a of [v.color, mix(paper, v.color, 0.75), v["--tpl-accent"], (themeStyle(x, { accent: "#808080" }) as Record<string, string>)["--tpl-accent"]])
+    assert.ok(contrast(a, paper) >= 4.5, `${x} ${a} on ${paper} is ${contrast(a, paper).toFixed(2)}`);
+  assert.equal((themeStyle(x, { surface: "#ff0000" }) as Record<string, string>)["--card"], v["--card"]);
+}
 // Text stays readable (WCAG AA, 4.5:1) in every design, whatever colours the host picks.
 {
   const levels = ["00", "55", "80", "aa", "ff"];

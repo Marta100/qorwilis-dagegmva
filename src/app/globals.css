@@ -141,6 +141,50 @@
   --heading: #f6eddf;
 }
 
+/* Admin panel: white cards on pale blue-grey. On the body, so its menus and dialogs match. */
+body:has(.admin-panel) {
+  --background: #f2f5fb;
+  --foreground: #1a2133;
+  --card: #ffffff;
+  --card-foreground: #1a2133;
+  --popover: #ffffff;
+  --popover-foreground: #1a2133;
+  --primary: #2b63d9;
+  --primary-foreground: #ffffff;
+  --secondary: #e6ebf6;
+  --secondary-foreground: #1a2133;
+  --muted: #e9eef8;
+  --muted-foreground: #5b6478;
+  --accent: #e0e8f8;
+  --accent-foreground: #1a2133;
+  --champagne: #e0e8f8;
+  --border: #dbe2ef;
+  --input: #8490a8;
+  --ring: #2b63d9;
+  --heading: #1a2133;
+  --font-heading: var(--font-sans);
+}
+/* Its side menu and top bar. */
+.admin-panel .admin-dark {
+  --background: #0b1a3a;
+  --foreground: #ffffff;
+  --card: #12244d;
+  --card-foreground: #ffffff;
+  --secondary: #1d3263;
+  --secondary-foreground: #ffffff;
+  --muted: #1d3263;
+  --muted-foreground: #b9c4dc;
+  --accent: #1d3263;
+  --accent-foreground: #ffffff;
+  --champagne: #1d3263;
+  --border: #2a3f70;
+  --input: #7f8fb5;
+  --ring: #9dc0ff;
+  --heading: #ffffff;
+}
+.admin-panel .admin-dark :is([aria-pressed="true"], [data-slot="avatar-fallback"]) { color: var(--foreground); }
+.admin-panel .font-heading { font-family: var(--font-sans); font-size: var(--text-lg); }
+
 @layer base {
   * {
     @apply border-border outline-ring;
@@ -393,6 +437,30 @@
   --tpl-outline: 3px solid color-mix(in oklab, var(--tpl-line) 35%, transparent);
 }
 .tpl-seasonal .tpl-frame { border-radius: 0.75rem; outline-offset: -9px; }
+/* Designs that are one picture (ART_DESIGNS in theme.ts gives the --art-* values, in units of 1/376 of the sheet's width).
+   The picture's top and bottom keep their shape; the plain row between them stretches to the card's height. */
+[class*="tpl-art-"] {
+  background: var(--tpl-page);
+  --tpl-border: 0 solid transparent;
+  --tpl-outline: none;
+}
+[class*="tpl-art-"] .tpl-frame {
+  border-radius: 1.25rem;
+  overflow: hidden;
+  /* cqw measures inside the side margins. */
+  --art-unit: calc(100cqw / (1 - 2 * var(--art-side)) / 376);
+}
+[class*="tpl-art-"] .tpl-frame:not(.tpl-mini) {
+  padding: calc(var(--art-text-top) / 376 * 100%) calc(var(--art-side) * 100%) calc(var(--art-text-bottom) / 376 * 100%);
+}
+/* The first line sits between the corner flowers. */
+[class*="tpl-art-"] .tpl-kicker { max-width: 78cqi; margin-inline: auto; text-wrap: balance; }
+[class*="tpl-art-"] .tpl-mini { --art-side: 0 !important; aspect-ratio: 376 / 314; height: auto; }
+[class*="tpl-art-"] .tpl-frame::after {
+  border: 0 solid transparent;
+  border-image: var(--art) calc(var(--art-top) * 3) 0 calc(var(--art-bottom) * 3) 0 fill / calc(var(--art-top) * var(--art-unit)) 0 calc(var(--art-bottom) * var(--art-unit)) 0 stretch;
+}
+[class*="tpl-art-"] .tpl-frame::before { background: var(--art-sides) center / 100% auto no-repeat; }
 .tpl-accent { color: var(--tpl-accent); }
 .tpl-line { color: var(--tpl-line, var(--tpl-accent)); }
 

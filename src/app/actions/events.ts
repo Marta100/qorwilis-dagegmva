@@ -22,7 +22,7 @@ import {
   updateRsvp,
 } from "@/lib/dataService";
 import { deleteImages } from "@/lib/upload";
-import { AGE_GROUPS, BANKS, ageGroupsFor, EVENT_TYPES, GUEST_STATUSES, PLAN_IDS, TEMPLATES, TEMPLATES_BY_TYPE, type PlanId, planFeatures } from "@/lib/config";
+import { AGE_GROUPS, BANKS, ageGroupsFor, NEW_EVENT_TYPES, GUEST_STATUSES, PLAN_IDS, TEMPLATES, TEMPLATES_BY_TYPE, type PlanId, planFeatures } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 import { IBAN_RE, isHardNameError, normalizeIban, normalizeName, validateMemberName } from "@/lib/validation";
 import type { EventDoc, PackageSettings } from "@/lib/data/types";
@@ -58,7 +58,7 @@ export async function createEventAction(_: FormState, formData: FormData): Promi
   const { t, locale } = await getI18n();
   const parsed = z
     .object({
-      type: z.enum(EVENT_TYPES),
+      type: z.enum(NEW_EVENT_TYPES),
       title: z.string().trim().min(2, t.event.titleRequired).max(120),
       hosts: z.string().trim().max(120),
       date: z.iso.date(t.event.dateRequired),
@@ -167,7 +167,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
     mapUrl: d.mapUrl || undefined,
     message: d.message || undefined,
     // Only designs offered for this type, or the one the event already has.
-    template: d.template === event.template || TEMPLATES_BY_TYPE[event.type].includes(d.template) ? d.template : "classic",
+    template: d.template === event.template || TEMPLATES_BY_TYPE[event.type].includes(d.template) ? d.template : TEMPLATES_BY_TYPE[event.type][0],
     colors,
     envelope: d.envelope ? undefined : false,
     coverUrl: d.coverUrl || undefined,

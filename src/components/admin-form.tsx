@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { deleteRecordAction, saveRecordAction } from "@/app/actions/admin-records";
 import { keepValues, orElse, useFormAction } from "@/components/form-action";
+import { DateInput } from "@/components/date-input";
 import { FormField } from "@/components/form-field";
 import { useToast } from "@/components/toast";
 import { ImageUploader } from "@/components/uploader";
@@ -41,7 +42,8 @@ function Control({ f, value, onChange, label }: { f: FormSpec; value: string; on
       </NativeSelect>
     );
   if (f.kind === "number") return <Input {...props} type="number" step={f.int ? 1 : "any"} min={f.min ?? 0} max={f.max} />;
-  const type = { email: "email", password: "password", datetime: "datetime-local", url: "url" }[f.kind as string] ?? "text";
+  if (f.kind === "datetime") return <DateInput name={f.key} defaultValue={value} required={f.required} aria-label={f.label} time />;
+  const type = { email: "email", password: "password", url: "url" }[f.kind as string] ?? "text";
   return <Input {...props} type={type} minLength={f.min} maxLength={f.max} autoComplete={f.kind === "password" ? "new-password" : "off"} placeholder={f.kind === "time" ? "18:00" : undefined} />;
 }
 

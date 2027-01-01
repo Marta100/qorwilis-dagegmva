@@ -1,4 +1,4 @@
-import { expect, hostWithEvent, png, skipEnvelope, t, test, visitor, watch } from "./helpers";
+import { createEvent, expect, hostWithEvent, png, signUp, skipEnvelope, t, test, visitor, watch } from "./helpers";
 import { readFile } from "node:fs/promises";
 import JSZip from "jszip"; // comes with exceljs
 import { PHOTO_DAYS } from "../src/lib/config";
@@ -212,6 +212,31 @@ for (const [width, height] of [[1440, 900], [1280, 800], [390, 844], [360, 740]]
     expect(problems).toEqual([]);
   });
 }
+
+test("dates are typed day first, whatever the browser's language", async ({ browser }) => {
+  const page = await visitor(browser, { locale: "en-US" });
+  await signUp(page, "host");
+  const eventId = await createEvent(page);
+  const date = page.getByRole("textbox", { name: t.event.date, exact: true });
+  const save = page.getByRole("button", { name: t.common.save, exact: true });
+  await expect(date).toHaveValue("12.06.2030");
+  // The calendar button opens the browser's own calendar; a day picked there arrives through the hidden field.
+  await page.getByRole("button", { name: `${t.dateField.open}: ${t.event.date}`, exact: true }).click();
+  await page.keyboard.press("Escape");
+  await date.fill("13/25/2027");
+  await date.blur();
+  await expect(page.getByText(t.dateField.invalid)).toBeVisible();
+  await save.click();
+  await expect(date).toBeFocused(); // not sent
+  await date.fill("10/01/2027");
+  await date.blur();
+  await expect(date).toHaveValue("10.01.2027");
+  await expect(page.getByText("Sunday, 10 January 2027").first()).toBeVisible();
+  await save.click();
+  await expect(page.getByText(t.common.saved, { exact: true }).first()).toBeVisible();
+  await page.goto(`/invite/${eventId}?preview=1`);
+  await expect(page.getByText("Sunday, 10 January 2027").first()).toBeVisible();
+});
 
 test("an impossible time is rejected instead of crashing", async ({ browser }) => {
   const { page } = await hostWithEvent(browser);
