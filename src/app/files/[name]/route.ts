@@ -4,33 +4,20 @@ import { uploadDir } from "@/lib/upload";
 
 const TYPES: Record<string, string> = {
   jpg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif",
-  mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime",
 };
 
-// Serves photos and videos stored locally in data/uploads/, then photos stored in MongoDB. Videos need byte ranges for seeking (Safari requires them).
-export async function GET(request: Request, ctx: RouteContext<"/files/[name]">) {
+// Serves photos stored locally in data/uploads/, then photos stored in MongoDB.
+export async function GET(_: Request, ctx: RouteContext<"/files/[name]">) {
   const { name } = await ctx.params;
-  const m = /^[a-z0-9-]+\.(jpg|png|webp|gif|mp4|webm|mov)$/i.exec(name);
+  const m = /^[a-z0-9-]+\.(jpg|png|webp|gif)$/i.exec(name);
   if (!m) return new Response("Not found", { status: 404 });
-  const headers = { "content-type": TYPES[m[1].toLowerCase()], "cache-control": "public, max-age=31536000, immutable", "accept-ranges": "bytes", "x-content-type-options": "nosniff" };
+  const headers = { "content-type": TYPES[m[1].toLowerCase()], "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" };
   const file = path.join(uploadDir(), name);
   try {
-    const { size } = await fs.stat(file);
-    const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") ?? "");
-    if (!range) return new Response(await fs.readFile(file), { headers: { ...headers, "content-length": String(size) } });
-    const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
-    const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
-    if (start > end || start >= size) return new Response(null, { status: 416, headers: { "content-range": `bytes */${size}` } });
-    const fh = await fs.open(file);
-    try {
-      const buf = Buffer.alloc(end - start + 1);
-      await fh.read(buf, 0, buf.length, start);
-      return new Response(buf, { status: 206, headers: { ...headers, "content-length": String(buf.length), "content-range": `bytes ${start}-${end}/${size}` } });
-    } finally {
-      await fh.close();
-    }
+    const data = await fs.readFile(file);
+    return new Response(data, { headers: { ...headers, "content-length": String(data.length) } });
   } catch {
-    if (!process.env.MONGODB_URI || TYPES[m[1].toLowerCase()].startsWith("video/")) return new Response("Not found", { status: 404 });
+    if (!process.env.MONGODB_URI) return new Response("Not found", { status: 404 });
   }
   const { mongoFiles } = await import("@/lib/data/mongo");
   const doc = await (await mongoFiles()).findOne({ _id: name });

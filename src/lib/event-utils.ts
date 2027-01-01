@@ -47,7 +47,7 @@ export function daysUntil(iso: string, now: number) {
 
 export function youtubeId(url?: string) {
   if (!url) return null;
-  const m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/.exec(url);
+  const m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(url);
   return m?.[1] ?? null;
 }
 
@@ -83,9 +83,3 @@ export function stamp(iso: string | Date) {
 export const DEFAULT_COVER_CROP: CoverCrop = { x: 50, y: 30, scale: 1, rotate: 0 };
 
 export const realCover = (url?: string) => (url && !url.startsWith("/mock/event-") ? url : undefined);
-
-/** An uploaded clip (ours or on Cloudinary), as opposed to a YouTube link. */
-export const isVideoFile = (url?: string) => !!url && (/^\/files\/[a-z0-9-]+\.(mp4|webm|mov)$/i.test(url) || /^https:\/\/res\.cloudinary\.com\/[\w-]+\/video\/upload\//.test(url));
-
-/** Cloudinary converts on delivery (e.g. an iPhone .mov to a format every browser plays). */
-export const videoSrc = (url: string) => url.replace("/video/upload/", "/video/upload/f_auto,q_auto/");

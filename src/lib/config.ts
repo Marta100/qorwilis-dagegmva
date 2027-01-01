@@ -83,9 +83,6 @@ export function ageGroupsFor(type: string, adultsOnly?: boolean): AgeGroup[] {
   return adultsOnly ? ["adult"] : ["adult", "teen11", "child6_10", "under6"];
 }
 
-/** Personal video on the invitation (engagement / proposal clip). Checked in the browser before upload. */
-export const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"] as const;
-export const MAX_VIDEO_MB = 50;
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 export const RSVP_STATUSES = ["yes", "no"] as const;

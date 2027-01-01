@@ -10,8 +10,7 @@ import { getEvent, isId } from "@/lib/dataService";
 import { fmt, formatDate } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { setLanguage } from "@/app/actions/auth";
-import { fundTitle, videoSrc, youtubeId } from "@/lib/event-utils";
-import { isOwnVideoUrl } from "@/lib/upload";
+import { fundTitle, youtubeId } from "@/lib/event-utils";
 import { RsvpForm } from "@/components/rsvp-form";
 import { CopyButton } from "@/components/copy-button";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -39,7 +38,6 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
 
   const pro = planFeatures(e.plan).pro;
   const video = pro ? youtubeId(e.videoUrl) : null;
-  const clip = pro && !video && e.videoUrl && isOwnVideoUrl(e.videoUrl) ? videoSrc(e.videoUrl) : null;
   // eslint-disable-next-line react-hooks/purity -- server component, rendered per request
   const closed = !!e.rsvpDeadline && new Date(e.rsvpDeadline).getTime() < Date.now();
   const sealed = !preview && e.envelope !== false;
@@ -78,12 +76,6 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/i
               allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />
-          </Card>
-        )}
-
-        {clip && (
-          <Card className="block border-0 overflow-hidden rounded-[2rem] bg-card/85 shadow-lg py-0">
-            <video src={clip} title={e.title} controls playsInline preload="metadata" className="aspect-video w-full bg-black/85" />
           </Card>
         )}
 

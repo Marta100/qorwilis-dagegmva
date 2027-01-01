@@ -187,19 +187,25 @@ test("the invitation opens when the browser blocks storage", async ({ browser })
   await expect(guest.getByText(t.rsvp.thanksNo)).toBeVisible();
 });
 
-test("a video longer than 3 minutes is accepted", async ({ browser }) => {
-  const { page } = await hostWithEvent(browser);
-  // Answer the upload here, so no file reaches the disk.
-  await page.route("**/api/upload/video", (r) => r.fulfill({ json: r.request().method() === "GET" ? { direct: null } : { url: "/files/video-e2e.mp4" } }));
-  // 200 silent seconds of sound: enough for the browser to read a duration.
-  const rate = 3000, size = rate * 200, wav = Buffer.alloc(44 + size, 128);
-  wav.write("RIFF", 0); wav.writeUInt32LE(36 + size, 4); wav.write("WAVEfmt ", 8); wav.writeUInt32LE(16, 16);
-  wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(rate, 24); wav.writeUInt32LE(rate, 28);
-  wav.writeUInt16LE(1, 32); wav.writeUInt16LE(8, 34); wav.write("data", 36); wav.writeUInt32LE(size, 40);
-  const picker = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: t.event.videoUpload }).click();
-  await (await picker).setFiles({ name: "clip.mp4", mimeType: "video/mp4", buffer: wav });
-  await expect(page.locator("[name=videoUrl]")).toHaveValue("/files/video-e2e.mp4");
+test("the invitation video is a YouTube link, nothing else", async ({ browser }) => {
+  const { page, eventId } = await hostWithEvent(browser);
+  const link = page.locator("[name=videoUrl]");
+  await expect(page.getByText(t.event.videoHint)).toBeVisible();
+  const save = page.getByRole("button", { name: t.common.save, exact: true });
+  for (const bad of ["https://vimeo.com/123456789", "/files/video-old.mp4"]) {
+    await link.fill(bad);
+    await save.click();
+    await expect(page.getByText(t.event.videoInvalid).first()).toBeVisible();
+    await expect(link).toHaveValue(bad);
+  }
+  await link.fill("https://www.youtube.com/watch?app=desktop&v=aqz-KE-bpKQ");
+  await save.click();
+  await expect(page.getByText(t.common.saved, { exact: true }).first()).toBeVisible();
+  const guest = await visitor(browser);
+  await guest.route(/youtube-nocookie/, (r) => r.fulfill({ contentType: "text/html", body: "" }));
+  await guest.goto(`/invite/${eventId}?preview=1`);
+  await expect(guest.locator("iframe")).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ");
+  expect((await page.request.get("/api/upload/video")).status()).toBe(404);
 });
 
 test("an account that uploads too fast is stopped for a minute", async ({ browser }) => {
@@ -208,7 +214,6 @@ test("an account that uploads too fast is stopped for a minute", async ({ browse
   for (let i = 0; i < 20; i++) expect(await send()).toBe(400);
   expect(await send()).toBe(429);
   expect((await page.request.post("/api/upload/profile", { multipart: { file: png } })).status()).toBe(429);
-  expect((await page.request.get("/api/upload/video")).status()).toBe(429);
 });
 
 test("a replaced cover is deleted, unless another event still shows it", async ({ browser }) => {

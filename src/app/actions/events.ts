@@ -1,6 +1,5 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { isOwnVideoUrl } from "@/lib/upload";
 import { normTime, youtubeId } from "@/lib/event-utils";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -148,8 +147,7 @@ export async function saveEventDetails(eventId: string, _: FormState, formData: 
     return { error: t.event.invalidField + " colors" };
   }
 
-  // Video: our own upload or a YouTube link, nothing else.
-  if (d.videoUrl && !youtubeId(d.videoUrl) && !isOwnVideoUrl(d.videoUrl)) return { error: t.event.videoInvalid };
+  if (d.videoUrl && !youtubeId(d.videoUrl)) return { error: t.event.videoInvalid };
 
   const iban = normalizeIban(d.giftIban);
   if (d.giftEnabled && iban && !IBAN_RE.test(iban)) return { error: t.event.ibanInvalid };

@@ -8,7 +8,6 @@ import { getStore, storageMode } from "./data/store";
 import type { CategoryDoc, EventDoc, Repo, ReviewDoc, UserDoc, VendorDoc } from "./data/types";
 import { createEvent, deleteEvent, findUserByEmail, recomputeRating, unusedImages } from "./dataService";
 import { toInputs, youtubeId } from "./event-utils";
-import { isOwnVideoUrl } from "./upload";
 import { IBAN_RE, normalizeIban } from "./validation";
 import { normFacebook, normInstagram, normWebsite } from "./vendor-links";
 
@@ -144,7 +143,7 @@ export async function saveRecord(name: AdminCollection, id: string | null, fd: F
     if (type === "corporate" && flat["gift.enabled"] && !flat["gift.fee"]) throw wrong("gift.fee");
     if (flat["package.mode"] === "kidsCenter" && type !== "birthday") throw wrong("package.mode");
     const video = flat.videoUrl as string | undefined;
-    if (video && video !== before?.videoUrl && !youtubeId(video) && !isOwnVideoUrl(video)) throw wrong("videoUrl");
+    if (video && video !== before?.videoUrl && !youtubeId(video)) throw wrong("videoUrl");
     if (before && flat.plan !== before.plan) flat.planRequest = undefined;
     if (before && flat.coverUrl !== before.coverUrl) flat.coverCrop = undefined; // framed for the old photo
   }

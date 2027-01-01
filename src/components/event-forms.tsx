@@ -1,10 +1,10 @@
 "use client";
-import { Banknote, ChevronDown, ImagePlus, PiggyBank, Plus, X } from "lucide-react";
+import { Banknote, ImagePlus, PiggyBank, Plus, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { createEventAction, deleteEventAction, saveEventDetails } from "@/app/actions/events";
 import { BANKS, EVENT_ICONS, EVENT_TYPES, type BankId, type EventType, type TemplateId } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
-import { DEFAULT_COVER_CROP, formatEventDate, isVideoFile, normTime, videoSrc } from "@/lib/event-utils";
+import { DEFAULT_COVER_CROP, formatEventDate, normTime } from "@/lib/event-utils";
 import { COLOR_KEYS, type InviteColors } from "@/lib/theme";
 import type { CoverCrop, TimelineItem } from "@/lib/data/types";
 import { useToast } from "@/components/toast";
@@ -13,7 +13,6 @@ import { LivePreview, TemplatePicker } from "@/components/template-picker";
 import { GuestPreview } from "@/components/guest-preview";
 import { ImageUploader } from "@/components/uploader";
 import { CoverFramer } from "@/components/cover-image";
-import { VideoUploader } from "@/components/video-uploader";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,9 +21,8 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { FormField } from "@/components/form-field";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Badge } from "@/components/ui/badge";
-import { Field, FieldDescription, FieldError, FieldTitle } from "@/components/ui/field";
+import { Field, FieldError, FieldTitle } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Label } from "@/components/ui/label";
@@ -162,7 +160,6 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
   const [live, setLive] = useState(() => liveValues((k) => initial[k]));
   const [cover, setCover] = useState(initial.coverUrl);
   const [crop, setCrop] = useState(initial.coverCrop);
-  const [video, setVideo] = useState(initial.videoUrl);
   const [timeline, setTimeline] = useState<(TimelineItem & { key: number })[]>(initial.timeline.map((x, i) => ({ ...x, time: normTime(x.time) || x.time, key: i })));
   const [giftEnabled, setGiftEnabled] = useState(initial.giftEnabled);
 
@@ -221,7 +218,6 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
       <Input type="hidden" name="colors" value={JSON.stringify(colors)} />
       <Input type="hidden" name="coverUrl" value={cover} />
       <Input type="hidden" name="coverCrop" value={JSON.stringify(crop)} />
-      <Input type="hidden" name="videoUrl" value={video} />
       <Input type="hidden" name="timeline" value={JSON.stringify(timeline.map(({ time, title, place }) => ({ time, title, place: place || undefined })))} />
 
       <Card><CardContent className="space-y-6">
@@ -304,35 +300,9 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
             </div>
           )}
         </Field>
-        {/* Not a <label>: it holds buttons and a player. */}
-        <Field>
-          <FieldTitle>{e.video}</FieldTitle>
-          {isVideoFile(video) ? (
-            <div className="space-y-3">
-              <video src={videoSrc(video)} controls playsInline preload="metadata" className="aspect-video w-full max-w-2xl rounded-xl border border-gold/40 bg-black/85" />
-              <div className="flex flex-wrap items-start gap-2">
-                <VideoUploader onUploaded={setVideo} label={e.videoReplace} disabled={!pro} />
-                <Button type="button" variant="outline" onClick={() => setVideo("")}
-                  className="border-border text-muted-foreground hover:border-destructive/50 hover:bg-destructive/5 hover:text-destructive">
-                  <X aria-hidden /> {e.videoRemove}
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <VideoUploader onUploaded={setVideo} label={e.videoUpload} disabled={!pro} />
-          )}
-          <FieldDescription>{pro ? e.videoHint : e.videoPro}</FieldDescription>
-          {pro && (
-            <Collapsible defaultOpen={!!video && !isVideoFile(video)}>
-              <CollapsibleTrigger render={<Button type="button" variant="ghost" size="sm" className="group -ml-3 text-muted-foreground" />}>
-                {e.videoLink} <ChevronDown aria-hidden className="transition group-aria-expanded:rotate-180" />
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-              <Input value={isVideoFile(video) ? "" : video} onChange={(ev) => setVideo(ev.target.value)} placeholder="https://youtu.be/…" className="mt-2" aria-label={e.videoLink} />
-              </CollapsibleContent>
-            </Collapsible>
-          )}
-        </Field>
+        <FormField label={e.video} hint={pro ? e.videoHint : e.videoPro}>
+          <Input name="videoUrl" defaultValue={initial.videoUrl} disabled={!pro} maxLength={500} placeholder="https://youtu.be/…" />
+        </FormField>
       </CardContent></Card>
 
       <Card><CardContent className="space-y-6">
