@@ -589,6 +589,8 @@ const en: Dict = {
     subtitle: "Print the QR code and place it on the tables — guests upload photos right here.",
     qrTitle: "QR code for guests",
     downloadQr: "Download QR",
+    downloadAll: "Download all photos",
+    zipMissing: "These photos could not be added to this file. Try downloading again:",
     empty: "No photos yet.",
     photos: "{n} photos",
     by: "Uploaded by: {name}",
@@ -692,6 +694,7 @@ const en: Dict = {
   },
   upload: {
     upload: "Upload photo",
+    expiry: "Uploaded photos will be deleted {n} days after the event. Save the ones you want to keep.",
     network: "Could not reach the server. Check your connection and try again.",
     uploading: "Uploading… {done}/{total}",
     errors: {

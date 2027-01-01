@@ -11,7 +11,7 @@ import { useToast } from "@/components/toast";
 import { keepValues, useFormAction } from "@/components/form-action";
 import { LivePreview, TemplatePicker } from "@/components/template-picker";
 import { GuestPreview } from "@/components/guest-preview";
-import { ImageUploader } from "@/components/uploader";
+import { ImageUploader, PhotoExpiryNotice } from "@/components/uploader";
 import { CoverFramer } from "@/components/cover-image";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
@@ -279,6 +279,7 @@ export function EventDetailsForm({ eventId, initial, pro, inviteUrl, share }: { 
         <LivePreview envelope={envelope} event={{ ...live, title: live.title || e.title, type, template, coverUrl: cover, coverCrop: crop }} colors={colors} />
         <Field>
           <FieldTitle>{e.cover}</FieldTitle>
+          <PhotoExpiryNotice className="max-w-2xl" />
           {cover ? (
             <div className="space-y-3">
               {/* Same 16:10 frame and transform as the invitation hero. */}

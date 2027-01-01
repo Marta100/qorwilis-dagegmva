@@ -1,11 +1,12 @@
 "use client";
-import { Upload } from "lucide-react";
+import { Clock, Upload } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field";
 import { useRef, useState } from "react";
-import { MAX_IMAGE_BYTES } from "@/lib/config";
+import { MAX_IMAGE_BYTES, PHOTO_DAYS } from "@/lib/config";
 import { useI18n } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -40,6 +41,17 @@ async function shrink(file: File, max = 1920): Promise<File | null> {
   } finally {
     URL.revokeObjectURL(src);
   }
+}
+
+/** Shown beside every upload of an event photo. */
+export function PhotoExpiryNotice({ className }: { className?: string }) {
+  const { t } = useI18n();
+  return (
+    <Alert variant="warning" role="note" className={className}>
+      <Clock aria-hidden />
+      <AlertDescription>{fmt(t.upload.expiry, { n: PHOTO_DAYS })}</AlertDescription>
+    </Alert>
+  );
 }
 
 /**

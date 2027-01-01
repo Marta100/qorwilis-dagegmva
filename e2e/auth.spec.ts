@@ -70,14 +70,14 @@ test("roles and other people's events stay closed", async ({ browser }) => {
     await b.goto(path);
     await expect(b).toHaveURL(/\/login/);
   }
-  expect((await b.request.get(`/api/export/guests?event=${a.eventId}`)).status()).toBe(401);
+  for (const kind of ["guests", "photos"]) expect((await b.request.get(`/api/export/${kind}?event=${a.eventId}`)).status()).toBe(401);
   expect((await b.request.post("/api/upload")).status()).toBe(401);
 
   await signUp(b, "host");
   await createEvent(b);
   await b.goto(`/dashboard/${a.eventId}/details`);
   await expect(b).toHaveURL(/\/dashboard$/);
-  expect((await b.request.get(`/api/export/guests?event=${a.eventId}`)).status()).toBe(404);
+  for (const kind of ["guests", "photos"]) expect((await b.request.get(`/api/export/${kind}?event=${a.eventId}`)).status()).toBe(404);
   for (const path of ["/admin", "/vendor-panel"]) {
     await b.goto(path);
     await expect(b).toHaveURL("/");

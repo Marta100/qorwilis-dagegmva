@@ -308,6 +308,23 @@ async function main() {
   assert.deepEqual(await removeRecord("categories", category, adminId), { photos: [] }); // free now
   assert.equal(await db.categories.findById(category), null);
 
+  // ---------- Photos of past events: gone 4 days after the event's day ends in Tbilisi ----------
+  const { expirePhotos } = await import("../src/lib/dataService");
+  const party = (date: string, coverUrl?: string) => db.events.insert({ title: "P", date, coverUrl, coverCrop: { x: 1, y: 1, scale: 1, rotate: 0 } } as never);
+  const past = await party("2027-01-01T19:59:00.000Z", "/files/old.webp"); // 1 January, 23:59
+  const shared = await party("2026-12-01T14:00:00.000Z", "/files/shared.webp");
+  const outside = await party("2026-12-01T14:00:00.000Z", "https://example.com/x.jpg");
+  const next = await party("2027-01-01T20:00:00.000Z", "/files/shared.webp"); // 2 January, 00:00
+  for (const [event, url] of [[past._id, "/files/p1.webp"], [next._id, "/files/p2.webp"]]) await db.photos.insert({ event, url });
+  const cover = async (e: { _id: string }) => (await db.events.findById(e._id))!.coverUrl;
+  await expirePhotos(Date.parse("2027-01-05T19:59:59Z")); // 5 January, a second before midnight
+  assert.deepEqual([await cover(past), await cover(shared), await db.photos.count()], ["/files/old.webp", undefined, 2]);
+  assert.deepEqual((await expirePhotos(Date.parse("2027-01-05T20:00:00Z"))).sort(), ["/files/old.webp", "/files/p1.webp"]);
+  assert.deepEqual([await cover(past), await cover(outside), await cover(next), await db.photos.count({ event: next._id }), await db.photos.count(), await db.events.count()],
+    [undefined, "https://example.com/x.jpg", "/files/shared.webp", 1, 1, 4]);
+  assert.equal((await db.events.findById(past._id))!.coverCrop, undefined);
+  assert.deepEqual(await expirePhotos(Date.parse("2027-01-05T20:00:00Z")), []);
+
   // MongoDB would store undefined as null, and pages crash on e.g. colors: null. A stand-in for the database, no connection.
   const inserted: Values[] = [];
   (globalThis as unknown as { _mongo: unknown })._mongo = Promise.resolve({ collection: () => ({ insertOne: async (d: Values) => inserted.push(d) }) });

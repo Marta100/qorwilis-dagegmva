@@ -29,6 +29,7 @@ export default defineConfig({
       GOOGLE_CLIENT_SECRET: "",
       APP_URL: `http://localhost:${PORT}`,
       JWT_SECRET: "e2e-only-secret-e2e-only-secret-e2e-only",
+      CRON_SECRET: "e2e-only-cron-secret",
       ADMIN_EMAIL: "admin@example.test",
       ADMIN_PASSWORD: "e2e-only-admin",
     },

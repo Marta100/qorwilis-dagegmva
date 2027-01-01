@@ -126,6 +126,38 @@ export function imageId(url: string) {
   return remote && remote[1] === process.env.CLOUDINARY_CLOUD_NAME ? remote[2] : null;
 }
 
+/** A photo kept on this site: in data/uploads/, else in MongoDB. `name` must come from imageId. */
+export async function readStored(name: string): Promise<Uint8Array<ArrayBuffer> | null> {
+  try {
+    return await fs.readFile(path.join(uploadDir(), name));
+  } catch {
+    if (!process.env.MONGODB_URI) return null;
+  }
+  const { mongoFiles } = await import("./data/mongo");
+  const doc = await (await mongoFiles()).findOne({ _id: name });
+  // The driver returns BSON Binary; .buffer holds the bytes.
+  return doc && Uint8Array.from((doc.data as unknown as { buffer: Uint8Array }).buffer);
+}
+
+/** The bytes of a photo this site uploaded, wherever it is stored; null when it is not ours or can't be read. */
+export async function readImage(url: string): Promise<Uint8Array | null> {
+  const id = imageId(url);
+  if (!id) return null;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      if (!id.startsWith("gvewvie/")) return await readStored(id);
+      const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+      if (res.ok) return new Uint8Array(await res.arrayBuffer());
+      if (res.status === 404) return null;
+      throw new Error(`Cloudinary ${res.status}`);
+    } catch (e) {
+      if (attempt < 2) continue;
+      console.error("[upload] photo not read:", (e as Error).message);
+      return null;
+    }
+  }
+}
+
 /** Deletes uploaded photos wherever they are stored. Never throws: a failure is logged and the file stays. */
 export async function deleteImages(urls: string[]) {
   const ids = urls.map(imageId).filter((id) => id !== null);

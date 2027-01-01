@@ -1,4 +1,8 @@
 import { expect, hostWithEvent, png, skipEnvelope, t, test, visitor, watch } from "./helpers";
+import { readFile } from "node:fs/promises";
+import JSZip from "jszip"; // comes with exceljs
+import { PHOTO_DAYS } from "../src/lib/config";
+import { fmt } from "../src/lib/i18n";
 
 test("invitation: edit, guest replies, host sees and exports the answer", async ({ browser }) => {
   const { page, eventId } = await hostWithEvent(browser);
@@ -149,6 +153,51 @@ test("album photos: upload, delete one, and none survive the event", async ({ br
   await guest.goto(`/invite/${eventId}`);
   await expect(guest.getByText(t.invite.notFound)).toBeVisible();
   await expect.poll(async () => (await guest.request.get(second)).status(), { message: "photo file of a deleted event" }).toBe(404);
+});
+
+test("the host downloads the cover and every album photo in one file", async ({ browser }) => {
+  const { page, eventId } = await hostWithEvent(browser);
+  const all = page.getByRole("link", { name: t.album.downloadAll });
+  await page.goto(`/dashboard/${eventId}/album`);
+  await expect(page.getByText(t.album.empty)).toBeVisible();
+  await expect(all).toHaveCount(0);
+  const urls: string[] = [];
+  for (const name of ["ნინო ../მ.", ""]) urls.push(((await (await page.request.post(`/api/album/${eventId}`, { multipart: { file: png, name } })).json()) as { url: string }).url);
+  await page.goto(`/dashboard/${eventId}/details`);
+  await page.locator("input[type=file]").first().setInputFiles(png);
+  await expect(page.locator("[name=coverUrl]")).toHaveValue(/^\/files\//);
+  urls.unshift(await page.locator("[name=coverUrl]").inputValue());
+  await page.getByRole("button", { name: t.common.save, exact: true }).click();
+  await expect(page.getByText(t.common.saved, { exact: true }).first()).toBeVisible();
+
+  await page.goto(`/dashboard/${eventId}/album`);
+  const [download] = await Promise.all([page.waitForEvent("download"), all.click()]);
+  expect(download.suggestedFilename()).toBe(`photos-${eventId.slice(-6)}.zip`);
+  const file = await JSZip.loadAsync(await readFile(await download.path()), { checkCRC32: true });
+  expect(Object.keys(file.files)).toEqual(["cover.webp", "0001-ნინო-მ.webp", "0002.webp"]);
+  for (const [i, f] of Object.values(file.files).entries()) expect((await f.async("nodebuffer")).equals(await (await page.request.get(urls[i])).body()), f.name).toBe(true);
+});
+
+test("photos of a past event are deleted by the daily cleanup, and uploads say so", async ({ browser }) => {
+  const notice = fmt(t.upload.expiry, { n: PHOTO_DAYS });
+  const [{ page, eventId }, other] = await Promise.all([hostWithEvent(browser), hostWithEvent(browser)]);
+  const add = async (id: string) => ((await (await page.request.post(`/api/album/${id}`, { multipart: { file: png } })).json()) as { url: string }).url;
+  const [gone, kept] = [await add(eventId), await add(other.eventId)];
+  await expect(page.getByText(notice)).toBeVisible();
+  await page.locator("[name=date]").fill("2020-01-01");
+  await page.getByRole("button", { name: t.common.save, exact: true }).click();
+  await expect(page.getByText(t.common.saved, { exact: true }).first()).toBeVisible();
+
+  const status = async (url: string) => (await page.request.get(url)).status();
+  const run = (secret?: string) => page.request.get("/api/cron/photos", { headers: secret ? { authorization: `Bearer ${secret}` } : {} });
+  expect([(await run()).status(), (await run("wrong")).status(), await status(gone)]).toEqual([401, 401, 200]);
+  expect((await run("e2e-only-cron-secret")).status()).toBe(200);
+  expect([await status(gone), await status(kept)]).toEqual([404, 200]);
+  for (const path of [`/dashboard/${eventId}/album`, `/invite/${eventId}/album`]) {
+    await page.goto(path);
+    await expect(page.getByText(notice)).toBeVisible();
+    await expect(page.locator(`img[src="${gone}"]`)).toHaveCount(0);
+  }
 });
 
 for (const [width, height] of [[1440, 900], [1280, 800], [390, 844], [360, 740]]) {

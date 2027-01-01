@@ -15,7 +15,7 @@ import type {
   UserDoc,
   VendorDoc,
 } from "./data/types";
-import type { AgeGroup, EventType, GuestStatus, Locale, PlanId } from "./config";
+import { PHOTO_DAYS, type AgeGroup, type EventType, type GuestStatus, type Locale, type PlanId } from "./config";
 import { defaultBudget, defaultChecklist } from "./defaults";
 import { imageId } from "./upload";
 
@@ -335,8 +335,9 @@ export async function deleteRsvp(eventId: string, rsvpId: string) {
 
 // ---------------- Photos ----------------
 
-export function listPhotos(eventId: string) {
-  return db().photos.find({ event: eventId }, { sort: { createdAt: -1 }, limit: 500 });
+/** Newest first. `limit` 0 = all of them. */
+export function listPhotos(eventId: string, limit = 500) {
+  return db().photos.find({ event: eventId }, { sort: { createdAt: -1 }, limit });
 }
 
 export function countPhotos(eventId: string) {
@@ -351,6 +352,22 @@ export async function deletePhoto(eventId: string, photoId: string) {
   const p = await db().photos.findOne({ _id: photoId, event: eventId });
   if (p) await db().photos.remove({ _id: photoId });
   return p;
+}
+
+/**
+ * Takes the uploaded cover and album photos off events whose day (Tbilisi, UTC+4) ended PHOTO_DAYS ago.
+ * Returns the ones nothing else shows, so the caller can delete their files. Everything else about the event stays.
+ */
+export async function expirePhotos(at = Date.now()) {
+  const day = 86_400_000, tbilisi = 4 * 3_600_000;
+  const today = Math.floor((at + tbilisi) / day) * day - tbilisi;
+  const events = await db().events.find({ date: { $lte: new Date(today - PHOTO_DAYS * day - 1).toISOString() } });
+  const photos = await db().photos.find({ event: { $in: events.map((e) => e._id) } });
+  // imageId: a cover typed in as an outside address was not uploaded here, so it stays.
+  const covers = events.filter((e) => e.coverUrl && imageId(e.coverUrl));
+  for (const p of photos) await db().photos.remove({ _id: p._id });
+  for (const e of covers) await updateEvent(e._id, { coverUrl: undefined, coverCrop: undefined });
+  return unusedImages([...photos.map((p) => p.url), ...covers.map((e) => e.coverUrl)]);
 }
 
 export type { EventType };

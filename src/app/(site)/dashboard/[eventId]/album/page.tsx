@@ -4,6 +4,7 @@ import { Download, ExternalLink, Images } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { planFeatures } from "@/lib/config";
+import { imageId } from "@/lib/upload";
 import { listPhotos } from "@/lib/dataService";
 import { loadHostEvent } from "@/lib/host";
 import { fmt } from "@/lib/i18n";
@@ -45,7 +46,12 @@ export default async function AlbumPage({ params }: PageProps<"/dashboard/[event
             <h2 className="text-2xl font-semibold">{t.album.title}</h2>
             <p className="text-sm text-muted-foreground">{t.album.subtitle}</p>
           </div>
-          <Link href={`/invite/${eventId}/album`} target="_blank" className={buttonVariants({ variant: "outline" })}>{fmt(t.album.photos, { n: photos.length })} <ExternalLink aria-hidden /></Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/invite/${eventId}/album`} target="_blank" className={buttonVariants({ variant: "outline" })}>{fmt(t.album.photos, { n: photos.length })} <ExternalLink aria-hidden /></Link>
+            {(photos.length > 0 || (event.coverUrl && imageId(event.coverUrl))) && (
+              <a href={`/api/export/photos?event=${eventId}`} className={buttonVariants()}><Download aria-hidden /> {t.album.downloadAll}</a>
+            )}
+          </div>
         </div>
         <HostAlbum eventId={eventId} photos={photos} />
       </CardContent></Card>

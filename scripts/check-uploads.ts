@@ -62,6 +62,29 @@ async function main() {
   await deleteImages([`${cdn}v1/gvewvie/events/a.jpg`]);
   assert.match(logged.join(), /Cloudinary 401/);
 
+  // Reading photos back for the ZIP: only our own addresses are fetched, and one failure is tried again.
+  const { readImage } = await import("../src/lib/upload");
+  const at = (n: number) => calls.length - n;
+  let n = calls.length;
+  for (const url of ["http://169.254.169.254/x.jpg", "https://res.cloudinary.com/other/image/upload/v1/gvewvie/events/a.jpg"]) assert.equal(await readImage(url), null);
+  assert.equal(at(n), 0);
+  for (const [code, tries, found] of [[200, 1, true], [404, 1, false], [500, 2, false]] as const) {
+    status = code;
+    n = calls.length;
+    assert.deepEqual([!!(await readImage(`${cdn}v1/gvewvie/events/a.jpg`)), at(n)], [found, tries], String(code));
+  }
+
+  // The ZIP opens in another program's reader, with checksums, names in Georgian and an empty file.
+  const { zip } = await import("../src/lib/zip");
+  const { default: JSZip } = await import("jszip"); // comes with exceljs
+  const parts: Uint8Array[] = [];
+  const files = [{ name: "ფოტო.webp", data: new Uint8Array(70_000).fill(7) }, { name: "b.webp", data: new Uint8Array() }];
+  for await (const part of zip((async function* () { for (const f of files) yield { ...f, at: "2027-01-01T20:30:10.000Z" }; })())) parts.push(part);
+  const opened = await JSZip.loadAsync(Buffer.concat(parts), { checkCRC32: true });
+  assert.deepEqual(Object.keys(opened.files), files.map((f) => f.name));
+  for (const f of files) assert.deepEqual(await opened.files[f.name].async("uint8array"), f.data);
+  assert.equal(opened.files["b.webp"].date.toISOString(), "2027-01-02T00:30:10.000Z"); // Tbilisi's clock
+
   delete process.env.CLOUDINARY_API_SECRET; // missing keys: no request, a clear message
   const before = calls.length;
   await deleteImages([`${cdn}v1/gvewvie/events/a.jpg`]);

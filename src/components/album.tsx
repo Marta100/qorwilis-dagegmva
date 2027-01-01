@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { deletePhotoAction } from "@/app/actions/events";
 import { useI18n } from "@/lib/i18n/client";
 import { succeeded, useToast, useUndoable } from "@/components/toast";
-import { ImageUploader } from "@/components/uploader";
+import { ImageUploader, PhotoExpiryNotice } from "@/components/uploader";
 import { Input } from "@/components/ui/input";
 
 /** Guests add photos to a PRO event's shared album. */
@@ -30,6 +30,7 @@ export function GuestAlbumUpload({ eventId }: { eventId: string }) {
           router.refresh();
         }}
       />
+      <PhotoExpiryNotice />
     </div>
   );
 }
@@ -56,6 +57,7 @@ export function HostAlbum({ eventId, photos }: { eventId: string; photos: { _id:
   return (
     <div className="space-y-6">
       <ImageUploader multiple endpoint={`/api/album/${eventId}`} extra={{ name: "" }} onUploaded={() => router.refresh()} />
+      <PhotoExpiryNotice />
       {shown.length === 0 ? (
         <Empty><EmptyHeader><EmptyMedia variant="icon"><Images aria-hidden /></EmptyMedia><EmptyDescription>{t.album.empty}</EmptyDescription></EmptyHeader></Empty>
       ) : (

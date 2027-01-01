@@ -83,6 +83,8 @@ export function ageGroupsFor(type: string, adultsOnly?: boolean): AgeGroup[] {
   return adultsOnly ? ["adult"] : ["adult", "teen11", "child6_10", "under6"];
 }
 
+/** Cover and album photos are deleted this many days after the event's day ends. */
+export const PHOTO_DAYS = 4;
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 export const RSVP_STATUSES = ["yes", "no"] as const;
